@@ -314,6 +314,7 @@ public partial class TulayGame : MonoBehaviour
 
     void Update()
     {
+        if(chapterTwo) { UpdateChapterTwo();return; }
         if(stage==Stage.End && talking && fade<=0 && AdvancePressed())
         {
             talking=false;

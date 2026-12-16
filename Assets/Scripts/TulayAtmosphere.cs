@@ -93,11 +93,11 @@ public partial class TulayGame
         if(cinematic && (arriving || conversationPartner || stage==Stage.Bridge || stage==Stage.Johann))
             MoveNeighbors();
         UpdateScore();
-        UpdateTraffic();
+        if(!interiorScene.IsValid()) UpdateTraffic();
         if(stage==Stage.Dream) Drift();
         if(flashlight!=null)
             flashlight.enabled=flashlightOn && night && !paused && !cinematic && !talking &&
-                stage!=Stage.Title && stage!=Stage.End;
+                (chapterTwo || (stage!=Stage.Title && stage!=Stage.End));
     }
     void OnDestroy()
     {

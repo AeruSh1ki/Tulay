@@ -1,0 +1,276 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public partial class TulayGame
+{
+    const string ChapterTwoUnlocked="Tulay.Chapter2.Unlocked";
+    bool chapterTwo, chapterTwoEnded;
+    readonly List<GameObject> chapterTwoActors=new();
+    int chapterTwoStep;
+    Vector3 chapterTwoTarget;
+    string chapterTwoGoal;
+    Scene interiorScene;
+    GameObject interiorRoot;
+    Transform youngerMark;
+    readonly List<GameObject> suspendedExterior=new();
+    float exteriorFarClip;
+    static readonly Vector3 RoomOrigin=new Vector3(0,0,-950);
+
+    Vector3 BankLanding => new Vector3(18*BankScale,BankY,BankFront+1.1f);
+    Vector3 BobysWindow => TulayWorld.MapPosition(new Vector3(5,0,22))+new Vector3(-3.2f,0,-2.6f);
+    Vector3 GrandparentsPorch => Grandparents+new Vector3(.49f,.04f,-6.4f);
+    Vector3 BebePorch => Bebe+new Vector3(0,.04f,-6.4f);
+
+    void OpenChapterInterior(string name,bool bebe,bool cabin=false)
+    {
+        interiorScene=SceneManager.CreateScene(name);
+        interiorRoot=new GameObject(name);
+        SceneManager.MoveGameObjectToScene(interiorRoot,interiorScene);
+        interiorRoot.transform.position=RoomOrigin;
+        foreach(Transform child in transform)
+        {
+            if(!child.gameObject.activeSelf || child==player.transform ||
+                player.transform.IsChildOf(child)) continue;
+            suspendedExterior.Add(child.gameObject);
+            child.gameObject.SetActive(false);
+        }
+        if(world.gameObject!=gameObject && world.gameObject.activeSelf)
+        {
+            suspendedExterior.Add(world.gameObject);
+            world.gameObject.SetActive(false);
+        }
+        exteriorFarClip=cam.farClipPlane;
+        cam.farClipPlane=45;
+        var mesh=new TulayDetailMesh();
+        float width=bebe?9:6, depth=bebe?9:6;
+        const int wall=0x8c7153, wood=0x674a34;
+        void Block(float x,float y,float z,float w,float h,float d,int color)
+        {
+            mesh.Box(x,y,z,w,h,d,color);
+            Solid(interiorRoot.transform,new Vector3(x,y,z),new Vector3(w,h,d));
+        }
+        Block(0,-.12f,0,width,.24f,depth,wood);
+        Block(0,2.9f,0,width,.2f,depth,wood);
+        for(int side=-1;side<=1;side+=2)
+            Block(side*width/2,1.4f,0,.16f,2.8f,depth,wall);
+        Block(0,1.4f,-depth/2,width,2.8f,.15f,wall);
+        Block(0,1.4f,depth/2,width,2.8f,.15f,wall);
+        mesh.Box(0,1.05f,-depth/2+.09f,1.1f,2.1f,.1f,wood);
+        if(bebe)
+        {
+            Block(0,.76f,.15f,2.7f,.12f,1.25f,wood);
+            for(int side=-1;side<=1;side+=2)
+                Block(0,.37f,side*.97f+.15f,2.65f,.54f,.33f,wood);
+            Block(-2.8f,.49f,3.8f,2.5f,.98f,.75f,wood);
+            Block(2.3f,1.4f,2.74f,.14f,2.8f,3.5f,wall);
+            Block(4.09f,1.4f,2.7f,.67f,2.8f,.13f,wall);
+            Block(3.74f,.29f,3.5f,1.05f,.58f,1.37f,0x78816b);
+            Block(3.74f,.29f,1.43f,1.05f,.58f,1.45f,0x81745e);
+            Block(-3.47f,.44f,-2.1f,1.25f,.88f,.68f,0x526057);
+            for(int i=0;i<5;i++)
+                mesh.Round(-1+i*.5f,.84f,.04f,.16f,.025f,.16f,0xc0b9a0,1,10);
+            if(cabin)
+                mesh.Box(-1.8f,1.44f,depth/2-.085f,2.1f,1.04f,.04f,0x253f4b);
+        }
+        else
+        {
+            Block(-2.04f,.3f,.86f,1.48f,.6f,2.45f,0x717450);
+            Block(-2.03f,.27f,-1.83f,1.22f,.54f,1.75f,0x8b7463);
+            Block(1.86f,.7f,1.06f,1.42f,.12f,1.1f,wood);
+            Block(2.05f,.43f,-1.38f,.65f,.48f,.51f,wood);
+            Block(1.96f,.48f,2.47f,1.56f,.96f,.63f,wood);
+            mesh.Round(2,.81f,1,.092f,.085f,.092f,0xafa28d,1,9);
+            mesh.Box(1.63f,.771f,.83f,.23f,.019f,.28f,0xcaba91);
+        }
+        mesh.Build(interiorRoot.transform,"House interior",Vector3.zero,wardrobe.Paint);
+        if(!bebe)
+            ChapterTwoActor("Lola_Puring",RoomOrigin+new Vector3(-1.72f,0,-.76f),115,interiorRoot.transform);
+        else if(cabin)
+        {
+            ChapterTwoActor("Lolo_Santor",RoomOrigin+new Vector3(-.7f,0,1.14f),180,interiorRoot.transform,true);
+            ChapterTwoActor("Daniel",RoomOrigin+new Vector3(.7f,0,1.14f),180,interiorRoot.transform,true);
+        }
+        else
+        {
+            ChapterTwoActor("Lola_Puring",RoomOrigin+new Vector3(-1.45f,0,-2),150,interiorRoot.transform);
+            ChapterTwoActor("Lolo_Santor",RoomOrigin+new Vector3(-2.65f,0,3.06f),0,interiorRoot.transform);
+            ChapterTwoActor("Daniel",RoomOrigin+new Vector3(-.7f,0,1.14f),180,interiorRoot.transform,true);
+            ChapterTwoActor("Danica",RoomOrigin+new Vector3(.7f,0,1.14f),180,interiorRoot.transform,true);
+            youngerMark=ChapterTwoActor("Mark",RoomOrigin+new Vector3(.62f,0,-3.48f),0,interiorRoot.transform);
+            youngerMark.localScale*=.72f;
+            youngerMark.gameObject.SetActive(false);
+        }
+        Place(RoomOrigin+new Vector3(0,.04f,-depth/2+1),0);
+    }
+
+    Transform ChapterTwoActor(string model,Vector3 point,float angle,Transform parent,bool seated=false)
+    {
+        var actor=TulayCharacters.Spawn(model,point,Quaternion.Euler(0,angle,0),wardrobe,seated);
+        actor.transform.SetParent(parent,true);
+        if(parent==transform) chapterTwoActors.Add(actor);
+        return actor.transform;
+    }
+
+    void ClearChapterTwoActors()
+    {
+        foreach(var actor in chapterTwoActors) Destroy(actor);
+        chapterTwoActors.Clear();
+    }
+
+    void CloseChapterInterior()
+    {
+        if(!interiorScene.IsValid()) return;
+        SceneManager.UnloadSceneAsync(interiorScene);
+        interiorScene=default;
+        interiorRoot=null;
+        foreach(var item in suspendedExterior)
+            if(item) item.SetActive(true);
+        suspendedExterior.Clear();
+        cam.farClipPlane=exteriorFarClip;
+    }
+
+    void ChapterTwoObjective(Vector3 point,string text)
+    {
+        chapterTwoTarget=point;
+        chapterTwoGoal=text;
+    }
+
+    IEnumerator StartChapterTwo()
+    {
+        chapterTwo=true;
+        PlayerPrefs.SetInt(ChapterTwoUnlocked,1);
+        PlayerPrefs.Save();
+        cinematic=true;
+        Lock(true);
+        yield return Fade(1,.45f);
+        SetNight();
+        OpenChapterInterior("Bahay nina Lolo at Lola",false);
+        Place(RoomOrigin+new Vector3(-1.06f,.03f,-1.24f),55);
+        yield return Fade(0,.65f);
+        yield return SpokenLine("Boses sa pintuan","Mark, dalhin mo ’yung tsinelas mo. Nasa baba si Lolo.");
+        yield return SpokenLine("Lola Puring","Huwag kang sasagot. Dito lang ako sa tabi mo.");
+        ChapterTwoObjective(RoomOrigin+new Vector3(1.86f,0,.35f),"Suriin ang sulat sa mesa");
+        cinematic=false;
+    }
+
+    void UpdateChapterTwo()
+    {
+        if(cinematic || talking || chapterTwoEnded) return;
+        if(Input.GetKeyDown(KeyCode.Escape)) SetPaused(!paused);
+        if(paused) return;
+        if(Input.GetKeyDown(KeyCode.F)) flashlightOn=!flashlightOn;
+        yaw+=Input.GetAxis("Mouse X")*2.1f*sensitivity;
+        pitch=Mathf.Clamp(pitch-Input.GetAxis("Mouse Y")*2.1f*sensitivity,-80,80);
+        player.transform.rotation=Quaternion.Euler(0,yaw,0);
+        view.localRotation=Quaternion.Euler(pitch,0,0);
+        var movement=player.transform.right*Input.GetAxisRaw("Horizontal")
+            +player.transform.forward*Input.GetAxisRaw("Vertical");
+        MoveMark(Vector3.ClampMagnitude(movement,1)*(Input.GetKey(KeyCode.LeftShift)?5:3)*Time.deltaTime,
+            Input.GetKeyDown(KeyCode.Space));
+        var delta=chapterTwoTarget-player.transform.position;
+        prompt=delta.sqrMagnitude<3.24f?chapterTwoGoal:"";
+        if(prompt!="" && Input.GetKeyDown(KeyCode.E)) StartCoroutine(AdvanceChapterTwo());
+    }
+
+    IEnumerator AdvanceChapterTwo()
+    {
+        cinematic=true;
+        prompt="";
+        switch(chapterTwoStep++)
+        {
+            case 0:
+                yield return SpokenLine("Sulat ni Lolo","2:17 — Sunduin si Atan.");
+                yield return SpokenLine("Lola Puring","Dalhin mo ’yung susi. Kapag narinig mo ako sa labas, tanungin mo kung nasaan ’yan.");
+                ChapterTwoObjective(RoomOrigin+new Vector3(0,0,-2.64f),"Lumabas ng bahay");
+                break;
+            case 1:
+                yield return Fade(1,.4f);
+                CloseChapterInterior();
+                Place(GrandparentsPorch,42);
+                ChapterTwoObjective(BobysWindow,"Tingnan ang paskil sa tindahan");
+                yield return Fade(0,.6f);
+                break;
+            case 2:
+                yield return SpokenLine("Mark","Atan. Lumang paskil ’to. Binura nila ang pangalan sa ilalim ng ‘Huling kasama.’");
+                yield return SpokenLine("Johann","Kuya, narinig ko si Lolo sa biladan. Sumagot ako, pero bigla siyang tumahimik.");
+                ChapterTwoActor("Danica",BankLanding+Vector3.right*.9f,225,transform);
+                ChapterTwoActor("Daniel",BankLanding+Vector3.right*2,225,transform);
+                ChapterTwoObjective(BankLanding,"Umakyat sa biladan ng palay");
+                break;
+            case 3:
+                yield return SpokenLine("Nine","Kuya Mark? Galit pa ba si Nanay tungkol sa sapatos ko?");
+                for(int i=0;i<3;i++)
+                {
+                    if(knockClip) effects.PlayOneShot(knockClip,.75f);
+                    yield return new WaitForSeconds(.68f);
+                }
+                yield return SpokenLine("Boses sa hagdan","Nasa akin ang susi.");
+                yield return SpokenLine("Johann","Kuya, tingnan mo ’yung ilog. Nandiyan si Lolo.");
+                shipSurface=new Material(Resources.Load<Shader>("TulayVessel"));
+                shipFabric=new Material(shipSurface);
+                shipFabric.EnableKeyword("CANVAS");
+                lampHaze=new Material(Resources.Load<Shader>("TulayLantern"));
+                boat=new TulayGoldenShip().Build(transform,
+                    new Vector3(BankLanding.x+2.7f,.28f,49*BankScale),shipSurface,shipFabric,lampHaze).gameObject;
+                ChapterTwoObjective(new Vector3(BankLanding.x+2.7f,BankY,BankBack-.65f),"Sumakay sa gintong bangka");
+                break;
+            case 4:
+                yield return Fade(1,.4f);
+                ClearChapterTwoActors();
+                DisposeShip();
+                OpenChapterInterior("Silid ng gintong bangka",true,true);
+                ChapterTwoObjective(RoomOrigin+new Vector3(-1.65f,0,.18f),"Basahin ang talaan ng mga pasahero");
+                yield return Fade(0,.6f);
+                yield return SpokenLine("Atan","Naayos mo ba ’yung kadena ng bisikleta natin?");
+                break;
+            case 5:
+                yield return SpokenLine("Talaan","Nine — Nakauwi. Atan — Naiwan. Mark — Nakauwi.");
+                yield return SpokenLine("Lolo Santor","Ikaw ’yung unang nakuha sa tubig. Si Atan ang naiwan sa upuan mo.");
+                yield return SpokenLine("Atan","Kapag sumagot ka sa tumatawag, puwede ka nang ilista. Basahin mo ’yung bagong pangalan.");
+                ChapterTwoObjective(RoomOrigin+new Vector3(1.64f,0,.13f),"Tingnan ang huling pangalan");
+                break;
+            case 6:
+                yield return SpokenLine("Talaan","Johann — Naiwan.");
+                yield return SpokenLine("Nine","Iabot mo sa akin ang libro. Susunduin ko silang dalawa.");
+                ChapterTwoObjective(RoomOrigin+new Vector3(0,0,-3.9f),"Iabot kay Nine ang talaan");
+                break;
+            case 7:
+                yield return SpokenLine("Lolo Santor","Pag-uwi mo, pakisabi kay Puring na hindi ko nakalimutan ’yung kape niya.");
+                yield return Fade(1,.5f);
+                CloseChapterInterior();
+                Place(BankLanding,180);
+                villageHour=6;
+                SetDark(false);
+                sun.intensity=.9f;
+                Shader.SetGlobalFloat("_TulayNight",.12f);
+                ChapterTwoObjective(BebePorch,"Pumunta sa bahay ni Tita Bebe");
+                yield return Fade(0,.85f);
+                break;
+            case 8:
+                yield return Fade(1,.5f);
+                OpenChapterInterior("Bahay ni Tita Bebe",true);
+                ChapterTwoObjective(RoomOrigin+new Vector3(-1.6f,0,-.3f),"Lumapit sa hapag");
+                yield return Fade(0,.65f);
+                break;
+            case 9:
+                yield return SpokenLine("Nine","Nakatulog na si Atan. Kanina pa siya nakaupo riyan.");
+                youngerMark.gameObject.SetActive(true);
+                yield return SpokenLine("Batang Mark","Lola! Sabi ko kay Atan sandali lang. Nakauwi na ba siya?");
+                yield return SpokenLine("Lola Puring","Kaninang umaga lang kita sinundo, Mark.");
+                yield return SpokenLine("Mark","’Yung singsing sa kamay niya. Galing sa bangka.");
+                yield return SpokenLine("Lolo Santor","Buong pangalan mo muna. Para alam ko kung kanino ’tong plato.");
+                ChapterTwoObjective(RoomOrigin+new Vector3(-2.1f,0,.12f),"Pigilan siyang sumagot");
+                break;
+            case 10:
+                if(knockClip) effects.PlayOneShot(knockClip,1);
+                yield return Fade(1,.45f);
+                chapterTwoEnded=true;
+                Lock(false);
+                fade=0;
+                break;
+        }
+        cinematic=false;
+    }
+}

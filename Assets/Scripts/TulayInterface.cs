@@ -117,6 +117,8 @@ public partial class TulayGame
             if(ActionButton(436,resume?"ITULOY ANG LARO":"SIMULAN",true)) BeginChapter(resume);
             if(resume && ActionButton(490,"Bagong laro")) confirmNew=true;
             if(ActionButton(resume?544:490,ModeName)) TogglePerformance();
+            if(PlayerPrefs.GetInt(ChapterTwoUnlocked,0)==1 &&
+                ActionButton(599,"KABANATA II")) StartCoroutine(StartChapterTwo());
         }
         Panel(new Rect(0,644,1280,76),new Color(.018f,.032f,.035f,.76f));
         GUI.Label(new Rect(0,651,1280,50),
@@ -286,13 +288,24 @@ public partial class TulayGame
         float left=(1280-Screen.width/scale)*.5f, top=(720-Screen.height/scale)*.5f;
         canvas=new Rect(left,top,1280-2*left,720-2*top);
         GUI.matrix=Matrix4x4.TRS(new Vector3(-left*scale,-top*scale,0),Quaternion.identity,new Vector3(scale,scale,1));
-        if(stage==Stage.Title) DrawTitle();
-        else if(stage==Stage.End && !talking)
+        if(stage==Stage.Title && !chapterTwo) DrawTitle();
+        else if(chapterTwoEnded)
+        {
+            Panel(canvas,Color.black);
+            GUI.Label(new Rect(0,277,1280,80),"Wakas ng Kabanata II",titleStyle);
+            if(ActionButton(431,"BUMALIK SA PAMAGAT",true))
+            {
+                CloseChapterInterior();
+                SceneManager.LoadScene("Chapter1");
+            }
+        }
+        else if(stage==Stage.End && !talking && !chapterTwo)
         {
             Panel(canvas,Overlay);
             ChapterLabel(235,"P A G - U W I");
             GUI.Label(new Rect(0,277,1280,80),"Wakas ng Kabanata I",titleStyle);
-            if(ActionButton(431,"BUMALIK SA PAMAGAT",true)) SceneManager.LoadScene("Chapter1");
+            if(ActionButton(413,"ITULOY SA KABANATA II",true)) StartCoroutine(StartChapterTwo());
+            if(ActionButton(482,"BUMALIK SA PAMAGAT",true)) SceneManager.LoadScene("Chapter1");
         }
         else if(mapOpen) DrawVillageMap();
         else if(inventoryOpen) DrawInventory();
@@ -313,6 +326,16 @@ public partial class TulayGame
                     GUI.Label(new Rect(1010,634,218,38),"Esc    Laktawan",caption);
                 }
                 if(dialogue!="") DrawDialogue();
+            }
+            else if(chapterTwo)
+            {
+                var delta=chapterTwoTarget-player.transform.position;
+                delta.y=0;
+                Panel(new Rect(26,26,425,80),Ink);
+                DrawDirection(Vector3.SignedAngle(player.transform.forward,delta,Vector3.up));
+                GUI.Label(new Rect(107,36,332,24),"KABANATA II   /   "+Mathf.RoundToInt(delta.magnitude)+" m",tagStyle);
+                GUI.Label(new Rect(107,61,332,32),chapterTwoGoal,taskStyle);
+                if(prompt!="") GUI.Label(new Rect(350,398,580,45),"E   "+prompt,caption);
             }
             else DrawHud();
         }
