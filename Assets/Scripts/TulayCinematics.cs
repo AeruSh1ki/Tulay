@@ -31,6 +31,8 @@ public partial class TulayGame
         if(name=="Mark" && markActor.activeSelf) actor=markActor.GetComponent<TulayGaze>();
         foreach(var person in conversations.Values)
             if(person.Display==name) {actor=person.Actor;break;}
+        if (stage==Stage.Visit && name=="Lolo Santor") actor=hosts[0].GetComponent<TulayGaze>();
+        if (stage==Stage.Visit && name=="Lola Puring") actor=hosts[1].GetComponent<TulayGaze>();
         if(actor!=null) actor.Speaking=true;
         Cue();
         yield return null;

@@ -3,7 +3,7 @@ using UnityEngine;
 public partial class TulayGame
 {
     const string CheckpointKey="Tulay.Chapter1.Checkpoint";
-    int Checkpoint => Mathf.Clamp(PlayerPrefs.GetInt(CheckpointKey,0),0,3);
+    int Checkpoint => Mathf.Clamp(PlayerPrefs.GetInt(CheckpointKey,0),0,InvitationSave);
     bool confirmNew;
     float checkpointNoticeUntil;
     void SetPaused(bool value)
@@ -24,7 +24,7 @@ public partial class TulayGame
     void BeginChapter(bool resume)
     {
         confirmNew=false;
-        int checkpoint=resume?Checkpoint:1;
+        int checkpoint=resume?Checkpoint:ArrivalSave;
         if(checkpoint==2)
         {
             stage=Stage.Johann;SetNight();
@@ -35,10 +35,21 @@ public partial class TulayGame
             stage=Stage.Home;SetNight();
             Place(Grandparents+new Vector3(.49f,.2f,-7),0);
         }
-        else stage=Stage.Meal;
+        else if (checkpoint==ArrivalSave)
+        {
+            stage=Stage.Visit;
+            Place(arrivalPoint,-90);
+        }
+        else
+        {
+            stage=Stage.Meal;
+            if (checkpoint==InvitationSave) Place(Grandparents+new Vector3(0,.2f,-4),180);
+        }
+        PrepareWelcome();
         Theme(stage==Stage.Home ? Sound.Anino : stage==Stage.Johann ? Sound.Bulong : Sound.PagUwi);
         LoadInventory(resume);
         SaveCheckpoint(Mathf.Max(1,checkpoint));
         Lock(true);
+        if (!resume) StartCoroutine(Arrival());
     }
 }

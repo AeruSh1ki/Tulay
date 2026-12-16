@@ -80,7 +80,7 @@ public partial class TulayGame
 
     Conversation FindConversation()
     {
-        if(stage!=Stage.Meal && stage!=Stage.Johann && stage!=Stage.Home) return null;
+        if(stage!=Stage.Visit && stage!=Stage.Meal && stage!=Stage.Johann && stage!=Stage.Home) return null;
         int count=Physics.RaycastNonAlloc(view.position,view.forward,interactionHits,3.3f,
             Physics.DefaultRaycastLayers,QueryTriggerInteraction.Collide);
         RaycastHit[] hits=interactionHits;
@@ -112,6 +112,7 @@ public partial class TulayGame
             case "Johann": return talkLines;
             case "Lolo_Santor": return new[]{"Ang laki mo na, Mark. Kumain ka nang mabuti.","Bukas, ikot tayo sa purok."};
             case "Lola_Puring": return new[]{"Mabuti at nakauwi ka rin, apo.","May pagkain pa sa mesa kung gusto mo."};
+            case "Bebe" when stage==Stage.Visit: return new[]{"Mark, dumaan ka muna kina Lolo at Lola. Kanina ka pa nila hinihintay."};
             case "Bebe": return new[]{"Mark, kuha ka pa ng ulam.","Ang tagal naming hinintay ang pag-uwi mo."};
             case "Netnet": return new[]{"Kumusta ang biyahe mo galing Maynila?","Magpahinga ka rin mamaya."};
             case "Sho": return new[]{"Dito ka muna sa amin, Mark. Kain lang.","Ang saya, kumpleto na ulit tayo."};

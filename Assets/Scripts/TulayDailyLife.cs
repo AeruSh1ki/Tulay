@@ -24,7 +24,7 @@ public partial class TulayGame
     void UpdateVillageClock()
     {
         // Free exploration cycles until the meal advances the story to the night of the crossing.
-        if (stage == Stage.Meal) villageHour = Mathf.Repeat(villageHour + Time.deltaTime / 24,24);
+        if (stage == Stage.Visit || stage == Stage.Meal) villageHour = Mathf.Repeat(villageHour + Time.deltaTime / 24,24);
         float daylight = Mathf.Clamp01(Mathf.Min(villageHour-5,19-villageHour)/2);
         float dusk = 1 - Mathf.Abs(2*daylight-1);
         SetDark(daylight < .35f);

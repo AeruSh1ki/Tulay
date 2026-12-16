@@ -28,7 +28,7 @@ public partial class TulayGame
     }
 
     bool mapOpen;
-    BoxCollider CurrentDestination => stage == Stage.Meal ? mealTarget :
+    BoxCollider CurrentDestination => stage == Stage.Visit ? welcomeTarget : stage == Stage.Meal ? mealTarget :
         stage == Stage.Johann ? johannTarget : bedTarget;
 
     void SetMapOpen(bool open)
@@ -117,7 +117,7 @@ public partial class TulayGame
         Diamond(111,638,6,blue);
         GUI.Label(new Rect(132,618,220,40),"Ikaw",taskStyle);
         Diamond(332,638,7,Brass);
-        string goalName = stage == Stage.Meal ? "Salu-salo" : stage == Stage.Johann ? "Johann" : "Higaan";
+        string goalName = stage == Stage.Visit ? "Lolo at Lola" : stage == Stage.Meal ? "Salu-salo" : stage == Stage.Johann ? "Johann" : "Higaan";
         int metres = Mathf.RoundToInt(Vector2.Distance(goal,here) / scale * TulayWorld.MapSpread);
         GUI.Label(new Rect(355,618,490,40),goalName + "   /   " + metres + " m",taskStyle);
         GUI.Label(new Rect(910,618,280,40),"M  /  Esc     Bumalik",caption);

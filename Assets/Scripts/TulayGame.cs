@@ -3,7 +3,7 @@ using System.Collections;
 
 public partial class TulayGame : MonoBehaviour
 {
-    enum Stage { Title, Meal, Johann, Bridge, Home, Dream, End }
+    enum Stage { Title, Visit, Meal, Johann, Bridge, Home, Dream, End }
     Stage stage;
     TulayWorld world;
     TulayWardrobe wardrobe;
@@ -342,6 +342,13 @@ public partial class TulayGame : MonoBehaviour
         }
         prompt="";
         if (HandleDoors()) return;
+        if (stage==Stage.Visit && LookingAt(welcomeTarget,3.5f))
+        {
+            prompt="Kausapin sina Lolo at Lola";
+            if (Input.GetKeyDown(KeyCode.E) || Input.GetMouseButtonDown(0))
+                StartCoroutine(Invitation());
+            return;
+        }
         if (HandleFurniture()) return;
         if (LookingAt(storeCounter, 3.2f))
         {

@@ -4,7 +4,7 @@ A first-person Filipino psychological horror prototype set in Purok Spillway, Na
 
 ## Chapter 1
 
-Visit the family for a boodle fight, talk to Johann about Atan and Nine, see the bridge, return home, and sleep through the golden-boat nightmare.
+Start a new game to see Mark step off the bus and the aerial view of Nagas, Spillway in 2017. Press Esc to skip the opening. Follow the map to Lolo and Lola’s house and press E to hear their invitation. Then join the family for dinner at Auntie Bebe’s, talk to Johann about Atan and Nine, see the bridge, return home, and sleep through the golden-boat nightmare.
 
 ![Supper at Bebe's house](Documentation/Chapter1/Supper.png)
 

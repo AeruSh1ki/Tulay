@@ -225,7 +225,7 @@ public partial class TulayGame
         var delta=target.transform.position-player.transform.position;
         delta.y=0;
         int metres=Mathf.RoundToInt(delta.magnitude);
-        string goal=dinner?"Makisalo sa pamilya":cousin?"Kausapin si Johann":"Matulog sa silid";
+        string goal=stage==Stage.Visit?"Puntahan sina Lolo at Lola":dinner?"Makisalo sa pamilya":cousin?"Kausapin si Johann":"Matulog sa silid";
         string place=dinner?"BAHAY NI TITA BEBE":cousin?"SA BAKURAN":"BAHAY NINA LOLO";
         Panel(new Rect(26,26,386,80),Ink);
         Diamond(64,66,18,Rule);
@@ -296,6 +296,14 @@ public partial class TulayGame
             {
                 Panel(new Rect(canvas.x,canvas.y,canvas.width,33-canvas.y),Color.black);
                 Panel(new Rect(canvas.x,687,canvas.width,canvas.yMax-687),Color.black);
+                if (arriving)
+                {
+                    var previousColor=GUI.color;
+                    GUI.color=new Color(1,1,1,locationOpacity);
+                    GUI.Label(new Rect(0,480,1280,78),"Nagas, Spillway 2017",titleStyle);
+                    GUI.color=previousColor;
+                    GUI.Label(new Rect(1010,634,218,38),"Esc    Laktawan",caption);
+                }
                 if(dialogue!="") DrawDialogue();
             }
             else DrawHud();
