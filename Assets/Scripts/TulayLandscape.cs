@@ -348,27 +348,97 @@ public partial class TulayWorld
         obj.AddComponent<MeshFilter>().sharedMesh=mesh;
         obj.AddComponent<MeshRenderer>().sharedMaterial=new Material(Shader.Find("Sprites/Default"));
     }
+    // North-up reference, measured west and south from Nagas Bridge I.
+    // One map pixel is one world metre here. Heights are scaled for the village.
+    static readonly Vector2 Malinao = new Vector2(476,95);
+    static readonly Vector2 WildBoar = new Vector2(390,140);
+    static readonly Vector2[] MalinaoSpur = {
+        Malinao, new Vector2(481,35), new Vector2(423,7), new Vector2(382,-2),
+        new Vector2(313,-51), new Vector2(239,-115)
+    };
+    static readonly Vector2[] WildBoarSpur = {
+        new Vector2(449,154), WildBoar, new Vector2(340,103), new Vector2(274,64)
+    };
+    static readonly Vector2[] SanBernardoValley = {
+        new Vector2(454,129), new Vector2(424,128), new Vector2(417,107),
+        new Vector2(392,82), new Vector2(374,66), new Vector2(348,51),
+        new Vector2(339,31), new Vector2(319,18), new Vector2(292,-8),
+        new Vector2(258,4), new Vector2(230,15), new Vector2(178,40), new Vector2(137,32)
+    };
+
+    static float RidgeWeight(Vector2 point,Vector2[] path,float width)
+    {
+        float nearest=float.PositiveInfinity;
+        for(int i=1;i<path.Length;i++)
+        {
+            Vector2 segment=path[i]-path[i-1], offset=point-path[i-1];
+            float along=Mathf.Clamp01(Vector2.Dot(offset,segment)/segment.sqrMagnitude);
+            nearest=Mathf.Min(nearest,(offset-along*segment).sqrMagnitude);
+        }
+        return Mathf.Exp(-nearest/(width*width));
+    }
+
+    static float MountainHeight(Vector2 point,float angle,int row)
+    {
+        float Hill(Vector2 center,float width,float depth)
+        {
+            Vector2 d=point-center;
+            return Mathf.Exp(-d.x*d.x/(width*width)-d.y*d.y/(depth*depth));
+        }
+        float Summit(float height,Vector2 center,float top)
+        {
+            float d=Vector2.Distance(point,center);
+            return Mathf.Lerp(height,top-.49f*d,Mathf.SmoothStep(0,1,(29-d)/22));
+        }
+
+        float relief=14+66*Hill(new Vector2(483,94),176,172)+15*Hill(new Vector2(401,6),121,87);
+        relief+=21*RidgeWeight(point,MalinaoSpur,29)+15*RidgeWeight(point,WildBoarSpur,24);
+        relief+=15*Hill(Malinao,38,40)+10*Hill(WildBoar,36,26);
+        relief*=1-.53f*RidgeWeight(point,SanBernardoValley,14);
+
+        // Fade into the existing foothills north of the mapped area.
+        float fold=row+2.7f*Mathf.Sin(8*angle)+1.4f*Mathf.Cos(15*angle);
+        float crest=Mathf.Exp(-Mathf.Pow((fold-29)/9.7f,2));
+        float spur=Mathf.Exp(-Mathf.Pow((fold-14)/6.8f,2));
+        float hills=(42+6*Mathf.Sin(5*angle)+3*Mathf.Sin(12*angle))*(crest+.31f*spur);
+        float height=Mathf.Lerp(hills,relief,Mathf.SmoothStep(0,1,(-angle-.85f)/.4f));
+        height+=4*Mathf.Sin(32*angle+row*.33f)+2*Mathf.Cos(57*angle-row*.62f)
+            +1.4f*Mathf.Sin(114*angle+row*.98f);
+        height=Summit(height,Malinao,119);
+        return Summit(height,WildBoar,87);
+    }
+
     void Mountains()
     {
         var vertices=new List<Vector3>();var triangles=new List<int>();var uv=new List<Vector2>();
         const int nx=180,nz=42;
+        const float depth=.84f;
+        var bridge=new Vector2(58,49);
+        // Place a grid vertex on each summit. Concentrate the existing triangles
+        // around the ravine, leaving the outer arc coarser.
+        Vector2 Polar(Vector2 offset)
+        {
+            Vector2 local=bridge-offset/MapSpread;
+            local.y/=depth;
+            return new Vector2(Mathf.Atan2(local.x,local.y),local.magnitude);
+        }
+        Vector2 wild=Polar(WildBoar), main=Polar(Malinao);
         for(int z=0;z<=nz;z++)
+        {
+            float r=z<=11 ? Mathf.Lerp(160,wild.y,z/11f)
+                : z<=25 ? Mathf.Lerp(wild.y,main.y,(z-11)/14f)
+                : Mathf.Lerp(main.y,311.2f,(z-25)/(float)(nz-25));
+            float fade=Mathf.SmoothStep(0,1,z/7f)*Mathf.SmoothStep(0,1,(nz-z)/8f);
             for(int x=0;x<=nx;x++)
             {
-                // The west face is directly ahead when looking down the village
-                // entrance. Foothills wrap around to the north across the river.
-                float a=Mathf.Lerp(-3.16f,1.04f,x/(float)nx);
-                float r=160+z*3.6f;
-                float west=Mathf.Exp(-Mathf.Pow((a+1.48f)*1.92f,2));
-                float ridge=42+70*west+6*Mathf.Sin(5*a)+3*Mathf.Sin(12*a);
-                float fold=z+2.7f*Mathf.Sin(8*a)+1.4f*Mathf.Cos(15*a);
-                float peak=Mathf.Exp(-Mathf.Pow((fold-29)/9.7f,2));
-                float spur=Mathf.Exp(-Mathf.Pow((fold-14)/6.8f,2));
-                float detail=4*Mathf.Sin(32*a+z*.33f)+2*Mathf.Cos(57*a-z*.62f)
-                    +1.4f*Mathf.Sin(114*a+z*.98f);
-                float rise=Mathf.SmoothStep(0,1,Mathf.Clamp01(z/7f));
-                float h=-1+rise*(ridge*(peak+.31f*spur)+detail);
-                vertices.Add(new Vector3(r*Mathf.Sin(a),h,.84f*r*Mathf.Cos(a)));
+                float a=x<=42 ? Mathf.Lerp(-3.16f,-2.2f,x/42f)
+                    : x<=70 ? Mathf.Lerp(-2.2f,wild.x,(x-42)/28f)
+                    : x<=86 ? Mathf.Lerp(wild.x,main.x,(x-70)/16f)
+                    : x<=125 ? Mathf.Lerp(main.x,-1.07f,(x-86)/39f)
+                    : Mathf.Lerp(-1.07f,1.04f,(x-125)/(float)(nx-125));
+                var local=new Vector2(r*Mathf.Sin(a),depth*r*Mathf.Cos(a));
+                float h=-1+fade*MountainHeight((bridge-local)*MapSpread,a,z);
+                vertices.Add(new Vector3(local.x,h,local.y));
                 uv.Add(new Vector2(x/5f,z/6f));
                 if(x<nx && z<nz)
                 {
@@ -377,6 +447,7 @@ public partial class TulayWorld
                     triangles.Add(n+1);triangles.Add(n+nx+1);triangles.Add(n+nx+2);
                 }
             }
+        }
         var mesh=new Mesh {name="Mountain terrain"};
         mesh.SetVertices(vertices);mesh.SetTriangles(triangles,0);mesh.SetUVs(0,uv);
         mesh.RecalculateNormals();mesh.RecalculateBounds();
