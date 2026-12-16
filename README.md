@@ -62,6 +62,9 @@ Look at the meal, Johann, or the bed and press E or click when the interaction
 prompt appears. The objective display gives a direction and distance.
 Look at a family member or a neighbor to start a short character scene.
 Advance the dialogue with E, Space, or click.
+Press F at night to toggle Mark's flashlight. Chapter 1 saves progress at
+story checkpoints. Use **Ituloy ang laro** on the title screen to resume.
+The pause menu can return to the title screen and freezes the scene and audio.
 Pause to adjust mouse sensitivity, volume, or graphics quality.
 
 ## Windows build

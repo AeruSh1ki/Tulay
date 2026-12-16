@@ -97,6 +97,7 @@ public partial class TulayGame : MonoBehaviour
         bedTarget=InteractionTarget("Bed",Grandparents+new Vector3(-2,.92f,1),new Vector3(2.2f,.4f,3));
         BuildLanterns();
         BuildDream(); SetupAudio(); titleArt=Resources.Load<Texture2D>("Title");
+        SetupAtmosphere();
         stage=Stage.Title; Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
     }
     void BuildFamilyMeal()
@@ -187,6 +188,11 @@ public partial class TulayGame : MonoBehaviour
         sun.shadows = performance.LowPower ? LightShadows.None : LightShadows.Hard;
         fill.enabled = !performance.LowPower;
         if (boatGlow != null) boatGlow.enabled = !performance.LowPower;
+        if(flashlight!=null)
+        {
+            QualitySettings.pixelLightCount=performance.LowPower?(flashlightOn?1:0):2;
+            flashlight.shadows=performance.LowPower?LightShadows.None:LightShadows.Hard;
+        }
     }
     void TogglePerformance()
     {
@@ -241,7 +247,7 @@ public partial class TulayGame : MonoBehaviour
     void OnApplicationFocus(bool focused)
     {
         if(!focused && stage!=Stage.Title && stage!=Stage.End && !cinematic && !talking)
-        { paused=true;Lock(false); }
+        { SetPaused(true); }
     }
     void BuildDream()
     {
@@ -300,9 +306,7 @@ public partial class TulayGame : MonoBehaviour
         if(stage==Stage.Title || stage==Stage.End) return;
         if(Input.GetKeyDown(KeyCode.Escape) && !cinematic && !talking)
         {
-            paused=!paused;
-            if(!paused) { showSettings=false; PlayerPrefs.Save(); }
-            Lock(!paused);
+            SetPaused(!paused);
         }
         if(paused) return;
         if(talking)
@@ -311,6 +315,7 @@ public partial class TulayGame : MonoBehaviour
             return;
         }
         if(cinematic) return;
+        UpdateAtmosphere();
         yaw+=Input.GetAxis("Mouse X")*2.1f*sensitivity;
         pitch=Mathf.Clamp(pitch-Input.GetAxis("Mouse Y")*2.1f*sensitivity,-80,80);
         player.transform.rotation=Quaternion.Euler(0,yaw,0);view.localRotation=Quaternion.Euler(pitch,0,0);
@@ -348,7 +353,7 @@ public partial class TulayGame : MonoBehaviour
         line++;
         if(line<4) { SetLine();return; }
         talking=false;Lock(true);
-        if(stage==Stage.Meal) { stage=Stage.Johann;SetNight();Place(Bebe+new Vector3(4,.2f,-3),55); }
+        if(stage==Stage.Meal) { stage=Stage.Johann;SetNight();Place(Bebe+new Vector3(4,.2f,-3),55);SaveCheckpoint(2); }
         else if(stage==Stage.Johann) StartCoroutine(BridgeShot());
     }
     IEnumerator Fade(float target,float duration)
@@ -369,7 +374,7 @@ public partial class TulayGame : MonoBehaviour
         yield return Fade(1,1);
         cam.fieldOfView=68;
         controller.enabled=true; Place(Grandparents+new Vector3(0,.2f,-7),0);
-        stage=Stage.Home;cinematic=false;Lock(true);
+        stage=Stage.Home;cinematic=false;Lock(true);SaveCheckpoint(3);
         yield return Fade(0,1);
     }
     IEnumerator Nightmare()
@@ -407,7 +412,7 @@ public partial class TulayGame : MonoBehaviour
         RenderSettings.fogColor=new Color(.16f,.20f,.26f);RenderSettings.fogDensity=.009f;
         ambience.volume=.32f;
         dialogue="Putangina... anong klaseng panaginip 'yon?";speaker="Mark";
-        talking=true;stage=Stage.End;cinematic=false;Lock(false);
+        talking=true;stage=Stage.End;cinematic=false;Lock(false);SaveCheckpoint(0);
         yield return Fade(0,1);
     }
     void OnGUI()
@@ -430,11 +435,21 @@ public partial class TulayGame : MonoBehaviour
         {
             if(titleArt!=null) GUI.DrawTexture(new Rect(0,0,w,h),titleArt,ScaleMode.ScaleAndCrop);
             else { Panel(new Rect(0,0,w,h),new Color(.02f,.03f,.04f,.9f)); GUI.Label(new Rect(0,h*.20f,w,80),"T U L A Y",heading); }
-            GUI.Label(new Rect(0,h*.64f,w,40),"KABANATA 1   /   PAG-UWI",center);
-            if(GUI.Button(new Rect(w/2-100,h*.71f,200,46),"Simulan",button))
-            { stage=Stage.Meal;Lock(true); }
-            if(GUI.Button(new Rect(w/2-120,h*.78f,240,36),performance.LowPower?"Grapika: Mababà":"Grapika: Balanse",button)) TogglePerformance();
-            GUI.Label(new Rect(0,h*.85f,w,35),"WASD lakad  |  Mouse tingin  |  E / Click gamit  |  Shift takbo  |  Esc pahinga",center);
+            GUI.Label(new Rect(0,h*.58f,w,40),"KABANATA 1   /   PAG-UWI",center);
+            if(confirmNew)
+            {
+                GUI.Label(new Rect(0,h*.64f,w,30),"Palitan ang naka-save na checkpoint?",center);
+                if(GUI.Button(new Rect(w/2-155,h*.71f,145,42),"Oo, simulan",button)) BeginChapter(false);
+                if(GUI.Button(new Rect(w/2+10,h*.71f,145,42),"Bumalik",button)) confirmNew=false;
+            }
+            else if(Checkpoint>0)
+            {
+                if(GUI.Button(new Rect(w/2-110,h*.65f,220,42),"Ituloy ang laro",button)) BeginChapter(true);
+                if(GUI.Button(new Rect(w/2-110,h*.72f,220,38),"Bagong laro",button)) confirmNew=true;
+            }
+            else if(GUI.Button(new Rect(w/2-100,h*.71f,200,46),"Simulan",button)) BeginChapter(false);
+            if(GUI.Button(new Rect(w/2-120,h*.80f,240,36),performance.LowPower?"Grapika: Mababà":"Grapika: Balanse",button)) TogglePerformance();
+            GUI.Label(new Rect(0,h*.89f,w,35),"WASD lakad  |  Mouse tingin  |  E / Click gamit  |  Shift takbo  |  F ilaw  |  Esc pahinga",center);
         }
         else if(stage==Stage.End && talking)
         {
@@ -452,19 +467,25 @@ public partial class TulayGame : MonoBehaviour
         {
             Panel(new Rect(0,0,w,h),new Color(0,0,0,.75f));
             GUI.Label(new Rect(0,h*.20f,w,65),"PAHINGA",heading);
-            if(GUI.Button(new Rect(w/2-110,h*.37f,220,42),"Ituloy",button)) {paused=false;showSettings=false;Lock(true);}
+            if(GUI.Button(new Rect(w/2-110,h*.37f,220,42),"Ituloy",button)) SetPaused(false);
             if(GUI.Button(new Rect(w/2-120,h*.45f,240,38),performance.LowPower?"Grapika: Mababà":"Grapika: Balanse",button)) TogglePerformance();
             if(GUI.Button(new Rect(w/2-120,h*.53f,240,38),showSettings?"Isara ang settings":"Settings",button))
             {
                 showSettings=!showSettings;
                 if(!showSettings) PlayerPrefs.Save();
             }
+            if(GUI.Button(new Rect(w/2-120,h*.59f,240,38),"Pumunta sa pamagat",button))
+            {
+                SetPaused(false);Lock(false);
+                PlayerPrefs.Save();
+                UnityEngine.SceneManagement.SceneManager.LoadScene("Chapter1");
+            }
             if(showSettings)
             {
-                GUI.Label(new Rect(w/2-160,h*.61f,320,25),"Mouse sensitivity",center);
-                sensitivity=GUI.HorizontalSlider(new Rect(w/2-140,h*.66f,280,20),sensitivity,.3f,2f);
-                GUI.Label(new Rect(w/2-160,h*.71f,320,25),"Lakas ng tunog",center);
-                volume=GUI.HorizontalSlider(new Rect(w/2-140,h*.76f,280,20),volume,0,1);
+                GUI.Label(new Rect(w/2-160,h*.67f,320,25),"Mouse sensitivity",center);
+                sensitivity=GUI.HorizontalSlider(new Rect(w/2-140,h*.72f,280,20),sensitivity,.3f,2f);
+                GUI.Label(new Rect(w/2-160,h*.76f,320,25),"Lakas ng tunog",center);
+                volume=GUI.HorizontalSlider(new Rect(w/2-140,h*.81f,280,20),volume,0,1);
                 AudioListener.volume=volume;
                 PlayerPrefs.SetFloat("Tulay.Sensitivity",sensitivity);
                 PlayerPrefs.SetFloat("Tulay.Volume",volume);
@@ -482,6 +503,10 @@ public partial class TulayGame : MonoBehaviour
             float angle=Vector3.SignedAngle(player.transform.forward,delta,Vector3.up);
             string direction=Mathf.Abs(angle)<35?"Harap":Mathf.Abs(angle)>145?"Likod":angle>0?"Kanan":"Kaliwa";
             GUI.Label(new Rect(30,44,330,23),direction+"  /  "+Mathf.CeilToInt(delta.magnitude)+" m",small);
+            DrawDirection(angle);
+            if(night) GUI.Label(new Rect(22,665,360,28),flashlightOn?"F  Patayin ang ilaw":"F  Buksan ang ilaw",small);
+            if(Time.unscaledTime<checkpointNoticeUntil)
+                GUI.Label(new Rect(950,665,300,28),"Na-save ang checkpoint",small);
             GUI.Label(new Rect(w/2-10,h/2-12,20,24),"·",center);
             if(prompt!="") GUI.Label(new Rect(0,h*.56f,w,35),prompt,center);
         }
