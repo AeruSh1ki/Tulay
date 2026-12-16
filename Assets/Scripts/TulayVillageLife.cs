@@ -8,13 +8,15 @@ public sealed class TulayVillageLife : MonoBehaviour
     {
         public Transform Root,Head;
         public Vector3 Home;
-        public float Phase;
+        public float Phase, nextMove;
+        public Vector3 destination;
     }
     readonly List<Animal> hens=new List<Animal>();
     readonly List<Transform> butterflies=new List<Transform>();
     readonly List<Vector3> flowerSpots=new List<Vector3>();
     Transform fantail, skink;
     Vector3 fantailPerch, skinkShelter;
+    readonly System.Random roaming = new System.Random();
     Mesh oval;
     Material feather,cream,red,dark,wing;
     bool night;
@@ -29,7 +31,7 @@ public sealed class TulayVillageLife : MonoBehaviour
         var bebe=TulayWorld.MapPosition(TulayWorld.BebeHome);
         var spots=new[]{court+new Vector3(-4,0,-4),court+new Vector3(4,0,-3),
             bebe+new Vector3(6,0,4),bebe+new Vector3(-6,0,4)};
-        for(int i=0;i<spots.Length;i++) Hen(spots[i],i);
+        for(int i=0;i<spots.Length;i++) Hen(Grounded(spots[i],0),i);
         Physics.SyncTransforms();
         AddNativeWildlife(court, bebe);
         for(int i=0;i<6;i++)
@@ -166,7 +168,11 @@ public sealed class TulayVillageLife : MonoBehaviour
         }
         hens.Add(new Animal {Root=root,Head=head,Home=position,Phase=index*1.8f});
     }
-    public void SetNight(bool value) { night=value; }
+    public void SetNight(bool value)
+    {
+        night = value;
+        foreach (var hen in hens) hen.Root.gameObject.SetActive(!night);
+    }
     void Update()
     {
         if (fantail == null) return;
@@ -174,11 +180,22 @@ public sealed class TulayVillageLife : MonoBehaviour
         MoveNativeWildlife(t);
         foreach(var hen in hens)
         {
-            float p=t*.36f+hen.Phase;
-            var d=new Vector3(Mathf.Sin(p)*.8f,0,Mathf.Cos(p*.8f)*.7f);
-            hen.Root.position=hen.Home+d;
-            var direction=new Vector3(Mathf.Cos(p),0,-.7f*Mathf.Sin(p*.8f));
-            hen.Root.rotation=Quaternion.LookRotation(direction);
+            if (night) continue;
+            if (t >= hen.nextMove)
+            {
+                hen.nextMove = t + 4 + (float)roaming.NextDouble()*4;
+                float angle = (float)roaming.NextDouble()*2*Mathf.PI;
+                var spot = hen.Home + new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle))*1.25f;
+                hen.destination = Grounded(spot,0);
+                if (Mathf.Abs(hen.destination.y-hen.Home.y)>.23f) hen.destination=hen.Home;
+            }
+            var direction = hen.destination - hen.Root.position;
+            direction.y=0;
+            if (direction.sqrMagnitude>.003f)
+            {
+                hen.Root.rotation=Quaternion.RotateTowards(hen.Root.rotation,Quaternion.LookRotation(direction),230*Time.deltaTime);
+                hen.Root.position=Vector3.MoveTowards(hen.Root.position,hen.destination,.43f*Time.deltaTime);
+            }
             hen.Head.localRotation=Quaternion.Euler(20+25*Mathf.Sin(t*4+hen.Phase),0,0);
         }
         for(int i=0;i<butterflies.Count;i++)

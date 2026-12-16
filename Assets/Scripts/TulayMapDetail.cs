@@ -184,6 +184,8 @@ public partial class TulayWorld
         }
     }
 
+    internal const int NeighborhoodCount = 22;
+
     List<Vector3> VillageLots()
     {
         var lots=new List<Vector3>();
@@ -220,10 +222,12 @@ public partial class TulayWorld
                 if(clear) { lots[i]=p;break; }
             }
         }
+        // Preserve the original random sequence and porch relocation before trimming.
+        if (lots.Count > NeighborhoodCount) lots.RemoveRange(NeighborhoodCount, lots.Count - NeighborhoodCount);
         return lots;
     }
 
-    void VillageLanes()
+    void VillageLanes(MeshFilter existing = null)
     {
         var homes=VillageLots();
         homes.Add(BebeHome);homes.Add(NetnetHome);homes.Add(GrandparentsHome);
@@ -298,6 +302,12 @@ public partial class TulayWorld
         var mesh=new Mesh {name="Village foot lanes"};
         mesh.SetVertices(vertices);mesh.SetUVs(0,uv);mesh.SetTriangles(triangles,0);
         mesh.RecalculateNormals();mesh.RecalculateBounds();
+        if (existing)
+        {
+            existing.sharedMesh = mesh;
+            existing.gameObject.AddComponent<TulayOwnedMesh>().Mesh = mesh;
+            return;
+        }
         var obj=new GameObject("Foot lanes");obj.transform.SetParent(transform,false);
         obj.AddComponent<MeshFilter>().sharedMesh=mesh;obj.AddComponent<MeshRenderer>().sharedMaterial=M("766345");
     }

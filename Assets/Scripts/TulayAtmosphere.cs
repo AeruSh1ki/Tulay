@@ -83,6 +83,20 @@ public partial class TulayGame
     }
     void LateUpdate()
     {
+        if (cinematic || talking)
+        {
+            if (rain && rain.isPlaying) rain.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
+            ClearHaunting();
+        }
+        if (!cinematic && !talking && !paused && !inventoryOpen && !mapOpen && stage!=Stage.Title)
+        {
+            foreach (var walker in walkers)
+            {
+                float angle = Mathf.Sin(walker.stride)*walker.swing*19;
+                if (walker.left) walker.left.localRotation = walker.leftRest * Quaternion.Euler(angle,0,0);
+                if (walker.right) walker.right.localRotation = walker.rightRest * Quaternion.Euler(-angle,0,0);
+            }
+        }
         UpdateScore();
         if(stage==Stage.Dream) Drift();
         if(flashlight!=null)
@@ -91,6 +105,8 @@ public partial class TulayGame
     }
     void OnDestroy()
     {
+        if (rainMaterial) Destroy(rainMaterial);
+        Shader.SetGlobalFloat("_TulayRain",0);
         DisposeInventory();
         DisposeShip();
         if(strangerSkin!=null) Destroy(strangerSkin);

@@ -11,7 +11,7 @@ Shader "Tulay/Spillway sky"
             #pragma fragment frag
             #pragma multi_compile_local __ RIVER
             #include "UnityCG.cginc"
-            float _TulayNight;
+            float _TulayNight, _TulayRain;
             struct Out { float4 clip:SV_POSITION; float3 ray:TEXCOORD0; };
 
             Out vert(float4 p:POSITION)
@@ -81,7 +81,8 @@ Shader "Tulay/Spillway sky"
                 sky+=lerp(half3(1,.77,.47),half3(.53,.69,.73),_TulayNight)*(disk+halo);
                 half3 cloudColor=lerp(half3(.93,.735,.55),half3(.17,.24,.29),_TulayNight);
                 cloudColor*=1.18-.81*cover;
-                return half4(lerp(sky,cloudColor,thick*.89),1);
+                half3 storm=lerp(half3(.38,.43,.46),half3(.08,.12,.15),_TulayNight);
+                return half4(lerp(lerp(sky,cloudColor,thick*.89),storm*(1.25-cover*.65),_TulayRain*.86),1);
                 #endif
             }
             ENDCG

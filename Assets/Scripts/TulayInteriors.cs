@@ -54,6 +54,7 @@ public partial class TulayGame
         LaySupper();
         DressVillage();
         FitDoors();
+        OpenNeighborhood();
         RaiseBridge();
         DressStreet();
     }
@@ -212,7 +213,7 @@ public partial class TulayGame
         }
         m.Round(-.34f,1.093f,2,.139f,.064f,.139f,0x63442c);
         m.Round(-.34f,1.229f,2,.034f,.133f,.034f,0xb89148,1);
-        m.Round(-.34f,1.44f,2,.24f,.17f,.24f,0xffbd63,.62f,12,198);
-        m.Round(-.34f,1.28f,2,.245f,.019f,.245f,0xffe9aa,1,12,255);
+        m.Round(-.34f,1.44f,2,.24f,.17f,.24f,0xffbd63,.62f,12,0);
+        m.Round(-.34f,1.28f,2,.245f,.019f,.245f,0xffe9aa,1,12,0);
     }
 }

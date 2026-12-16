@@ -169,11 +169,10 @@ public partial class TulayGame : MonoBehaviour
     }
     void SetNight()
     {
-        if(night) return;
-        night=true;
-        foreach (var lamp in streetLights) lamp.enabled = true;
+        villageHour = 20;
+        SetDark(true);
         Shader.SetGlobalFloat("_TulayNight",1);
-        if(villageLife!=null) villageLife.SetNight(true);
+
         sun.intensity=.24f;sun.color=new Color(.58f,.69f,1f);
         sun.transform.rotation=Quaternion.Euler(48,-45,0);
         RenderSettings.ambientLight=new Color(.16f,.24f,.29f);
@@ -326,6 +325,8 @@ public partial class TulayGame : MonoBehaviour
         }
         if(paused) return;
         if(cinematic || talking) return;
+        UpdateVillageClock();
+        MoveNeighbors();
         UpdateAtmosphere();
         yaw+=Input.GetAxis("Mouse X")*2.1f*sensitivity;
         pitch=Mathf.Clamp(pitch-Input.GetAxis("Mouse Y")*2.1f*sensitivity,-80,80);
@@ -340,6 +341,7 @@ public partial class TulayGame : MonoBehaviour
         }
         prompt="";
         if (HandleDoors()) return;
+        if (HandleFurniture()) return;
         if (LookingAt(storeCounter, 3.2f))
         {
             offerMeal = false;

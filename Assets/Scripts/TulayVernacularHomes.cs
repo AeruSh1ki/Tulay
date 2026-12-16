@@ -38,9 +38,10 @@ public partial class TulayWorld
     }
     readonly Dictionary<int,Dictionary<string,Mesh>> houseTypes=new Dictionary<int,Dictionary<string,Mesh>>();
 
-    Dictionary<string,Mesh> HouseType(int type)
+    Dictionary<string,Mesh> HouseType(int type, bool open=false)
     {
-        if(houseTypes.TryGetValue(type,out var existing)) return existing;
+        var cacheKey = open ? type + 6 : type;
+        if(houseTypes.TryGetValue(cacheKey,out var existing)) return existing;
         var parts=new Dictionary<string,HouseMesh>();
         void B(Vector3 p,Vector3 s,string color,Quaternion rotation=default(Quaternion))
         {
@@ -134,8 +135,8 @@ public partial class TulayWorld
         B(new Vector3(0,floor+1.4f,3.30f),new Vector3(1.28f,.88f,.06f),"425854");
         B(new Vector3(0,floor+1.4f,3.34f),new Vector3(.065f,.92f,.07f),trim[type]);
         B(new Vector3(0,floor+2.28f,-2.35f),new Vector3(1.3f,.24f,.16f),trim[type]);
-        B(new Vector3(0,floor+1.07f,-2.35f),new Vector3(1.14f,2.14f,.12f),trim[type]);
-        B(new Vector3(.4f,floor+1,-2.44f),new Vector3(.12f,.10f,.12f),"a58b53");
+        if (!open) B(new Vector3(0,floor+1.07f,-2.35f),new Vector3(1.14f,2.14f,.12f),trim[type]);
+        if (!open) B(new Vector3(.4f,floor+1,-2.44f),new Vector3(.12f,.10f,.12f),"a58b53");
         foreach(float x in new[]{-2.75f,2.75f})
             foreach(float z in new[]{-2.35f,3.15f})
                 B(new Vector3(x,floor+1.2f,z),new Vector3(.16f,2.4f,.16f),trim[type]);
@@ -217,7 +218,7 @@ public partial class TulayWorld
         }
         var result=new Dictionary<string,Mesh>();
         foreach(var pair in parts) result[pair.Key]=pair.Value.Finish("House type "+type+" "+pair.Key);
-        houseTypes[type]=result;return result;
+        houseTypes[cacheKey]=result;return result;
     }
 
     void VernacularHome(Vector3 p,int index)
