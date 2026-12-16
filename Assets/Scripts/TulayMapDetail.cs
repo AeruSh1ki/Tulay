@@ -203,7 +203,7 @@ public partial class TulayWorld
 
     internal const int NeighborhoodCount = 22;
 
-    List<Vector3> VillageLots()
+    internal List<Vector3> VillageLots(bool includeGardens=false)
     {
         var lots=new List<Vector3>();
         var reserved=new[]{BebeHome,NetnetHome,GrandparentsHome};
@@ -240,13 +240,16 @@ public partial class TulayWorld
             }
         }
         // Preserve the original random sequence and porch relocation before trimming.
-        if (lots.Count > NeighborhoodCount) lots.RemoveRange(NeighborhoodCount, lots.Count - NeighborhoodCount);
+        if (!includeGardens && lots.Count > NeighborhoodCount) lots.RemoveRange(NeighborhoodCount, lots.Count - NeighborhoodCount);
         return lots;
     }
 
     void VillageLanes(MeshFilter existing = null)
     {
-        var homes=VillageLots();
+        var homes=VillageLots(true);
+        int firstGarden=Mathf.Min(NeighborhoodCount,homes.Count);
+        var gardens=homes.GetRange(firstGarden,homes.Count-firstGarden);
+        homes.RemoveRange(firstGarden,gardens.Count);
         homes.Add(BebeHome);homes.Add(NetnetHome);homes.Add(GrandparentsHome);
         var vertices=new List<Vector3>();var uv=new List<Vector2>();var triangles=new List<int>();
         void Lane(Vector3 a,Vector3 b,float width)
@@ -266,6 +269,9 @@ public partial class TulayWorld
         int Z(int j)=>j-34;
         bool Blocked(int i,int j)
         {
+            // A garden is smaller than a house. Preserve the path in front of Netnet's.
+            foreach(var p in gardens)
+                if(Mathf.Abs(X(i)-p.x)<3.3f && Mathf.Abs(Z(j)-p.z)<3.3f) return true;
             foreach(var p in homes)
             {
                 bool large=p==BebeHome || p==NetnetHome || p==GrandparentsHome;
@@ -346,7 +352,7 @@ public partial class TulayWorld
 
     void VillageTrees()
     {
-        var homes=VillageLots();
+        var homes=VillageLots(true);
         homes.Add(BebeHome);homes.Add(NetnetHome);homes.Add(GrandparentsHome);
         var trees=new List<Vector3>();
         for(int attempt=0;attempt<650 && trees.Count<110;attempt++)

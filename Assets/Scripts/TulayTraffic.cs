@@ -124,7 +124,7 @@ public partial class TulayGame
 
     void UpdateTraffic()
     {
-        if (arriving || traffic == null || stage == Stage.Title || stage == Stage.End || stage == Stage.Dream ||
+        if ((arriving && !flying) || traffic == null || stage == Stage.Title || stage == Stage.End || stage == Stage.Dream ||
             paused || inventoryOpen || mapOpen) return;
         foreach (var car in traffic)
         {

@@ -91,6 +91,9 @@ public partial class TulayGame
             ("Ate Aryan","Danica","Mark, may signal sa tapat ng tindahan. Doon ako nagte-text kay Nanay."),
             ("Tiyo Yhe","Sho","Ingat sa pagtawid sa highway. Mabilis ang mga sasakyan paglagpas sa tulay.")
         };
+        var road=world.transform.Find("Land/Village road to tulay");
+        var mesh=road?road.GetComponent<MeshFilter>().sharedMesh:null;
+        var vertices=mesh && mesh.isReadable?mesh.vertices:null;
         foreach (Transform house in world.transform.Find("Purok homes"))
         {
             if (!house.gameObject.activeSelf || !house.name.Contains(" house ") ||
@@ -100,7 +103,21 @@ public partial class TulayGame
             var floor = house.GetComponent<BoxCollider>();
             float height = floor.center.y + floor.size.y*.5f;
             var position = house.TransformPoint(new Vector3(number%2==0?1.56f:-1.56f,height,-3.07f));
-            Resident(resident.name,resident.model,resident.line,position,house.rotation*Quaternion.Euler(0,180,0));
+            var neighbor=Resident(resident.name,resident.model,resident.line,position,house.rotation*Quaternion.Euler(0,180,0));
+            if(vertices==null) continue;
+            // Independent errands between the entrance, store, court and Santor bend.
+            (float west,float east,float lane,float speed,bool reverse) trip=resident.name switch
+            {
+                "Bikal" => (30f,50f,.78f,1.12f,true),
+                "Ate Aryan" => (5f,28f,.27f,1.26f,false),
+                "Mayet" => (-16f,4f,.73f,.91f,true),
+                "Jerson" => (-35f,-18f,.32f,1.35f,false),
+                "Tiya Ernlina" => (-55f,-37f,.7f,.87f,true),
+                _ => default
+            };
+            if(trip.speed==0) continue;
+            var path=StreetRoute(road,vertices,trip.west,trip.east,trip.lane);
+            if(path.Length>1) StartWalk(neighbor,path,trip.speed,2+number%5,trip.reverse);
         }
 
         var court = TulayWorld.MapPosition(TulayWorld.CourtCenter);
@@ -109,6 +126,7 @@ public partial class TulayGame
             var offset = new Vector3(x,0,z);
             var actor=Resident(label,model,line,court+offset+Vector3.up*.015f,Quaternion.LookRotation(-offset));
             passers.Add(actor.GetComponent<TulayRelaxedPose>());
+            TrackMovingTarget(actor.transform);
         }
         PlayerAtCourt("Johnpaul","Daniel","Pinsan ako ni Johann sa panig ng tatay niya. Magkasama kami rito kanina bago siya pumunta kina Bebe.",-2.7f,-2.7f);
         PlayerAtCourt("Anono","David","Mark, kulang kami ng isa. Sali ka sa susunod na laro!",2.7f,-2.7f);

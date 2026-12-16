@@ -68,11 +68,47 @@ public static class TulayCharacters
 internal sealed class TulayRelaxedPose : MonoBehaviour
 {
     public float reach;
+    Transform thighL,thighR,shinL,shinR;
+    Quaternion hipL,hipR,kneeL,kneeR;
+    float phase,weight,idleOffset;
+
+    public void PrepareWalk()
+    {
+        thighL=TulayCharacters.FindBone(transform,"Thigh_L");
+        thighR=TulayCharacters.FindBone(transform,"Thigh_R");
+        shinL=TulayCharacters.FindBone(transform,"Shin_L");
+        shinR=TulayCharacters.FindBone(transform,"Shin_R");
+        if(thighL) hipL=thighL.localRotation;
+        if(thighR) hipR=thighR.localRotation;
+        if(shinL) kneeL=shinL.localRotation;
+        if(shinR) kneeR=shinR.localRotation;
+    }
+
+    public void Step(float distance,float speed)
+    {
+        // One cycle per 1.22 metres, independent of frame rate and walking speed.
+        phase=Mathf.Repeat(phase+distance*2*Mathf.PI/1.22f,2*Mathf.PI);
+        weight=Mathf.Clamp01(speed);
+    }
+
+    void Leg(Transform thigh,Transform shin,Quaternion hip,Quaternion knee,float t)
+    {
+        if(!thigh) return;
+        float lift=Mathf.Max(0,Mathf.Cos(t))*weight;
+        thigh.localRotation=hip;
+        thigh.Rotate(transform.right,-21*weight*Mathf.Sin(t)-13*lift,Space.World);
+        if(!shin) return;
+        shin.localRotation=knee;
+        shin.Rotate(transform.right,31*lift,Space.World);
+    }
+
+
     Transform right,left;
     Quaternion restRight,restLeft;
     public void Initialize(Transform r, Transform l)
     {
         right=r; left=l;
+        idleOffset=transform.position.x*.62f+transform.position.z*.43f;
         if (r!=null) restRight=r.localRotation;
         if (l!=null) restLeft=l.localRotation;
     }
@@ -85,9 +121,14 @@ internal sealed class TulayRelaxedPose : MonoBehaviour
             arm.localRotation=Quaternion.AngleAxis(angle,axis)*start;
             if(reach>0) arm.Rotate(transform.right,-59*reach,Space.World);
         }
-        float drift=Mathf.Sin(Time.time*1.45f);
+        Leg(thighL,shinL,hipL,kneeL,phase);
+        Leg(thighR,shinR,hipR,kneeR,phase+Mathf.PI);
+        float drift=Mathf.Sin(Time.time*1.45f+idleOffset);
         Rest(right,restRight,-13+drift);
         Rest(left,restLeft,13+drift);
+        float swing=Mathf.Sin(phase)*weight*16;
+        if(right && weight>0) right.Rotate(transform.right,-swing,Space.World);
+        if(left && weight>0) left.Rotate(transform.right,swing,Space.World);
     }
 }
 

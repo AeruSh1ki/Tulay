@@ -21,67 +21,116 @@ public partial class TulayGame
         if(id=="Bebe" || id=="Netnet") display="Auntie "+id;
         conversations[target]=new Conversation {Id=id,Display=display,Target=target,Actor=gaze};
     }
+    sealed class Walker
+    {
+        public Transform body;
+        public TulayRelaxedPose pose;
+        public Vector3[] route;
+        public int next, direction;
+        public float speed, pace, wait, pause;
+    }
+    readonly List<Walker> walkers=new();
+    readonly List<Conversation> movingTargets=new();
+    Transform conversationPartner;
+
+    void StartWalk(GameObject actor,Vector3[] path,float speed,float pause,bool reverse=false)
+    {
+        int start=reverse?path.Length-1:0;
+        int dir=reverse?-1:1;
+        var body=actor.transform;
+        body.SetPositionAndRotation(path[start],Quaternion.LookRotation(Vector3.ProjectOnPlane(path[start+dir]-path[start],Vector3.up)));
+        var pose=actor.GetComponent<TulayRelaxedPose>();
+        if(pose) pose.PrepareWalk();
+        walkers.Add(new Walker {
+            body=body, pose=pose, route=path, next=start+dir, direction=dir,
+            speed=speed, pause=pause
+        });
+        TrackMovingTarget(body);
+    }
+
+    void TrackMovingTarget(Transform body)
+    {
+        foreach(var person in conversations.Values)
+        {
+            if(person.Actor.transform!=body) continue;
+            person.Target.transform.position=person.Actor.Head.position;
+            movingTargets.Add(person);
+            break;
+        }
+    }
+
     void SpawnNeighbors()
     {
         var court=TulayWorld.MapPosition(TulayWorld.CourtCenter);
-        var places=new[]{court+new Vector3(-5,.15f,-2),court+new Vector3(5,.15f,1)};
         string[] models={"Netnet","Sho"}, names={"Nena","Mang Isko"};
-        for(int i=0;i<places.Length;i++)
+        for(int i=0;i<2;i++)
         {
-            var actor=TulayCharacters.Spawn(models[i],places[i],Quaternion.Euler(0,i==0?85:-85,0),wardrobe);
+            var lane=court+new Vector3(i==0?-5:5,-.145f,0);
+            var actor=TulayCharacters.Spawn(models[i],lane,Quaternion.identity,wardrobe);
             RegisterConversation(names[i],actor);
-            walkers.Add(new Walker {
-                body=actor.transform, home=places[i], side=i==0?-1:1,
-                left=TulayCharacters.FindBone(actor.transform,"Thigh_L"),
-                right=TulayCharacters.FindBone(actor.transform,"Thigh_R")
-            });
-            var walker = walkers[i];
-            if (walker.left) walker.leftRest = walker.left.localRotation;
-            if (walker.right) walker.rightRest = walker.right.localRotation;
+            StartWalk(actor,new[]{lane-Vector3.forward*4,lane+Vector3.forward*4},
+                i==0?.84f:1.06f, i==0?3:5,i==1);
         }
     }
-    sealed class Walker
+
+    // Read the two inside edges of each section of VillageRoad. Staying
+    // between these vertices keeps feet on the actual curved, raised surface.
+    static Vector3[] StreetRoute(Transform road,Vector3[] vertices,float west,float east,float lane)
     {
-        public Transform body,left,right;
-        public Vector3 home;
-        public int side;
-        public float stride, swing, elapsed;
-        public Quaternion leftRest, rightRest;
+        var path=new List<Vector3>();
+        for(int i=0;i+3<vertices.Length;i+=4)
+        {
+            var a=vertices[i+1];
+            var b=vertices[i+2];
+            float x=(a.x+b.x)*.5f;
+            if(x>=west && x<=east)
+                path.Add(road.TransformPoint(Vector3.Lerp(a,b,lane)));
+        }
+        return path.ToArray();
     }
-    readonly List<Walker> walkers = new();
 
     void MoveNeighbors()
     {
-        CourtPasses();
-        foreach (var walker in walkers)
+        if(!conversationPartner || !passers.Exists(p=>p && p.transform==conversationPartner))
+            CourtPasses();
+        float dt=Time.deltaTime;
+        foreach(var walker in walkers)
         {
-            var body = walker.body;
-            // Walk along opposite sidelines, avoiding the court and its hoops.
-            float stop = night ? -3.8f : rainAmount > .4f ? 3.4f :
-                Mathf.Clamp(Mathf.PingPong(walker.elapsed*(walker.side<0?.78f:.94f)+walker.side*3,12)-6,-4,4);
-            Vector3 target = walker.home;
-            target.z = TulayWorld.MapPosition(TulayWorld.CourtCenter).z + stop;
-            Vector3 delta = target-body.position;
-            bool walking = delta.sqrMagnitude > .025f &&
-                (player.transform.position-body.position).sqrMagnitude > 2.25f;
+            var body=walker.body;
+            if(body==conversationPartner)
+            {
+                walker.pace=0;
+                if(walker.pose) walker.pose.Step(0,0);
+                continue;
+            }
             Vector3 nearby=player.transform.position-body.position;
             nearby.y=0;
-            if(nearby.sqrMagnitude>2.25f) walker.elapsed+=Time.deltaTime;
-            Vector3 facing = walking ? delta : Vector3.left*walker.side;
-            if(!walking && nearby.sqrMagnitude>.01f && nearby.sqrMagnitude<6.25f) facing=nearby;
-            body.rotation = Quaternion.RotateTowards(body.rotation,Quaternion.LookRotation(facing),180*Time.deltaTime);
-            if (walking)
+            bool greet=!arriving && nearby.sqrMagnitude<2.1f*2.1f;
+            Vector3 delta=walker.route[walker.next]-body.position;
+            Vector3 heading=greet ? nearby : Vector3.ProjectOnPlane(delta,Vector3.up);
+            if(heading.sqrMagnitude>.0001f)
+                body.rotation=Quaternion.RotateTowards(body.rotation,Quaternion.LookRotation(heading),dt*205);
+            walker.wait=Mathf.Max(0,walker.wait-dt);
+            bool go=!greet && walker.wait<=0 && Vector3.Dot(body.forward,delta.normalized)>.72f;
+            float speed=walker.speed*(night?.78f:1+rainAmount*.32f);
+            walker.pace=Mathf.MoveTowards(walker.pace,go?speed:0,dt*4);
+            float distance=go?Mathf.Min(delta.magnitude,walker.pace*dt):0;
+            body.position+=delta.normalized*distance;
+            if(go && delta.sqrMagnitude<=distance*distance+.00001f)
             {
-                body.position = Vector3.MoveTowards(body.position,target,Time.deltaTime*1.08f);
-                walker.stride += Time.deltaTime*7;
+                if(walker.next==0 || walker.next==walker.route.Length-1)
+                {
+                    walker.direction=-walker.direction;
+                    walker.wait=walker.pause*(rainAmount>.4f?.25f:1);
+                }
+                walker.next+=walker.direction;
             }
-            walker.swing = Mathf.MoveTowards(walker.swing,walking?1:0,Time.deltaTime*5);
+            if(walker.pose) walker.pose.Step(distance,walker.pace);
         }
-        foreach (var person in conversations.Values)
-            if (person.Id=="Nena" || person.Id=="Mang Isko" || person.Id=="Johnpaul" ||
-                person.Id=="Anono" || person.Id=="Shat" || person.Id=="Baltik")
-                person.Target.transform.position = person.Actor.Head.position;
-        Physics.SyncTransforms();
+        foreach(var person in movingTargets)
+            if(person.Actor.isActiveAndEnabled)
+                person.Target.transform.position=person.Actor.Head.position;
+        if(!cinematic) Physics.SyncTransforms();
     }
 
     Conversation FindConversation()
@@ -103,7 +152,7 @@ public partial class TulayGame
             var hit=hits[i];
             if(conversations.TryGetValue(hit.collider,out var person))
             {
-                if(person.Id=="Johann" && stage!=Stage.Johann) continue;
+                if(!person.Actor.isActiveAndEnabled || (person.Id=="Johann" && stage!=Stage.Johann)) continue;
                 if(hit.distance<nearest) { nearest=hit.distance;found=person; }
             }
             else if(!hit.collider.isTrigger && hit.collider!=controller)
@@ -138,6 +187,7 @@ public partial class TulayGame
             yield break;
         }
         cinematic=true;Lock(true);
+        conversationPartner=person.Actor.transform;
         Vector3 localPosition=view.localPosition;
         Quaternion localRotation=view.localRotation;
         Vector3 start=view.position;
@@ -168,6 +218,7 @@ public partial class TulayGame
         cam.fieldOfView=previousFov;
         view.localPosition=localPosition;view.localRotation=localRotation;
         if(reverse) yield return Fade(0,.14f);
+        conversationPartner=null;
         cinematic=false;
         Lock(true);
     }

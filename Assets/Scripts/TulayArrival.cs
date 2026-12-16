@@ -8,7 +8,7 @@ public partial class TulayGame
     readonly GameObject[] hosts = new GameObject[2];
     BoxCollider welcomeTarget;
     float locationOpacity;
-    bool arriving;
+    bool arriving, flying;
 
     Transform ProvincialBus(Transform[] wheels, out Transform door)
     {
@@ -151,10 +151,9 @@ public partial class TulayGame
         var end=arrivalPoint-Vector3.up*.06f;
         mark.SetPositionAndRotation(start,Quaternion.Euler(0,-90,0));
         markActor.SetActive(true);
-        var leftLeg=TulayCharacters.FindBone(mark,"Thigh_L");
-        var rightLeg=TulayCharacters.FindBone(mark,"Thigh_R");
-        var restLeft=leftLeg?leftLeg.localRotation:Quaternion.identity;
-        var restRight=rightLeg?rightLeg.localRotation:Quaternion.identity;
+        var walkPose=mark.GetComponent<TulayRelaxedPose>();
+        if(walkPose) walkPose.PrepareWalk();
+        var previous=start;
         float oldFog=RenderSettings.fogDensity;
         for (float t=0;t<13;t+=Time.deltaTime)
         {
@@ -168,20 +167,26 @@ public partial class TulayGame
                 mark.position=Vector3.Lerp(feet,end,walk);
                 mark.rotation=Quaternion.Slerp(Quaternion.Euler(0,-90,0),Quaternion.LookRotation(end-curb),
                     Mathf.SmoothStep(0,1,(t-1.55f)/.6f));
-                float swing=25*Mathf.Sin((t-.45f)*8)*Mathf.Clamp01(step*5)*Mathf.Clamp01((1-walk)*6);
-                if (leftLeg) leftLeg.localRotation=restLeft*Quaternion.Euler(swing,0,0);
-                if (rightLeg) rightLeg.localRotation=restRight*Quaternion.Euler(-swing,0,0);
+                float distance=Vector3.Distance(previous,mark.position);
+                if(walkPose) walkPose.Step(distance,distance/Mathf.Max(Time.deltaTime,.001f));
+                previous=mark.position;
                 float close=Mathf.SmoothStep(0,1,t/2.75f);
-                Frame(curb+Vector3.Lerp(new Vector3(-8,2.2f,-6.6f),new Vector3(-5,1.7f,-3+t*.54f),close),
+                Frame(curb+Vector3.Lerp(new Vector3(-6,2.2f,-6.6f),new Vector3(-5,1.7f,-3+t*.54f),close),
                     Vector3.Lerp(bus.position+Vector3.up*1.6f,mark.position+Vector3.up,close),48-7*close);
             }
             else
             {
+                // Cross the river toward the store, then descend toward the court.
+                // A shallow arc keeps both the road and the skyline in motion.
                 float u=(t-5)/8;
-                RenderSettings.fogDensity=.0028f;
+                float arc=4*u*(1-u);
+                RenderSettings.fogDensity=.0058f;
                 locationOpacity=Mathf.Clamp01(Mathf.Min((t-5.7f)*1.4f,12.4f-t));
-                Frame(Vector3.Lerp(new Vector3(109,64,114),new Vector3(35,101,96),u),
-                    Vector3.Lerp(new Vector3(34,0,26),new Vector3(-24,0,0),u),57);
+                var eye=Vector3.Lerp(new Vector3(112,41,96),new Vector3(3,25,47),u);
+                var focus=Vector3.Lerp(new Vector3(66,1,53),new Vector3(-31,1,0),u);
+                Frame(eye+new Vector3(-5,6,7)*arc,focus+Vector3.forward*(8*arc),52-6*u);
+                flying=true;
+                performance.SetFlyover(true);
             }
             door.localPosition=new Vector3(-1.29f,0,Mathf.SmoothStep(-4,-3,(t-1.8f)/.65f));
             if (t>2.5f)
@@ -193,14 +198,15 @@ public partial class TulayGame
             fade=Mathf.Clamp01(Mathf.Max(1-t*2,1-Mathf.Abs(t-5)*3,(t-12.45f)*2));
             yield return null;
         }
-        if (leftLeg) leftLeg.localRotation=restLeft;
-        if (rightLeg) rightLeg.localRotation=restRight;
+        if(walkPose) walkPose.Step(0,0);
         Destroy(bus.gameObject);
         markActor.SetActive(false);
         locationOpacity=0;
         RenderSettings.fogDensity=oldFog;
         cam.fieldOfView=68;
         Place(arrivalPoint,-90);
+        flying=false;
+        performance.SetFlyover(false);
         yield return Fade(0,.4f);
         arriving=cinematic=false;
     }

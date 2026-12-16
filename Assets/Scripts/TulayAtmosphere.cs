@@ -88,15 +88,10 @@ public partial class TulayGame
             if (rain && rain.isPlaying) rain.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
             ClearHaunting();
         }
-        if (!cinematic && !talking && !paused && !inventoryOpen && !mapOpen && stage!=Stage.Title)
-        {
-            foreach (var walker in walkers)
-            {
-                float angle = Mathf.Sin(walker.stride)*walker.swing*19;
-                if (walker.left) walker.left.localRotation = walker.leftRest * Quaternion.Euler(angle,0,0);
-                if (walker.right) walker.right.localRotation = walker.rightRest * Quaternion.Euler(-angle,0,0);
-            }
-        }
+        // Gameplay advances neighbors before interaction tests. During exterior
+        // shots keep background movement alive while the speaker holds position.
+        if(cinematic && (arriving || conversationPartner || stage==Stage.Bridge || stage==Stage.Johann))
+            MoveNeighbors();
         UpdateScore();
         UpdateTraffic();
         if(stage==Stage.Dream) Drift();

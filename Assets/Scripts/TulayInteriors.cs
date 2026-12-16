@@ -62,6 +62,7 @@ public partial class TulayGame
         OpenNeighborhood();
         RaiseBridge();
         DressStreet();
+        PlantSpillway();
     }
 
     static void Solid(Transform root,Vector3 center,Vector3 size)

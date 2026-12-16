@@ -5,7 +5,7 @@ public partial class TulayWorld
 {
     void VillageTerrain()
     {
-        var homes=VillageLots();
+        var homes=VillageLots(true);
         homes.Add(BebeHome);homes.Add(NetnetHome);homes.Add(GrandparentsHome);
         const int nx=140,nz=70;
         var v=new List<Vector3>();var uv=new List<Vector2>();var t=new List<int>();
