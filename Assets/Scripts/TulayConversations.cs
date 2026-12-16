@@ -45,35 +45,41 @@ public partial class TulayGame
         public Transform body,left,right;
         public Vector3 home;
         public int side;
-        public float stride, swing;
+        public float stride, swing, elapsed;
         public Quaternion leftRest, rightRest;
     }
     readonly List<Walker> walkers = new();
 
     void MoveNeighbors()
     {
+        CourtPasses();
         foreach (var walker in walkers)
         {
             var body = walker.body;
             // Walk along opposite sidelines, avoiding the court and its hoops.
             float stop = night ? -3.8f : rainAmount > .4f ? 3.4f :
-                Mathf.PingPong(Mathf.Floor(villageHour*2)*3 + walker.side*2,8)-4;
+                Mathf.Clamp(Mathf.PingPong(walker.elapsed*(walker.side<0?.78f:.94f)+walker.side*3,12)-6,-4,4);
             Vector3 target = walker.home;
             target.z = TulayWorld.MapPosition(TulayWorld.CourtCenter).z + stop;
             Vector3 delta = target-body.position;
             bool walking = delta.sqrMagnitude > .025f &&
                 (player.transform.position-body.position).sqrMagnitude > 2.25f;
+            Vector3 nearby=player.transform.position-body.position;
+            nearby.y=0;
+            if(nearby.sqrMagnitude>2.25f) walker.elapsed+=Time.deltaTime;
             Vector3 facing = walking ? delta : Vector3.left*walker.side;
+            if(!walking && nearby.sqrMagnitude>.01f && nearby.sqrMagnitude<6.25f) facing=nearby;
             body.rotation = Quaternion.RotateTowards(body.rotation,Quaternion.LookRotation(facing),180*Time.deltaTime);
             if (walking)
             {
-                body.position = Vector3.MoveTowards(body.position,target,Time.deltaTime*.85f);
+                body.position = Vector3.MoveTowards(body.position,target,Time.deltaTime*1.08f);
                 walker.stride += Time.deltaTime*7;
             }
             walker.swing = Mathf.MoveTowards(walker.swing,walking?1:0,Time.deltaTime*5);
         }
         foreach (var person in conversations.Values)
-            if (person.Id=="Nena" || person.Id=="Mang Isko")
+            if (person.Id=="Nena" || person.Id=="Mang Isko" || person.Id=="Johnpaul" ||
+                person.Id=="Anono" || person.Id=="Shat" || person.Id=="Baltik")
                 person.Target.transform.position = person.Actor.Head.position;
         Physics.SyncTransforms();
     }

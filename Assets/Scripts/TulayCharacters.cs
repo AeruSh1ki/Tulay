@@ -67,6 +67,7 @@ public static class TulayCharacters
 // Blend the standing rig's wide bind pose towards a relaxed stance after animation.
 internal sealed class TulayRelaxedPose : MonoBehaviour
 {
+    public float reach;
     Transform right,left;
     Quaternion restRight,restLeft;
     public void Initialize(Transform r, Transform l)
@@ -82,6 +83,7 @@ internal sealed class TulayRelaxedPose : MonoBehaviour
             if (arm==null) return;
             var axis=arm.parent.InverseTransformDirection(transform.forward);
             arm.localRotation=Quaternion.AngleAxis(angle,axis)*start;
+            if(reach>0) arm.Rotate(transform.right,-59*reach,Space.World);
         }
         float drift=Mathf.Sin(Time.time*1.45f);
         Rest(right,restRight,-13+drift);

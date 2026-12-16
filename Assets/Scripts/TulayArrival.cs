@@ -13,51 +13,109 @@ public partial class TulayGame
     Transform ProvincialBus(Transform[] wheels, out Transform door)
     {
         var m = new TulayDetailMesh();
-        var root=new GameObject("Tiwi bus").transform;
+        var root=new GameObject("Antonina Line 2828").transform;
         root.SetParent(transform,false);
         root.position=new Vector3(Crossing.x-3.15f,.66f,47.6f);
-        const int cream = 0xe3d5af, paint = 0x953b2d, glass = 0x233e43;
-        m.Box(0,.53f,0,2.4f,.36f,9,paint);
-        m.Box(0,2.96f,0,2.48f,.23f,9,cream);
-        m.Box(0,1.49f,4.42f,2.4f,2.41f,.17f,cream);
-        m.Box(0,1.14f,-4.42f,2.4f,1.21f,.17f,paint);
-        m.Box(0,2.23f,-4.44f,2.28f,1.27f,.15f,glass);
-        m.Box(0,2.22f,-4.53f,.055f,1.28f,.04f,cream);
-        for (int i=0;i<5;i++) m.Box(0,.85f+i*.09f,-4.52f,1.23f,.05f,.04f,glass);
-        const int steel=0xbcb6a6, seal=0x222529;
-        m.Box(0,.56f,-4.54f,2.44f,.18f,.17f,steel);
-        m.Box(0,2.73f,-4.56f,1.32f,.34f,.06f,seal);
-        PaintedSign(root,new Vector3(0,2.73f,-4.602f),"TIWI",.72f);
-        m.Box(0,2.18f,4.52f,2.12f,.91f,.05f,glass);
-        m.Box(0,.55f,4.54f,2.43f,.16f,.15f,steel);
-        m.Box(0,3.11f,.6f,1.93f,.08f,5,seal);
-        m.Box(-.39f,3.36f,.6f,.83f,.42f,1.34f,0x6c4935);
-        m.Box(.43f,3.31f,.45f,.69f,.32f,1.04f,0x536559);
+        const int white=0xfaf9f1, silver=0xadb5c1, black=0x111724, blue=0x264574;
+        const int red=0xd62d21, green=0x00825b, dark=0x063e37, yellow=0xffda17;
+        void Label(Vector3 at,string text,float width,int side,Color color)
+        {
+            PaintedSign(root,at,text,width);
+            var label=root.GetChild(root.childCount-1);
+            label.localRotation=Quaternion.Euler(0,-90*side,0);
+            var letters=label.GetComponent<TextMesh>();
+            letters.color=color;
+            letters.fontStyle=FontStyle.Bold;
+        }
+        Color ink=new Color(.8f,.09f,.045f);
+        m.Box(0,.53f,0,2.4f,.36f,9,silver);
+        m.Box(0,3.29f,.16f,2.4f,.14f,8.67f,white);
+        m.Box(0,3.42f,.35f,1.69f,.15f,3.7f,silver);
+        for(int i=0;i<6;i++) m.Box(0,3.50f,.28f+i*.19f,1.27f,.012f,.09f,black);
+        m.Box(0,1.9f,4.42f,2.4f,2.78f,.17f,white);
+        m.Box(0,2.62f,4.52f,2.22f,1.02f,.05f,blue);
+        m.Box(0,1.51f,4.52f,1.68f,.62f,.05f,silver);
+        for(int i=0;i<6;i++) m.Box(0,1.3f+i*.08f,4.56f,1.54f,.04f,.02f,black);
+
+        // Sweep the windshield and bumper around the corners of the coach.
+        float[] levels={.34f,.61f,.84f,1.16f,1.52f,2.57f,2.95f,3.23f,3.36f};
+        float[] nose={-4.59f,-4.68f,-4.7f,-4.72f,-4.73f,-4.68f,-4.56f,-4.36f,-4.17f};
+        int[] bands={silver,white,white,black,0x203044,0x344d6c,0x545867,silver};
+        Vector3 Nose(int row,int column)
+        {
+            float u=column/5f;
+            return new Vector3(1.22f*u,levels[row],nose[row]+.19f*u*u);
+        }
+        for(int j=0;j<bands.Length;j++)
+        for(int k=-5;k<5;k++)
+            m.Panel(Nose(j,k),Nose(j+1,k),Nose(j+1,k+1),Nose(j,k+1),bands[j],0);
+        m.Box(0,2.76f,-4.66f,2.04f,.34f,.052f,0x353e98);
+        Label(new Vector3(0,2.81f,-4.7f),"TIWI   -   CUBAO",1.73f,0,Color.white);
+        Label(new Vector3(0,2.665f,-4.7f),"AIRCON",.46f,0,Color.white);
+        Label(new Vector3(.44f,1.068f,-4.76f),"2828",.45f,0,ink);
+        Label(new Vector3(0,.72f,-4.74f),"H I G E R",.67f,0,Color.black);
+        m.Box(0,.462f,-4.692f,.42f,.16f,.034f,0xb49b70);
+        m.Box(0,1.21f,-4.74f,1.33f,.04f,.02f,silver);
         int wheelIndex=0;
-        foreach (int side in new[]{-1,1})
+        foreach(int side in new[]{-1,1})
         {
             float x=side*1.17f;
-            m.Box(side*.95f,3.38f,.6f,.05f,.05f,5,steel);
-            for(int j=0;j<=4;j++) m.Box(side*.95f,3.25f,-1.9f+j*1.25f,.05f,.29f,.05f,steel);
-            m.Box(-.39f,3.36f,.6f+side*.38f,.84f,.44f,.06f,seal);
-            m.Box(.43f,3.31f,.45f+side*.31f,.7f,.34f,.06f,seal);
-            m.Box(side*1.34f,2.53f,-4.33f,.39f,.05f,.05f,steel);
-            m.Box(side*1.51f,2.33f,-4.33f,.18f,.41f,.1f,seal);
-            m.Beam(new Vector3(side*.15f,1.77f,-4.56f),new Vector3(side*.94f,1.98f,-4.56f),.035f,seal);
-            m.Box(side*1.06f,.97f,4.53f,.17f,.34f,.08f,0xba2819,0,120);
-            for (int i=0;i<9;i++)
+            Vector3 Side(float z,float y,float layer=1.25f) => new Vector3(side*layer,y,z);
+            void Stripe(float start,float end,float y,float rise,float height,int color,float layer)
             {
-                if (side<0 && i==1) continue;
-                float z=i-4;
-                m.Box(x,1.77f,z,.1f,2.2f,1,cream);
-                m.Box(x,2.21f,z,.13f,1.06f,.93f,seal);
-                m.Box(x,2.21f,z,.14f,.98f,.85f,glass);
-                m.Box(x,2.47f,z,.15f,.035f,.91f,steel);
-                m.Box(x,.84f,z,.15f,.048f,1,steel);
-                m.Box(x,1.13f,z,.14f,.48f,1,paint);
-                m.Box(x,1.49f,z,.14f,.08f,1,0xd69a32);
+                m.Panel(Side(start,y,layer),Side(end,y+rise,layer),
+                    Side(end,y+rise+height,layer),Side(start,y+height,layer),color,0);
             }
-            m.Box(side*.91f,1,-4.54f,.38f,.24f,.06f,0xffedb7,0,144);
+            for(int j=0;j<bands.Length;j++)
+                m.Panel(Nose(j,side*5),Nose(j+1,side*5),Side(-4.12f,levels[j+1],1.22f),
+                    Side(-4.12f,levels[j],1.22f),bands[j],0);
+            for(int i=0;i<9;i++)
+            {
+                if(side<0 && i==1) continue;
+                float z=i-4;
+                m.Box(x,1.78f,z,.1f,2.88f,1,white);
+                m.Box(x,.557f,z,.12f,.43f,.997f,silver);
+                m.Box(x,2.718f,z,.13f,1.06f,1,black);
+                m.Box(x,2.725f,z,.14f,.976f,.974f,blue);
+                m.Box(x,2.58f,z,.145f,.38f,.97f,0x4c7299);
+                m.Box(x,2.41f,z,.15f,.057f,.97f,0x8cacc2);
+                if(i<2) m.Box(x,1.65f,z,.134f,1.17f,1,black);
+                if(i>=2) m.Box(x,.76f,z,.143f,.035f,.94f,0x80868a);
+            }
+            Stripe(-2.5f,2.08f,1.08f,0,.42f,yellow,1.251f);
+            int n=0;
+            foreach(int color in new[]{dark,red,green})
+            {
+                float y=1.03f+n*.127f;
+                Stripe(-2.5f,-.47f,y,.04f,.13f,color,1.255f);
+                Stripe(-.47f,2.05f,.77f+n*.1f,.04f,.105f,color,1.255f);
+                Stripe(2.05f,3.12f,.81f+n*.1f,.59f,.105f,color,1.255f);
+                Stripe(3.12f,4.49f,1.4f+n*.1f,0,.105f,color,1.255f);
+                float z=-1.42f+n*.085f;
+                Stripe(z,z+.5f,1.08f,.92f,.19f,color,1.26f+n*.002f);
+                Stripe(z+.5f,z+1.15f,2,-1.43f,.19f,color,1.26f+n*.002f);
+                if(side<0)
+                {
+                    float y=.846f+n*.039f;
+                    Vector3 Front(float u,float h) => new Vector3(u,h,-4.749f-n*.003f);
+                    void Tape(float u,float v,float a,float b) =>
+                        m.Panel(Front(u,a),Front(v,b),Front(v,b+.038f),Front(u,a+.038f),color,0);
+                    Tape(-1.12f,-.63f,y,y);
+                    Tape(-.63f,-.42f,y,y+.192f);
+                    Tape(-.42f,-.14f,y+.192f,y);
+                    Tape(-.14f,.83f,y,y);
+                }
+                n++;
+            }
+            Label(Side(1.08f,1.868f,1.28f),"ANTONINA LINE",2.68f,side,ink);
+            Label(Side(2.94f,1.94f,1.28f),"2828",.49f,side,ink);
+            m.Box(side*1.34f,2.41f,-4.37f,.4f,.063f,.066f,black);
+            m.Box(side*1.51f,2.19f,-4.37f,.19f,.48f,.15f,black);
+            m.Box(side*1.51f,2.02f,-4.38f,.2f,.14f,.16f,white);
+            m.Beam(new Vector3(side*.08f,1.46f,-4.76f),new Vector3(side*.97f,1.65f,-4.65f),.034f,black);
+            m.Box(side*1.06f,.97f,4.53f,.17f,.34f,.08f,0xba2819,0,120);
+            for(int j=0;j<3;j++)
+                m.Round(side*(.69f+j*.16f),.72f+j*.035f,-4.66f+j*.03f,.065f,.065f,.058f,0xffedb7,-1,8,148);
             foreach (float z in new[]{-1.92f,3.01f})
             {
                 var tire=TulayCoachwork.Wheel(.48f,.15f,side,true);
@@ -69,13 +127,14 @@ public partial class TulayGame
         }
         m.Box(-1.36f,.4f,-3,.38f,.12f,.98f,0x555047);
         m.Box(-1.55f,.46f,-3,.045f,.025f,.97f,0xefaf39);
-        m.Box(-1.16f,1.58f,-3.46f,.05f,1.74f,.05f,steel);
+        m.Box(-1.16f,1.58f,-3.46f,.05f,1.74f,.05f,silver);
         var slider=new TulayDetailMesh();
-        slider.Box(0,1.76f,0,.052f,2.18f,.99f,cream);
-        slider.Box(0,2.21f,0,.063f,1.06f,.84f,glass);
-        slider.Box(0,1.13f,0,.063f,.48f,.99f,paint);
-        slider.Box(0,1.49f,0,.063f,.08f,.99f,0xd69a32);
-        slider.Box(-.045f,1.54f,-.37f,.04f,.32f,.04f,steel);
+        slider.Box(0,1.94f,0,.052f,2.55f,.99f,black);
+        slider.Box(0,2.72f,0,.064f,.971f,.95f,blue);
+        slider.Box(0,1.74f,0,.064f,.82f,.86f,0x293c50);
+        slider.Box(0,.916f,0,.065f,.51f,.99f,white);
+        slider.Box(0,1.03f,0,.07f,.09f,.99f,red);
+        slider.Box(-.045f,1.54f,-.37f,.04f,.32f,.04f,silver);
         door=slider.Build(root,"Sliding door",new Vector3(-1.29f,0,-4),wardrobe.Paint);
         m.Build(root,"Bus • Tiwi",Vector3.zero,wardrobe.Paint);
         return root;
@@ -112,7 +171,9 @@ public partial class TulayGame
                 float swing=25*Mathf.Sin((t-.45f)*8)*Mathf.Clamp01(step*5)*Mathf.Clamp01((1-walk)*6);
                 if (leftLeg) leftLeg.localRotation=restLeft*Quaternion.Euler(swing,0,0);
                 if (rightLeg) rightLeg.localRotation=restRight*Quaternion.Euler(-swing,0,0);
-                Frame(curb+new Vector3(-5,1.7f,-3+t*.54f),mark.position+Vector3.up,41);
+                float close=Mathf.SmoothStep(0,1,t/2.75f);
+                Frame(curb+Vector3.Lerp(new Vector3(-8,2.2f,-6.6f),new Vector3(-5,1.7f,-3+t*.54f),close),
+                    Vector3.Lerp(bus.position+Vector3.up*1.6f,mark.position+Vector3.up,close),48-7*close);
             }
             else
             {

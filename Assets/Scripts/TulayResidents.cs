@@ -5,6 +5,64 @@ public partial class TulayGame
 {
     readonly Dictionary<string,string> residentLines = new();
 
+    readonly List<TulayRelaxedPose> passers=new();
+    Transform courtBall;
+    float passClock;
+
+    void SetUpPasses()
+    {
+        var mesh=new TulayDetailMesh();
+        mesh.Round(0,0,0,.12f,.12f,.12f,0xd06727,-1,16);
+        for(int axis=0;axis<3;axis++)
+        {
+            Vector3 Rim(int i)
+            {
+                float a=i*Mathf.PI/8;
+                var v=new Vector3(Mathf.Cos(a),Mathf.Sin(a),0)*.12f;
+                return axis==0?v:axis==1?new Vector3(0,v.x,v.y):new Vector3(v.y,0,v.x);
+            }
+            for(int i=0;i<16;i++) mesh.Beam(Rim(i),Rim(i+1),.007f,0x362419);
+        }
+        courtBall=mesh.Build(transform,"Bola",Vector3.zero,wardrobe.Paint);
+        courtBall.gameObject.SetActive(false);
+    }
+
+    void CourtPasses()
+    {
+        if(!courtBall) return;
+        bool play=!night && rainAmount<.4f && passers.Count==4;
+        foreach(var actor in passers)
+            if(!actor || !actor.isActiveAndEnabled) play=false;
+        if(courtBall.gameObject.activeSelf!=play) courtBall.gameObject.SetActive(play);
+        if(!play)
+        {
+            foreach(var actor in passers) if(actor) actor.reach=0;
+            return;
+        }
+        const float beat=2.7f;
+        passClock=Mathf.Repeat(passClock+Time.deltaTime,4*beat);
+        int index=Mathf.FloorToInt(passClock/beat);
+        float time=passClock-index*beat;
+        var from=passers[index].transform;
+        var to=passers[(index+1)%4].transform;
+        float flight=Mathf.Clamp01((time-1.75f)/.95f);
+        for(int i=0;i<4;i++)
+        {
+            var actor=passers[i];
+            var body=actor.transform;
+            var other=body==from?to:from;
+            var look=Quaternion.LookRotation(other.position-body.position);
+            body.rotation=Quaternion.RotateTowards(body.rotation,look,Time.deltaTime*175);
+            float reach=body==from ? 1-flight : body==to ? flight : 0;
+            actor.reach=Mathf.MoveTowards(actor.reach,reach,Time.deltaTime*4);
+        }
+        Vector3 Hands(Transform actor) => actor.position+actor.forward*.43f+Vector3.up*1.14f;
+        Vector3 ball=Vector3.Lerp(Hands(from),Hands(to),flight);
+        ball.y+=4.905f*.95f*.95f*flight*(1-flight);
+        courtBall.position=ball;
+        courtBall.Rotate(Vector3.right,Time.deltaTime*flight*(1-flight)*1300,Space.World);
+    }
+
     void SpawnResidents()
     {
         // The house number is stable across prefab and procedural layouts.
@@ -49,22 +107,25 @@ public partial class TulayGame
         void PlayerAtCourt(string label,string model,string line,float x,float z)
         {
             var offset = new Vector3(x,0,z);
-            Resident(label,model,line,court+offset+Vector3.up*.015f,Quaternion.LookRotation(-offset));
+            var actor=Resident(label,model,line,court+offset+Vector3.up*.015f,Quaternion.LookRotation(-offset));
+            passers.Add(actor.GetComponent<TulayRelaxedPose>());
         }
         PlayerAtCourt("Johnpaul","Daniel","Pinsan ako ni Johann sa panig ng tatay niya. Magkasama kami rito kanina bago siya pumunta kina Bebe.",-2.7f,-2.7f);
         PlayerAtCourt("Anono","David","Mark, kulang kami ng isa. Sali ka sa susunod na laro!",2.7f,-2.7f);
         PlayerAtCourt("Shat","Ivan","Tatlong puntos daw ’yon, sabi ni Baltik. Wala ngang guhit dito!",-2.7f,1.8f);
         PlayerAtCourt("Baltik","Padang","Mula roon sa bato ako tumira. Sabihin mo nga kay Shat, tres ’yon!",2.7f,1.8f);
+        SetUpPasses();
         Resident("Boby","Sho","May malamig na tubig pa, Mark. Sa susunod na lang ang bayad.",
             storeCounter.transform.position+new Vector3(1.18f,-1.31f,-.68f),Quaternion.Euler(0,205,0));
     }
 
-    void Resident(string label,string model,string line,Vector3 position,Quaternion rotation)
+    GameObject Resident(string label,string model,string line,Vector3 position,Quaternion rotation)
     {
         var actor = TulayCharacters.Spawn(model,position,rotation,wardrobe,look:TulayResidentLook.Catalog[label]);
         actor.name = label;
         RegisterConversation(label,actor);
         performance.TrackResident(actor);
         residentLines.Add(label,line);
+        return actor;
     }
 }
