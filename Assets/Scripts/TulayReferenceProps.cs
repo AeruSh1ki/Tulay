@@ -9,100 +9,77 @@ public partial class TulayGame
         Vector3 crown = new Vector3(.33f, 3.35f, .12f);
         Bark(tree, Vector3.down * .1f, new Vector3(-.38f, 1.55f, 0), .62f, .39f);
         Bark(tree, new Vector3(-.38f, 1.55f, 0), crown, .40f, .26f);
-        for (int i = 0; i < 8; i++)
+        for (int i = 0; i < 13; i++)
         {
             float angle = i * 2.4f;
             var direction = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
             Vector3 bend = direction * (1.05f + .15f * (i % 3)) + Vector3.up * .21f;
             Bark(tree, new Vector3(-.15f, .61f, 0), bend, .24f, .105f);
-            Bark(tree, bend, direction * (1.8f + .16f * (i % 3)), .11f, .014f);
+            var sideways=Vector3.Cross(direction,Vector3.up);
+            var tip=direction*(1.93f+.24f*(i%4))+sideways*.42f-Vector3.up*.055f;
+            Bark(tree,bend,tip,.126f,.024f);
+            Bark(tree,bend,direction*1.84f-sideways*.38f-Vector3.up*.035f,.078f,.009f);
         }
-        for (int i = 0; i < 5; i++)
+        for (int i = 0; i < 6; i++)
         {
             float angle = i * 2.4f;
             Vector3 direction = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
-            Vector3 basePoint = Vector3.Lerp(new Vector3(-.38f, 1.55f, 0), crown, .5f + .125f * i);
-            Fork(tree, random, basePoint, direction + Vector3.up * (.4f + .13f * i), 2.05f, .205f, 4);
+            Vector3 basePoint = Vector3.Lerp(new Vector3(-.38f, 1.55f, 0), crown, .50f + .10f * i);
+            Fork(tree, random, basePoint, direction + Vector3.up * (.4f + .13f * i), 1.68f + .35f * (i % 3), .235f, 5);
         }
         Vector3 treeSite = TulayWorld.MapPosition(new Vector3(72, 0, 37));
-        var root = tree.Build(transform, "Mossy wayside tree", treeSite, wardrobe.Paint);
+        var root = tree.Build(transform, "Mossy wayside tree", treeSite, treeBark);
         Solid(root, new Vector3(0, .95f, 0), new Vector3(1.05f, 1.9f, 1.05f));
 
         var grove = new TulayDetailMesh();
-        Banana(grove, new Vector3(-1.75f, 0, .7f), 1.12f, 1.1f);
-        Banana(grove, Vector3.zero, .87f, 2.5f);
-        Banana(grove, new Vector3(1.45f, 0, 1.1f), 1.32f, .3f);
-        Banana(grove, new Vector3(.1f, 0, 2.2f), .68f, 3.5f);
+        TulayTrees.Banana(grove, grove, new Vector3(-1.75f, 0, .7f), 1.12f, 1.1f);
+        TulayTrees.Banana(grove, grove, Vector3.zero, .87f, 2.5f);
+        TulayTrees.Banana(grove, grove, new Vector3(1.45f, 0, 1.1f), 1.32f, .3f);
+        TulayTrees.Banana(grove, grove, new Vector3(.1f, 0, 2.2f), .68f, 3.5f);
         grove.Build(transform, "Wayside banana clump", TulayWorld.MapPosition(new Vector3(69, 0, 36)), canopy);
     }
 
-    static void Bark(TulayDetailMesh mesh, Vector3 start, Vector3 end, float bottom, float top)
+    // Fluted wood with an irregular centreline and moss along upward-facing ridges.
+    static void Bark(TulayDetailMesh mesh,Vector3 start,Vector3 end,float bottom,float top)
     {
-        Vector3 axis = (end - start).normalized;
-        Vector3 across = Vector3.Cross(axis, Vector3.forward).normalized;
-        if (across.sqrMagnitude < .1f) across = Vector3.right;
-        Vector3 around = Vector3.Cross(axis, across);
-        const int sides = 9;
-        for (int i = 0; i < sides; i++)
+        Vector3 axis=(end-start).normalized;
+        var across=Vector3.Cross(axis,Mathf.Abs(axis.z)>.9f?Vector3.right:Vector3.forward).normalized;
+        var around=Vector3.Cross(axis,across);
+        float phase=start.x*3+start.z*5+end.y;
+        int sides=bottom>.3f?28:bottom>.08f?14:6;
+        float bend=Mathf.Min(bottom*.74f,Vector3.Distance(start,end)*.14f);
+        mesh.Grid(sides,sides>6?10:4,(u,t)=>
         {
-            Vector3 Rim(int index)
-            {
-                float a = index * 2 * Mathf.PI / sides;
-                return (across * Mathf.Cos(a) + around * Mathf.Sin(a)) * (1 + .13f * Mathf.Sin(index % sides * 8));
-            }
-            Vector3 a = Rim(i), b = Rim(i + 1);
-            int color = i % 4 == 0 && bottom > .08f ? 0x565e31 : i % 2 == 0 ? 0x63563d : 0x4b4030;
-            mesh.Panel(start + b * bottom, end + b * top, end + a * top, start + a * bottom, color, 0);
-        }
+            float arc=Mathf.Sin(t*Mathf.PI);
+            float wave=Mathf.Sin(phase+6*t);
+            Vector3 center=Vector3.Lerp(start,end,t)+arc*bend*(wave*across+.65f*around);
+            float a=u*2*Mathf.PI;
+            float angle=a+.83f*t+.18f*wave;
+            Vector3 radial=across*Mathf.Cos(angle)+around*Mathf.Sin(angle);
+            float ridge=.16f*Mathf.Sin(5*a+phase)+.09f*Mathf.Cos(3*a+4*t);
+            float radius=Mathf.Lerp(bottom,top,t)*(1+ridge+.08f*arc);
+            Vector3 point=center+radius*radial;
+            float stain=Mathf.PerlinNoise(point.x*2+point.y,point.z*2+point.y*.7f);
+            float moss=bottom>.07f?Mathf.SmoothStep(0,1,5*(stain+.22f*radial.y-.51f)):0;
+            Color32 bark=Color32.Lerp(new Color32(57,43,32,0),new Color32(142,123,95,0),.48f+ridge*1.8f);
+            Color32 green=Color32.Lerp(new Color32(61,65,24,0),new Color32(135,145,49,0),stain);
+            return (point,Color32.Lerp(bark,green,moss));
+        });
     }
 
-    static void Fork(TulayDetailMesh mesh, System.Random random, Vector3 start, Vector3 direction,
-        float length, float radius, int depth)
+    static void Fork(TulayDetailMesh mesh,System.Random random,Vector3 start,Vector3 direction,
+        float length,float radius,int depth)
     {
-        Vector3 end = start + direction.normalized * length;
-        Bark(mesh, start, end, radius, depth == 0 ? .003f : radius * .59f);
-        if (depth == 0) return;
-        float turn = 22 + (float)random.NextDouble() * 26;
-        Fork(mesh, random, end, Quaternion.Euler(0, turn, 0) * direction + Vector3.up * .28f,
-            length * .72f, radius * .61f, depth - 1);
-        Fork(mesh, random, Vector3.Lerp(start, end, .81f),
-            Quaternion.Euler(0, -turn * 1.5f, 0) * direction + Vector3.up * .52f,
-            length * .61f, radius * .45f, depth - 1);
-    }
-
-    static void Banana(TulayDetailMesh mesh, Vector3 origin, float scale, float rotation)
-    {
-        Vector3 At(float x, float y, float z) => origin + new Vector3(x, y, z) * scale;
-        mesh.Round(origin.x, .84f * scale, origin.z, .105f * scale, .84f * scale, .115f * scale,
-            0x827747, .61f, 9);
-        for (int leaf = 0; leaf < 10; leaf++)
-        {
-            float angle = leaf * 2.4f + rotation;
-            var direction = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
-            var cross = Vector3.Cross(Vector3.up, direction);
-            bool dry = leaf < 3;
-            float length = dry ? 1.35f : 1.72f + .2f * Mathf.Sin(leaf * 7);
-            Vector3 start = At(0, dry ? 1.28f : 1.56f, 0);
-            Vector3 Spine(float t) => start + scale * (direction * (length * t) +
-                Vector3.up * (dry ? .65f * t - 1.6f * t * t : 2.15f * t - 1.95f * t * t));
-            float Width(float t) => .29f * scale * Mathf.Sin(Mathf.PI * t);
-            for (int i = 1; i < 12; i++)
-            {
-                float t = i / 12f, next = (i + 1) / 12f;
-                Vector3 a = Spine(t), b = Spine(next);
-                mesh.Beam(a, b, .018f * scale, dry ? 0x9c8150 : 0x97a34d);
-                for (int side = -1; side <= 1; side += 2)
-                {
-                    bool torn = (i + side + leaf) % (dry ? 3 : 5) == 0;
-                    Vector3 c = a + cross * (side * Width(t)) - Vector3.up * (.10f * scale);
-                    Vector3 d = b + cross * (side * Width(next) * (torn ? .53f : 1f)) - Vector3.up * (.12f * scale);
-                    int color = dry ? (torn ? 0x9a7950 : 0xb69b69) : (torn ? 0x77783b : side < 0 ? 0x526d32 : 0x6c833a);
-                    mesh.Panel(a, b, d, c, color, 0);
-                    mesh.Panel(c, d, b, a, color, 0);
-                }
-            }
-            mesh.Beam(start, Spine(1f / 12f), .028f * scale, 0x80874b);
-        }
+        Vector3 end=start+direction.normalized*length;
+        Bark(mesh,start,end,radius,depth==0?.002f:radius*.66f);
+        if(depth==0) return;
+        float turn=(random.Next(2)==0?-1:1)*(19+random.Next(32));
+        Vector3 next=Quaternion.Euler(0,turn,0)*direction.normalized;
+        next.y=Mathf.Clamp(next.y+random.Next(-38,44)*.01f,-.25f,.96f);
+        Fork(mesh,random,end,next,length*.73f,radius*.69f,depth-1);
+        Vector3 side=Quaternion.Euler(0,-turn*1.65f,0)*direction.normalized;
+        side.y=random.Next(-16,97)*.01f;
+        Fork(mesh,random,end,side,length*.57f,radius*.46f,depth-1);
     }
 
     void AddBedroomProps(Vector3 origin)

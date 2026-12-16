@@ -5,7 +5,7 @@ using UnityEngine;
 // the river stones, garden plants, grass and distant forest.
 internal static class TulayTrees
 {
-    enum Species { Coconut, Papaya, Mango }
+    enum Species { Coconut, Papaya, Mango, Banana }
     static readonly Vector3 Up = Vector3.up;
 
     internal static void Plant(Transform grove, Material bark, Material foliage)
@@ -25,7 +25,20 @@ internal static class TulayTrees
             if (Mathf.Abs(size.x-.22f)<.001f) trunks.Add((part,Species.Mango));
             if (Mathf.Abs(size.x-.13f)<.001f) trunks.Add((part,Species.Papaya));
         }
-        if (trunks.Count==0 || !RemoveCrowns(filter)) return;
+        var bananas = new Dictionary<Vector2,Transform>();
+        void FindBananas(Transform group)
+        {
+            if (!group) return;
+            foreach (Transform part in group)
+            {
+                if ((part.localScale-new Vector3(.18f,1.8f,.18f)).sqrMagnitude>.000001f) continue;
+                var pos=part.localPosition;
+                bananas[new Vector2(pos.x,pos.z)]=part;
+            }
+        }
+        FindBananas(grove);
+        FindBananas(grove.parent.Find("Purok homes"));
+        if (trunks.Count==0 || !RemoveCrowns(filter,bananas,trunks)) return;
 
         var random = new System.Random(1847);
         var sizes = new System.Random(311);
@@ -44,10 +57,16 @@ internal static class TulayTrees
                 var shape=new System.Random(variantSeed);
                 var distant = new TulayDetailMesh();
                 if (kind==Species.Mango) Mango(wood,leaves,distant,shape);
+                else if (kind==Species.Banana)
+                {
+                    float angle=(float)shape.NextDouble()*6.28f;
+                    Banana(wood,leaves,Vector3.zero,1,angle);
+                    Banana(distant,distant,Vector3.zero,1,angle,true);
+                }
                 else Palm(wood,leaves,shape,kind==Species.Papaya);
                 wood.Build(model,"Trunk and limbs",Vector3.zero,bark);
                 leaves.Build(model,"Crown",Vector3.zero,foliage);
-                if (kind!=Species.Mango) Palm(distant,distant,new System.Random(variantSeed),kind==Species.Papaya,true);
+                if (kind==Species.Papaya || kind==Species.Coconut) Palm(distant,distant,new System.Random(variantSeed),kind==Species.Papaya,true);
                 distant.Build(model,"Distant tree",Vector3.zero,foliage);
                 variants.Add(key,model);
             }
@@ -74,6 +93,7 @@ internal static class TulayTrees
             float height = kind switch
             {
                 Species.Coconut => Mathf.Clamp(trunk.localScale.y*Mathf.Lerp(.77f,1.36f,age),5.2f,13f)/8,
+                Species.Banana => Mathf.Lerp(.76f,1.43f,age),
                 Species.Papaya => Mathf.Clamp(trunk.localScale.y*Mathf.Lerp(.72f,1.19f,age),2.35f,5.25f)/3.8f,
                 _ => Mathf.Clamp(trunk.localScale.y*Mathf.Lerp(.82f,1.28f,age),2.35f,5.65f)/3.6f
             };
@@ -89,7 +109,8 @@ internal static class TulayTrees
         }
     }
 
-    static bool RemoveCrowns(MeshFilter filter)
+    static bool RemoveCrowns(MeshFilter filter,Dictionary<Vector2,Transform> bananas,
+        List<(Transform trunk,Species kind)> trunks)
     {
         var source = filter.sharedMesh;
         var vertices = source.vertices;
@@ -105,9 +126,39 @@ internal static class TulayTrees
         int village = forest;
         while (village>0 && vertices[indices[village-3]].y>1) village-=3;
         if (palms>=grass || grass>=village || village>=forest || forest==indices.Length) return false;
-        var kept = new List<int>(indices);
-        kept.RemoveRange(village,forest-village);
-        kept.RemoveRange(palms,grass-palms);
+        // Each BananaPlant produces seven blades of four segments, four triangles each.
+        // Only remove a crown when all seven blades start at a known stem.
+        const int blade=4*4*3, crown=7*blade;
+        var cuts=new List<int>();
+        for(int i=0;i+crown<=village;i+=3)
+        {
+            var v=vertices[indices[i]];
+            if(v.y<1.19f || v.y>1.86f) continue;
+            var key=new Vector2(v.x,v.z);
+            if(!bananas.TryGetValue(key,out var stem)) continue;
+            bool match=true;
+            for(int j=0;j<7;j++)
+            {
+                var a=vertices[indices[i+j*blade]];
+                var b=vertices[indices[i+j*blade+1]];
+                if(a.x!=v.x || a.z!=v.z || Mathf.Abs(b.y-a.y-.25f)>.001f) { match=false; break; }
+            }
+            if(!match) continue;
+            cuts.Add(i);
+            trunks.Add((stem,Species.Banana));
+            bananas.Remove(key);
+            i+=crown-3;
+        }
+        // Compact once, preserving the original order of grass, stones and forest.
+        var kept = new List<int>(indices.Length);
+        int cut=0;
+        for(int i=0;i<indices.Length;)
+        {
+            if(i==palms) i=grass;
+            else if(i==village) i=forest;
+            else if(cut<cuts.Count && i==cuts[cut]) { i+=crown; cut++; }
+            else kept.Add(indices[i++]);
+        }
         var ground = Object.Instantiate(source);
         ground.SetTriangles(kept,0);
         ground.UploadMeshData(true);
@@ -139,6 +190,53 @@ internal static class TulayTrees
         mesh.Triangle(ridge,mid-cross,tip,color);
         mesh.Triangle(origin,ridge,mid+cross,color+0x090c04);
         mesh.Triangle(ridge,tip,mid+cross,color+0x090c04);
+    }
+
+    internal static void Banana(TulayDetailMesh wood,TulayDetailMesh leaves,Vector3 origin,float scale,float angle,bool far=false)
+    {
+        Vector3 At(Vector3 p) => origin+p*scale;
+        var lean=Radial(angle)*.15f;
+        Limb(wood,origin,At(Up*1.87f+lean),.125f*scale,.063f*scale,0x948334,far?5:10);
+        int steps=far?4:12;
+        for(int j=0;j<12;j++)
+        {
+            if(far && j%3==0) continue;
+            bool dry=j<4;
+            float phase=angle+j*2.4f;
+            var dir=Radial(phase);
+            var lateral=Vector3.Cross(Up,dir);
+            float lift=(j-4)/7f;
+            float length=dry?.58f:1.94f-.98f*lift*lift+.18f*Mathf.Sin(phase*4);
+            float h=1.28f+j*.052f;
+            Vector3 Spine(float t) => At((Up+lean/1.87f)*h+dir*(length*t)+
+                Up*(dry?.68f*t-1.82f*t*t:(1.82f+lift)*t-(2.36f-1.54f*lift)*t*t)
+                +lateral*(.16f*t*t*Mathf.Sin(phase)));
+            int green=j%3==0?0x728833:j%3==1?0x526b24:0x8b9b39;
+            for(int k=0;k<steps;k++)
+            {
+                float a=(float)k/steps,b=(k+1f)/steps;
+                Vector3 p=Spine(a),q=Spine(b);
+                float rib=(far?0:.014f)*scale;
+                if(!far) leaves.Panel(p-lateral*rib,q-lateral*rib,q+lateral*rib,p+lateral*rib,dry?0xe1c38b:0xb5bc59,0);
+                if(!far && k==0) continue;
+                for(int sign=-1;sign<=1;sign+=2)
+                {
+                    bool split=!far && k>2 && (k+j*3+sign)% (dry?2:5)==0;
+                    Vector3 Edge(float t)
+                    {
+                        float width=(dry?.156f:.29f)*Mathf.Pow(Mathf.Max(0,Mathf.Sin(Mathf.PI*t)),.63f);
+                        float curl=.37f+.18f*Mathf.Sin(phase+12*t)+sign*.22f*t;
+                        return Spine(t)+(lateral*sign-Up*curl+dir*.14f)*width*scale;
+                    }
+                    Vector3 c=Edge(a),d=Edge(b);
+                    if(split) c=Vector3.Lerp(c,d,.44f)-Up*(.094f*scale);
+                    int col=dry?(j%2==0?0xb48a52:0xd6b77b):green;
+                    if(sign<0) col-=0x0c0a05;
+                    if(k%2==0) col+=0x060502;
+                    leaves.Panel(p+sign*lateral*rib,q+sign*lateral*rib,d,c,col,0);
+                }
+            }
+        }
     }
 
     static void Palm(TulayDetailMesh wood,TulayDetailMesh leaves,System.Random rng,bool papaya,bool far=false)
