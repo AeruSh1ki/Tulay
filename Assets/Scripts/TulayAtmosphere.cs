@@ -91,6 +91,8 @@ public partial class TulayGame
     void OnDestroy()
     {
         DisposeInventory();
+        DisposeShip();
+        if(strangerSkin!=null) Destroy(strangerSkin);
         wardrobe?.Dispose();
         if(canopy!=null) Destroy(canopy);
         if(windowGlass!=null) Destroy(windowGlass);

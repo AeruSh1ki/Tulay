@@ -9,6 +9,7 @@ Shader "Tulay/Spillway sky"
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma multi_compile_local __ RIVER
             #include "UnityCG.cginc"
             float _TulayNight;
             struct Out { float4 clip:SV_POSITION; float3 ray:TEXCOORD0; };
@@ -35,9 +36,38 @@ Shader "Tulay/Spillway sky"
                             lerp(hash(i+float2(0,1)),hash(i+1),u.x),u.y);
             }
 
+            #if defined(RIVER)
+            float3 riverSky(float3 d)
+            {
+                float h=max(d.y,0);
+                float2 p=d.xz*2.35/(.24+h)+_Time.y*float2(.007,.001);
+                float cover=cloud(p)*.49+cloud(p*2.65)*.28+cloud(p*6.2)*.15+cloud(p*13.7)*.08;
+                float clouds=smoothstep(.315,.68,cover);
+                float3 blue=lerp(float3(.22,.36,.52),float3(.012,.045,.116),smoothstep(.035,.54,h));
+                float3 sky=blue+float3(.58,.188,.034)*exp(-abs(h-.085)*13);
+                float3 edge=lerp(float3(.89,.54,.30),float3(.40,.53,.75),smoothstep(0,.37,h));
+                float3 vapor=lerp(edge,float3(.035,.067,.13),smoothstep(.34,.685,cover));
+                sky=lerp(sky,vapor,clouds*.93);
+                float3 delta=d-normalize(float3(-.459,.473,1));
+                float radius=length(delta);
+                float crater=cloud(delta.xy*113)*.28+cloud(delta.xy*277)*.17;
+                float disk=1-smoothstep(.028,.030,radius);
+                sky+=float3(.52,.61,.8)*.005/(.006+radius*radius);
+                sky=lerp(sky,float3(1,.989,.90)-crater*.54,disk);
+                float az=atan2(d.x,d.z);
+                float height=.037+.057*cloud(float2(8*az,2))+.018*cloud(float2(26*az,5));
+                sky=lerp(sky,float3(.089,.142,.198),1-smoothstep(height-.003,height,h));
+                float mist=exp(-abs(h-.017)*44)*(.17+.65*cloud(float2(az*25,6+h*41)));
+                return lerp(sky,float3(.585,.657,.718),mist);
+            }
+            #endif
+
             half4 frag(Out i):SV_Target
             {
                 float3 d=normalize(i.ray);
+                #if defined(RIVER)
+                return half4(riverSky(d),1);
+                #else
                 float height=saturate(d.y);
                 float2 p=d.xz*2.5/(.13+height)+_Time.y*float2(.009,.002);
                 half cover=cloud(p)*.56+cloud(p*2.65)*.29+cloud(p*7.9)*.15;
@@ -52,6 +82,7 @@ Shader "Tulay/Spillway sky"
                 half3 cloudColor=lerp(half3(.93,.735,.55),half3(.17,.24,.29),_TulayNight);
                 cloudColor*=1.18-.81*cover;
                 return half4(lerp(sky,cloudColor,thick*.89),1);
+                #endif
             }
             ENDCG
         }

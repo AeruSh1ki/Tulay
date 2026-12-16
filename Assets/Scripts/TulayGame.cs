@@ -8,6 +8,8 @@ public partial class TulayGame : MonoBehaviour
     TulayWorld world;
     TulayWardrobe wardrobe;
     GameObject player, dreamMan, boat, dreamHand, markActor, johannActor;
+    Transform strangerHead;
+    Material strangerSkin;
     BoxCollider mealTarget, johannTarget, bedTarget;
     Texture2D titleArt;
     Camera cam;
@@ -21,7 +23,7 @@ public partial class TulayGame : MonoBehaviour
     string speaker="", dialogue="", prompt="";
     bool talking, cinematic, paused;
     bool offerMeal;
-    Light sun, fill, boatGlow;
+    Light sun, fill;
     Material runtimeSky;
     bool night;
     readonly RaycastHit[] interactionHits=new RaycastHit[48];
@@ -92,7 +94,7 @@ public partial class TulayGame : MonoBehaviour
         villageLife.Initialize();
         bedTarget=InteractionTarget("Bed",Grandparents+new Vector3(-2,.92f,1),new Vector3(2.2f,.4f,3));
         BuildLanterns();
-        BuildDream(); SetupAudio(); titleArt=Resources.Load<Texture2D>("Title");
+        SetupAudio(); titleArt=Resources.Load<Texture2D>("Title");
         SetupAtmosphere();
         SetupItems();
         stage=Stage.Title; Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
@@ -180,7 +182,6 @@ public partial class TulayGame : MonoBehaviour
         if (performance == null) return;
         sun.shadows = performance.LowPower ? LightShadows.None : LightShadows.Hard;
         fill.enabled = !performance.LowPower;
-        if (boatGlow != null) boatGlow.enabled = !performance.LowPower;
         if(flashlight!=null)
         {
             QualitySettings.pixelLightCount=performance.LowPower?(flashlightOn?1:0):2;
@@ -245,14 +246,9 @@ public partial class TulayGame : MonoBehaviour
     }
     void BuildDream()
     {
-        // Separate dream stage, hidden far beyond the playable neighborhood.
-        var p=new Vector3(300,0,0);
-        world.Box(p+new Vector3(0,-.1f,0),new Vector3(9,.2f,10),"504538",true);
-        world.Box(p+new Vector3(-4,1.7f,0),new Vector3(.2f,3.4f,10),"51463c");
-        world.Box(p+new Vector3(4,1.7f,0),new Vector3(.2f,3.4f,10),"51463c");
-        world.Box(p+new Vector3(0,1.7f,4.8f),new Vector3(8,3.4f,.2f),"51463c");
-        world.Box(p+new Vector3(-2,.5f,0),new Vector3(2.1f,1,3.2f),"746c5b");
-        dreamMan=TulayCharacters.Spawn("Mark",p+new Vector3(1,0,1),Quaternion.Euler(0,180,0));
+        // The false awakening starts in the same room where Mark fell asleep.
+        // Only the river uses a separate stage outside the village.
+        dreamMan=TulayCharacters.Spawn("Mark",Grandparents+new Vector3(1,.16f,1),Quaternion.Euler(0,180,0));
         var silhouette=world.Mat("dream silhouette",new Color(.012f,.016f,.015f));
         foreach(var renderer in dreamMan.GetComponentsInChildren<Renderer>())
         {
@@ -260,6 +256,9 @@ public partial class TulayGame : MonoBehaviour
             for(int i=0;i<slots.Length;i++) slots[i]=silhouette;
             renderer.sharedMaterials=slots;
         }
+        dreamMan.name="Estranghero";
+        strangerSkin=new Material(Resources.Load<Shader>("TulayHaunt"));
+        strangerHead=TulayRiverStranger.Build(dreamMan.transform,strangerSkin);
         dreamHand=new GameObject("Dream hand");
         dreamHand.transform.SetParent(view,false);
         dreamHand.transform.localPosition=new Vector3(.21f,-.16f,.55f);
@@ -281,9 +280,8 @@ public partial class TulayGame : MonoBehaviour
         // Mark's extra little finger sits beside the right thumb.
         HandPart(new Vector3(-.061f,.069f,0),new Vector3(.017f,.063f,.019f),Quaternion.Euler(0,0,16));
         dreamHand.SetActive(false);
-        world.Box(new Vector3(300,-.25f,27),new Vector3(65,.3f,42),"344c51");
-        world.Box(new Vector3(300,-.06f,10),new Vector3(10,.2f,20),"635c4e");
         BuildGoldenBoat();
+        TulayRiverStranger.Collar(dreamMan.transform,shipSurface);
     }
     void Lock(bool locked) { Cursor.lockState=locked?CursorLockMode.Locked:CursorLockMode.None;Cursor.visible=!locked; }
     bool NearSupper()
@@ -368,13 +366,18 @@ public partial class TulayGame : MonoBehaviour
         yield return Dolly(view.position,Grandparents+new Vector3(-.09f,1.53f,-1.34f),
             Grandparents+new Vector3(-1.76f,1.1f,1.3f),57,3.5f);
         dialogue="";yield return Fade(1,1);
-        Place(new Vector3(300,0,-3),0);
+        BuildDream();
+        var previousFarPlane=cam.farClipPlane;
+        cam.farClipPlane=83;
+        ReflectShip();
         controller.enabled=false;
-        Frame(new Vector3(300,1.22f,-3),new Vector3(298,.83f,0),61);
-        sun.intensity=.16f;fill.intensity=.35f;RenderSettings.fogColor=new Color(.09f,.13f,.15f);
-        RenderSettings.fogDensity=.035f;ambience.volume=.65f;
+        Frame(Grandparents+new Vector3(.12f,1.26f,-1.65f),Grandparents+new Vector3(-2,1.08f,1),61);
+        sun.intensity=.16f;fill.intensity=.35f;
+        RenderSettings.fogColor=new Color(.009f,.016f,.021f);
+        RenderSettings.fogDensity=.29f;ambience.volume=.65f;
+        strangerSkin.SetFloat("_Awake",.24f);
         yield return Fade(0,1);yield return new WaitForSeconds(.7f);
-        view.rotation=Quaternion.LookRotation(dreamMan.transform.position+Vector3.up*1.5f-view.position);
+        Frame(view.position,strangerHead.position,58);
         if(knockClip!=null) effects.PlayOneShot(knockClip,.85f);
         yield return new WaitForSeconds(.3f);
         var waiting=dreamMan.transform.position;
@@ -385,21 +388,45 @@ public partial class TulayGame : MonoBehaviour
         var startArm=reachingArm.rotation;
         var reach=Quaternion.FromToRotation(wrist.position-reachingArm.position,
             new Vector3(-.11f,-.1f,-1f))*startArm;
-        neck.Rotate(dreamMan.transform.forward,15,Space.World);
-        for(float t=0;t<.48f;t+=Time.deltaTime)
+        var upright=neck.rotation;
+        var close=view.position+new Vector3(.018f,-1.61f,.494f);
+        // The arm leads the lunge. Let the viewer see the face for a beat
+        // before Mark raises his hand and the room goes black.
+        for(float t=0;t<1.07f;t+=Time.deltaTime)
         {
-            float rush=t/.48f;
-            dreamMan.transform.position=Vector3.Lerp(waiting,view.position+new Vector3(.06f,-1.51f,.53f),rush*rush);
+            float rush=Mathf.Clamp01(t/.54f);
+            float stare=Mathf.SmoothStep(0,1,Mathf.Clamp01((t-.54f)/.49f));
+            dreamMan.transform.position=Vector3.Lerp(waiting,close,rush*rush)-Vector3.forward*(.032f*stare);
             reachingArm.rotation=Quaternion.Slerp(startArm,reach,rush);
-            view.rotation=Quaternion.LookRotation(dreamMan.transform.position+Vector3.up*1.55f-view.position);
+            neck.rotation=Quaternion.AngleAxis(15*rush-19*stare,dreamMan.transform.forward)*upright;
+            strangerSkin.SetFloat("_Awake",.24f+.76f*rush*rush);
+            strangerSkin.SetFloat("_Gape",stare);
+            RenderSettings.fogDensity=.29f+.59f*rush;
+            Frame(view.position,strangerHead.TransformPoint(new Vector3(0,0,.09f)),58-10*rush);
             yield return null;
         }
         dreamHand.SetActive(true);
         yield return Fade(1,.1f);
-        Frame(new Vector3(300,1.22f,6),new Vector3(300,1,8),63);
+        neck.rotation=Quaternion.AngleAxis(13,dreamMan.transform.right)*upright;
+        strangerSkin.SetFloat("_Awake",.58f);
+        strangerSkin.SetFloat("_Gape",.2f);
+        RenderSettings.fogColor=new Color(.09f,.13f,.15f);
+        RenderSettings.fogDensity=.035f;
+        runtimeSky.EnableKeyword("RIVER");
+        Place(new Vector3(300,0,6),0);
+        controller.enabled=false;
+        view.localPosition=Vector3.up*1.22f;
+        cam.fieldOfView=63;
         dreamMan.transform.position=new Vector3(300,0,7.15f);
         reachingArm.rotation=reach;
         forearm.Rotate(dreamMan.transform.right,-13,Space.World);
+        void HoldWrist(float elapsed)
+        {
+            view.rotation=Quaternion.Euler(-10+Mathf.Sin(elapsed*8)*2,0,Mathf.Sin(elapsed*6)*3);
+            dreamHand.transform.position=wrist.position+new Vector3(.022f,-.076f,-.046f);
+            dreamHand.transform.localRotation=Quaternion.Euler(31,0,21+Mathf.Sin(elapsed*11)*5);
+        }
+        HoldWrist(0);
         yield return Fade(0,.15f);
         var startPlayer=player.transform.position;
         var startMan=dreamMan.transform.position;
@@ -409,19 +436,22 @@ public partial class TulayGame : MonoBehaviour
             var travel=Vector3.forward*(progress*9);
             dreamMan.transform.position=startMan+travel;
             player.transform.position=startPlayer+travel;
-            view.rotation=Quaternion.Euler(-10+Mathf.Sin(elapsed*8)*2,0,Mathf.Sin(elapsed*6)*3);
-            dreamHand.transform.position=wrist.position+new Vector3(.022f,-.076f,-.046f);
-            dreamHand.transform.localRotation=Quaternion.Euler(31,0,21+Mathf.Sin(elapsed*11)*5);
+            HoldWrist(elapsed);
             yield return null;
         }
         yield return Fade(1,.3f);
-        dreamHand.SetActive(false);
-        var focus=new Vector3(300,1.12f,27);
-        Frame(new Vector3(307,1.15f,17),focus,37);
+        Destroy(dreamHand);
+        Destroy(dreamMan);
+        Destroy(strangerSkin);
+        Destroy(landing);
+        Frame(ShipStart,ShipFocus,ShipLens);
         yield return Fade(0,.7f);
-        yield return Dolly(view.position,new Vector3(306.35f,1.31f,18.4f),focus,37,3.5f);
+        yield return Dolly(ShipStart,ShipEnd,ShipFocus,ShipLens,4.8f);
         yield return new WaitForSeconds(.8f);
         yield return Fade(1,.35f);yield return new WaitForSeconds(.7f);
+        runtimeSky.DisableKeyword("RIVER");
+        cam.farClipPlane=previousFarPlane;
+        DisposeShip();
         Place(Grandparents+new Vector3(.35f,.2f,-.92f),-45);
         Frame(view.position,Grandparents+new Vector3(-1.55f,1.04f,1.25f),68);
         sun.intensity=.24f;fill.intensity=2;

@@ -8,6 +8,7 @@ internal sealed class TulayDetailMesh
     readonly List<Vector3> vertices = new();
     readonly List<int> indices = new();
     readonly List<Color32> colors = new();
+    List<Vector2> uv;
 
     static Color32 Paint(int rgb, byte glow) =>
         new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, glow);
@@ -79,10 +80,38 @@ internal sealed class TulayDetailMesh
         }
     }
 
+    // Connected, smooth surfaces such as the hull, fabric and sculpted face.
+    // Only meshes that need a grid allocate a UV channel.
+    public void Grid(int columns,int rows,System.Func<float,float,(Vector3 point,Color32 color)> sample)
+    {
+        uv ??= new List<Vector2>();
+        while (uv.Count<vertices.Count) uv.Add(Vector2.zero);
+        int stride=columns+1;
+        for(int y=0;y<=rows;y++)
+        for(int x=0;x<=columns;x++)
+        {
+            float u=(float)x/columns, v=(float)y/rows;
+            var vertex=sample(u,v);
+            int i=vertices.Count;
+            vertices.Add(vertex.point);
+            colors.Add(vertex.color);
+            uv.Add(new Vector2(u,v));
+            if(x==0 || y==0) continue;
+            indices.Add(i-stride-1); indices.Add(i-stride); indices.Add(i);
+            indices.Add(i-stride-1); indices.Add(i); indices.Add(i-1);
+        }
+    }
+
     public Transform Build(Transform parent, string name, Vector3 offset, Material material)
     {
         var mesh = new Mesh { name = name };
+        if(vertices.Count>ushort.MaxValue) mesh.indexFormat=UnityEngine.Rendering.IndexFormat.UInt32;
         mesh.SetVertices(vertices); mesh.SetColors(colors); mesh.SetTriangles(indices,0);
+        if(uv!=null)
+        {
+            while(uv.Count<vertices.Count) uv.Add(Vector2.zero);
+            mesh.SetUVs(0,uv);
+        }
         mesh.RecalculateNormals();
         mesh.UploadMeshData(true);
         var obj = new GameObject(name);

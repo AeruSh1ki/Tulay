@@ -2,85 +2,119 @@ using UnityEngine;
 
 public partial class TulayGame
 {
-    Transform ripples;
+    static readonly Vector3 ShipAnchor=new(300,0,47);
+    static readonly Vector3 ShipFocus=ShipAnchor+new Vector3(-1.97f,7.11f,0);
+    static readonly Vector3 ShipStart=ShipAnchor+new Vector3(-4.52f,1.72f,-30.1f);
+    static readonly Vector3 ShipEnd=ShipAnchor+new Vector3(.38f,1.27f,-27.83f);
+    // Preserve the full width of the ship on narrower displays.
+    float ShipLens => 2*Mathf.Rad2Deg*Mathf.Atan(Mathf.Tan(42.7f*Mathf.Deg2Rad*.5f)*
+        Mathf.Max(1,(16f/9f)/cam.aspect));
+    Material shipSurface,shipFabric,lampHaze,river;
+    RenderTexture reflection;
+    GameObject water,landing;
 
     void BuildGoldenBoat()
     {
-        var hull=new TulayDetailMesh();
-        const int segments=24;
-        Vector3 Edge(int i,int s,float layer)
-        {
-            float t=(float)i/segments;
-            float width=.023f+1.65f*Mathf.Pow(Mathf.Max(0,Mathf.Sin(t*Mathf.PI)),.72f);
-            float rim=.72f+1.05f*Mathf.Pow(Mathf.Abs(t*2-1),5);
-            return new Vector3(s*width*Mathf.Lerp(.52f,1,layer),Mathf.Lerp(-.39f,rim,layer),t*12-6);
-        }
-        int[] gold={0x6d3714,0xaa5215,0xdf8021,0x8e4717,0xd47a16,0xe69b32};
-        for(int i=0;i<segments;i++)
-        {
-            for(int s=-1;s<=1;s+=2)
-            {
-                // Overlapping strakes and an inlaid rail follow the curve to the prow.
-                for(int k=0;k<gold.Length;k++)
-                {
-                    float u=(float)k/gold.Length,v=(float)(k+1)/gold.Length;
-                    var a=Edge(i,s,u); var b=Edge(i+1,s,u);
-                    var c=Edge(i+1,s,v); var d=Edge(i,s,v);
-                    hull.Panel(a,b,c,d,gold[k],(byte)(95+i%4*9));
-                }
-                hull.Beam(Edge(i,s,1),Edge(i+1,s,1),.105f,0xffc45a,196);
-                hull.Beam(Edge(i,s,.61f),Edge(i+1,s,.61f),.043f,0xffcc62,188);
-                var stud=Edge(i,s,.79f);
-                hull.Round(stud.x,stud.y,stud.z,.055f,.066f,.063f,0xffdb74,-1,6,208);
-            }
-            if(i>1 && i<segments-2)
-            {
-                float width=Mathf.Min(Edge(i,1,.35f).x,Edge(i+1,1,.35f).x);
-                hull.Box(0,.25f,i*.5f-5.75f,2*width,.085f,.475f,0x7d461b,0,118);
-            }
-        }
+        shipSurface=new Material(Resources.Load<Shader>("TulayVessel"));
+        shipFabric=new Material(shipSurface);
+        shipFabric.EnableKeyword("CANVAS");
+        lampHaze=new Material(Resources.Load<Shader>("TulayLantern"));
+        boat=new TulayGoldenShip().Build(transform,ShipAnchor,shipSurface,shipFabric,lampHaze).gameObject;
+        landing=BuildLanding();
+        river=new Material(Resources.Load<Shader>("TulayRiver"));
+        river.SetVector("_Ship",ShipAnchor);
+        water=world.Shape(PrimitiveType.Cube,new Vector3(300,-.25f,89),new Vector3(200,.5f,166),river);
+        water.name="Ilog sa panaginip";
+        var renderer=water.GetComponent<Renderer>();
+        renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+        renderer.receiveShadows=false;
+    }
 
-        var reflection=new TulayDetailMesh();
-        foreach(float z in new[]{-3,0,3})
+    GameObject BuildLanding()
+    {
+        var pier=new TulayDetailMesh();
+        int[] boards={0x302628,0x27232b,0x3f342e,0x332b2e,0x292329};
+        for(int i=0;i<52;i++)
         {
-            hull.Box(0,.52f,z,2.08f,.12f,.36f,0xc17a29,0,148);
-            hull.Box(0,1.23f,z,.065f,1.76f,.065f,0x945128,0,154);
-            hull.Round(0,2.17f,z,.19f,.234f,.19f,0xffe899,1,8,255);
-            hull.Round(0,2.45f,z,.27f,.105f,.27f,0xdc8731,.16f,8,194);
-            hull.Round(0,1.93f,z,.235f,.036f,.235f,0xb06221,1,8,164);
-            for(int k=0;k<8;k++)
+            float z=i*.279f;
+            pier.Box(0,0,z,3.41f+.11f*Mathf.Sin(i*5),.14f,.271f,boards[i%5],.19f*Mathf.Cos(i));
+        }
+        for(int s=-1;s<=1;s+=2)
+        {
+            pier.Box(s*1.33f,-.08f,7.15f,.22f,.27f,14.6f,0x211919);
+            for(int i=0;i<6;i++)
             {
-                float a=k*Mathf.PI/4;
-                hull.Box(.185f*Mathf.Cos(a),2.18f,z+.185f*Mathf.Sin(a),.022f,.5f,.022f,0x90522c,0,124);
-            }
-            // Broken reflections point toward the low camera. Keep them at water level.
-            for(int k=0;k<23;k++)
-            {
-                float t=k/22f;
-                float x=1.51f+t*3.94f+.13f*Mathf.Sin(k*7+z);
-                reflection.Box(x,-.084f+.006f*Mathf.Cos(k),z-1.92f-5.62f*t,
-                    .15f+.48f*Mathf.Abs(Mathf.Sin(2.15f*k)),.008f,.034f+.065f*t,
-                    k%2==0?0xf39d34:0xd27c26, -25, (byte)(176-137*t));
+                var p=new Vector3(s*1.63f,.67f,i*2.83f);
+                pier.Round(p.x,.25f,p.z,.107f,.59f,.107f,0x281f20,1,8);
+                for(int j=-2;j<=2;j++)
+                    pier.Round(p.x,p.y+.037f*j,p.z,.117f,.014f,.117f,0x967044,1,8);
+                if(i==5) break;
+                Vector3 Rope(float t) => p+new Vector3(0,-.72f*t*(1-t),2.83f*t);
+                for(int j=0;j<6;j++)
+                    pier.Beam(Rope(j/6f),Rope((j+1)/6f),.032f,0x6a4f39);
             }
         }
-        boat=hull.Build(transform,"Bangkang ginto",new Vector3(300,0,28),wardrobe.Paint).gameObject;
-        ripples=reflection.Build(transform,"Kislap sa ilog",boat.transform.position,wardrobe.Paint);
-        var glow=new GameObject("Boat lantern").AddComponent<Light>();
-        boatGlow=glow;
-        glow.transform.SetParent(boat.transform,false);
-        glow.transform.localPosition=new Vector3(0,2.3f,0);
-        glow.type=LightType.Point;
-        glow.color=new Color(1,.62f,.22f);
-        glow.range=14;
-        glow.intensity=2;
-        glow.enabled=!performance.LowPower;
+        return pier.Build(transform,"Daungan",new Vector3(300,-.028f,5),shipSurface).gameObject;
     }
 
     void Drift()
     {
+        if(boat==null) return;
         float t=Time.time;
-        boat.transform.localPosition=new Vector3(300,.037f*Mathf.Sin(1.9f*t),28);
-        boat.transform.localRotation=Quaternion.Euler(.61f*Mathf.Sin(t),0,1.56f*Mathf.Sin(t*1.8f));
-        ripples.localPosition=new Vector3(300+.055f*Mathf.Sin(t*2.36f),0,28+.11f*Mathf.Sin(t*3.6f));
+        boat.transform.position=ShipAnchor+new Vector3(.162f*TimeSin(.46f),.061f*TimeSin(1.4f),0);
+        boat.transform.rotation=Quaternion.Euler(.54f*TimeSin(1.1f),.58f*TimeSin(.57f),.327f*TimeSin(1.3f));
+        float TimeSin(float rate) => Mathf.Sin(rate*t);
+    }
+
+    // Project one low-resolution view from below the waterline. Only the ripples
+    // change each frame, so we never render the world twice during gameplay.
+    void ReflectShip()
+    {
+        // Ripples and lantern streaks also work without a render target.
+        river.SetTexture("_Reflection",Texture2D.blackTexture);
+        river.SetMatrix("_ReflectionVP",Matrix4x4.identity);
+        if(!SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.ARGB32)) return;
+        int width=performance.LowPower?256:512;
+        reflection=new RenderTexture(width,width/2,16,RenderTextureFormat.ARGB32);
+        if(!reflection.Create()) return;
+        var mirror=new GameObject("Ship reflection").AddComponent<Camera>();
+        mirror.enabled=false;
+        mirror.clearFlags=CameraClearFlags.SolidColor;
+        mirror.backgroundColor=Color.black;
+        mirror.targetTexture=reflection;
+        mirror.nearClipPlane=1;
+        mirror.farClipPlane=45;
+        mirror.fieldOfView=36;
+        mirror.transform.position=ShipAnchor+new Vector3(-2.9f,-1.63f,-28);
+        mirror.transform.LookAt(ShipFocus);
+        var renderers=boat.GetComponentsInChildren<Renderer>();
+        // The ship is the only geometry in the reflection.
+        int layer=LayerMask.NameToLayer("Ignore Raycast");
+        try
+        {
+            foreach(var part in renderers) part.gameObject.layer=layer;
+            mirror.cullingMask=1<<layer;
+            mirror.Render();
+            river.SetMatrix("_ReflectionVP",mirror.projectionMatrix*mirror.worldToCameraMatrix);
+            river.SetTexture("_Reflection",reflection);
+        }
+        finally
+        {
+            foreach(var part in renderers) part.gameObject.layer=0;
+            mirror.targetTexture=null;
+            Destroy(mirror.gameObject);
+        }
+    }
+
+    void DisposeShip()
+    {
+        if(reflection!=null) { reflection.Release(); Destroy(reflection); }
+        if(river!=null) Destroy(river);
+        if(shipSurface!=null) Destroy(shipSurface);
+        if(shipFabric!=null) Destroy(shipFabric);
+        if(lampHaze!=null) Destroy(lampHaze);
+        if(boat!=null) Destroy(boat);
+        if(water!=null) Destroy(water);
+        if(landing!=null) Destroy(landing);
     }
 }
