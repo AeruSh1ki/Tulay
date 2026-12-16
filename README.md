@@ -64,6 +64,7 @@ The family locations remain in their marked positions.
 - E to interact and advance dialogue
 - Space near the dinner table to join the meal, even if someone is between you and the food
 - Space or click during dialogue to advance
+- M to open the village map, M or Escape to return
 - Tab or I to inspect the bag
 - F to switch the flashlight on or off at night
 - Left Shift to run

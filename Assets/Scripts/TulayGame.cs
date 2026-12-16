@@ -242,7 +242,7 @@ public partial class TulayGame : MonoBehaviour
     void Cue() { if(effects!=null && cueClip!=null) effects.PlayOneShot(cueClip,.5f); }
     void OnApplicationFocus(bool focused)
     {
-        if(!focused && stage!=Stage.Title && stage!=Stage.End && !cinematic && !talking && !inventoryOpen)
+        if(!focused && stage!=Stage.Title && stage!=Stage.End && !cinematic && !talking && !inventoryOpen && !mapOpen)
         { SetPaused(true); }
     }
     void BuildDream()
@@ -301,6 +301,16 @@ public partial class TulayGame : MonoBehaviour
             Theme(Sound.Tulay,2.6f);
         }
         if(stage==Stage.Title || stage==Stage.End) return;
+        if(mapOpen)
+        {
+            if(Input.GetKeyDown(KeyCode.M) || Input.GetKeyDown(KeyCode.Escape)) SetMapOpen(false);
+            return;
+        }
+        if(!inventoryOpen && !paused && !cinematic && !talking && Input.GetKeyDown(KeyCode.M))
+        {
+            SetMapOpen(true);
+            return;
+        }
         if(inventoryOpen)
         {
             if(Input.GetKeyDown(KeyCode.Tab)||Input.GetKeyDown(KeyCode.I)||Input.GetKeyDown(KeyCode.Escape))

@@ -78,6 +78,7 @@ public partial class TulayWorld
     }
 
     // Approximate the blue route on the marked aerial image in world coordinates.
+    internal IReadOnlyList<Vector2> VillageRoadPoints => roadKnots;
     readonly Vector2[] roadKnots={
         new Vector2(-93,23),new Vector2(-77,23),new Vector2(-70,21),
         new Vector2(-64.5f,13),new Vector2(-46,3.5f),new Vector2(-37,3.5f),

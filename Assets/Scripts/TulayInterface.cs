@@ -120,7 +120,7 @@ public partial class TulayGame
         }
         Panel(new Rect(0,644,1280,76),new Color(.018f,.032f,.035f,.76f));
         GUI.Label(new Rect(0,651,1280,50),
-            "WASD   Lakad        Mouse   Tingin        E   Gamitin        Tab   Bag        F   Ilaw        Esc   Pahinga",caption);
+            "WASD   Lakad        Mouse   Tingin        E   Gamitin        Tab   Bag        M   Mapa        F   Ilaw        Esc   Pahinga",caption);
     }
 
     float SettingRow(float y,string label,float value,float min=0,float max=1)
@@ -221,7 +221,7 @@ public partial class TulayGame
     void DrawHud()
     {
         bool dinner=stage==Stage.Meal, cousin=stage==Stage.Johann;
-        var target=dinner?mealTarget:cousin?johannTarget:bedTarget;
+        var target=CurrentDestination;
         var delta=target.transform.position-player.transform.position;
         delta.y=0;
         int metres=Mathf.RoundToInt(delta.magnitude);
@@ -245,6 +245,8 @@ public partial class TulayGame
         }
         Panel(new Rect(26,647,112,43),Ink);
         GUI.Label(new Rect(26,647,112,43),"Tab    Bag",keyCap);
+        Panel(new Rect(1142,647,112,43),Ink);
+        GUI.Label(new Rect(1142,647,112,43),"M    Mapa",keyCap);
         if(offerMeal && stage==Stage.Meal)
         {
             Panel(new Rect(147,647,193,43),Ink);
@@ -284,6 +286,7 @@ public partial class TulayGame
             GUI.Label(new Rect(0,277,1280,80),"Wakas ng Kabanata I",titleStyle);
             if(ActionButton(431,"BUMALIK SA PAMAGAT",true)) SceneManager.LoadScene("Chapter1");
         }
+        else if(mapOpen) DrawVillageMap();
         else if(inventoryOpen) DrawInventory();
         else if(paused) DrawPause();
         else
