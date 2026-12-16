@@ -49,7 +49,7 @@ public partial class TulayGame
         }
     }
 
-    bool HandleDoors()
+    void SwingDoors()
     {
         foreach (var door in doors.Values)
         {
@@ -64,6 +64,10 @@ public partial class TulayGame
             door.angle = next;
             door.hinge.localRotation = Quaternion.Euler(0, next, 0);
         }
+    }
+
+    bool HandleDoors()
+    {
         if (!Physics.Raycast(view.position, view.forward, out var hit, 2.5f,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
             || !doors.TryGetValue(hit.collider, out var selected)) return false;

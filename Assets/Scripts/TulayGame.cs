@@ -100,6 +100,7 @@ public partial class TulayGame : MonoBehaviour
         SetupAudio(); titleArt=Resources.Load<Texture2D>("Title");
         SetupAtmosphere();
         SetupTraffic();
+        ParkAtGrandparents();
         SetupScore();
         SetupItems();
         stage=Stage.Title; Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
@@ -296,6 +297,20 @@ public partial class TulayGame : MonoBehaviour
         return (nearest-view.position).sqrMagnitude<5 &&
                !Physics.Linecast(view.position,nearest,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
     }
+    void MoveMark(Vector3 displacement,bool jump)
+    {
+        const float gravity=19f, jumpHeight=.92f;
+        float dt=Time.deltaTime;
+        if(controller.isGrounded && verticalSpeed<=0)
+            verticalSpeed=jump ? Mathf.Sqrt(2*gravity*jumpHeight) : (riding ? -5f : -3f);
+
+        float rise=verticalSpeed*dt-.5f*gravity*dt*dt;
+        verticalSpeed-=gravity*dt;
+        var collisions=controller.Move(displacement+Vector3.up*rise);
+        if((collisions & CollisionFlags.Above)!=0 && verticalSpeed>0) verticalSpeed=0;
+        if((collisions & CollisionFlags.Below)!=0 && verticalSpeed<0) verticalSpeed=-3f;
+    }
+
     void Update()
     {
         if(stage==Stage.End && talking && fade<=0 && AdvancePressed())
@@ -333,31 +348,29 @@ public partial class TulayGame : MonoBehaviour
         UpdateVillageClock();
         MoveNeighbors();
         UpdateAtmosphere();
-        yaw+=Input.GetAxis("Mouse X")*2.1f*sensitivity;
+        SwingDoors();
+        float mouseTurn=Input.GetAxis("Mouse X")*2.1f*sensitivity;
         pitch=Mathf.Clamp(pitch-Input.GetAxis("Mouse Y")*2.1f*sensitivity,-80,80);
+        if(riding)
+        {
+            RideBicycle(mouseTurn);
+            return;
+        }
+        yaw+=mouseTurn;
         player.transform.rotation=Quaternion.Euler(0,yaw,0);view.localRotation=Quaternion.Euler(pitch,0,0);
         Vector3 move=player.transform.right*Input.GetAxisRaw("Horizontal")+player.transform.forward*Input.GetAxisRaw("Vertical");
         float speed=Input.GetKey(KeyCode.LeftShift)?5:3;
         // Reserve Space for supper while the dinner prompt is available.
         bool space=Input.GetKeyDown(KeyCode.Space);
         bool joinMeal=space && stage==Stage.Meal && (LookingAt(mealTarget,3.5f) || NearSupper());
-        const float gravity=19f, jumpHeight=.92f;
-        float dt=Time.deltaTime;
-        if(controller.isGrounded && verticalSpeed<=0)
-            verticalSpeed=space && !joinMeal ? Mathf.Sqrt(2*gravity*jumpHeight) : -3f;
-
-        float rise=verticalSpeed*dt-.5f*gravity*dt*dt;
-        verticalSpeed-=gravity*dt;
-        var collisions=controller.Move(Vector3.ClampMagnitude(move,1)*speed*dt+Vector3.up*rise);
-        if((collisions & CollisionFlags.Above)!=0 && verticalSpeed>0) verticalSpeed=0;
-        if((collisions & CollisionFlags.Below)!=0 && verticalSpeed<0) verticalSpeed=-3f;
+        MoveMark(Vector3.ClampMagnitude(move,1)*speed*Time.deltaTime,space && !joinMeal);
         if(move.sqrMagnitude>.1f && controller.isGrounded && Time.time>=nextStep)
         {
             effects.PlayOneShot(stepClip,.55f);
             nextStep=Time.time+(speed>3?.33f:.50f);
         }
         prompt="";
-        if (HandleDoors()) return;
+        if (OfferBicycle() || HandleDoors()) return;
         if (stage==Stage.Visit && LookingAt(welcomeTarget,3.5f))
         {
             prompt="Kausapin sina Lolo at Lola";

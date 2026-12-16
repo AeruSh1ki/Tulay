@@ -257,6 +257,14 @@ public partial class TulayGame
             Panel(new Rect(147,647,184,43),Ink);
             GUI.Label(new Rect(147,647,184,43),flashlightOn?"F    Patayin ang ilaw":"F    Buksan ang ilaw",keyCap);
         }
+        if(riding)
+        {
+            Panel(new Rect(344,647,676,43),Ink);
+            GUI.Label(new Rect(344,647,676,43),
+                "W  Padyak     A/D  Liko     Shift  Bilis     S / Space  Preno     E  Baba     " +
+                Mathf.RoundToInt(bicycleSpeed*3.6f)+" km/h",keyCap);
+            return;
+        }
         Diamond(640,360,prompt!=""?6:3,Ink);
         Diamond(640,360,prompt!=""?4:2,prompt!=""?Brass:Paper);
         if(prompt!="")

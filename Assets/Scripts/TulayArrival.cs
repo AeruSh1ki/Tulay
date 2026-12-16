@@ -244,7 +244,8 @@ public partial class TulayGame
         yield return SpokenLine("Mark","Mahaba po. Naamoy ko pa lang ang dagat, alam ko nang malapit na ako.");
         yield return SpokenLine("Lolo Santor","Sakto ang dating mo. Sa bahay ng Tita Bebe mo tayo maghahapunan. Kumpleto ang pamilya ngayong gabi.");
         yield return SpokenLine("Lola Puring","Mauna ka na roon, apo. Susunod kami ng Lolo mo. Sabihin mo kay Bebe, dala ko na ang kakanin.");
-        yield return SpokenLine("Mark","Opo, La. Kita-kita po tayo roon.");
+        yield return SpokenLine("Lolo Santor","Gamitin mo na ang bisikleta ko, apo. Ingat sa daan.");
+        yield return SpokenLine("Mark","Salamat po, Lo. Kita-kita po tayo roon.");
         yield return Fade(1,.32f);
         foreach (var host in hosts) Destroy(host);
         Destroy(welcomeTarget.gameObject);

@@ -64,6 +64,8 @@ public partial class TulayGame
         // North is +Z. Expand the map for players exploring beyond the village.
         float scale = Mathf.Min(4.25f, 490 / (Mathf.Abs(position.x + 7) + 6),
             218 / (Mathf.Abs(position.z - 16) + 4));
+        var bike=bicycle.position/TulayWorld.MapSpread;
+        if(!riding) scale=Mathf.Min(scale,450/(Mathf.Abs(bike.x+7)+6),185/(Mathf.Abs(bike.z-16)+4));
         Vector2 Point(float x, float z) => area.center + new Vector2(x + 7, 16 - z) * scale;
         Vector2 Project(Vector3 point) => Point(point.x, point.z);
         var road = new Color(.72f,.61f,.43f);
@@ -99,6 +101,11 @@ public partial class TulayGame
         Landmark(TulayWorld.CourtCenter,"Court",-57,42);
         Landmark(new Vector3(5,0,22),"Sari-sari store",-40,-42);
         Landmark(new Vector3(58,0,49),"Tulay ng Nagas",92,0);
+        if(!riding)
+        {
+            float dx=bike.x<-7?-79:79;
+            Landmark(bike,"Bisikleta",dx,bike.z>30?-36:35);
+        }
         GUI.Label(new Rect(1110,128,50,28),"N",keyCap);
         MapLine(new Vector2(1135,162),new Vector2(1135,198),2,Paper);
         Diamond(1135,163,4,Paper);

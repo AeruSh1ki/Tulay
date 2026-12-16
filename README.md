@@ -67,6 +67,10 @@ The six neighborhood types, left to right, are plank and tin, low tin roof,
 raised nipa, raised timber, bamboo and tin, and timber with a concrete base.
 The family locations remain in their marked positions.
 
+## Lolo’s bicycle
+
+Look for the teal bicycle just outside the grandparents’ front porch. Look at the bicycle and press **E** to ride. Pedal with **W**, steer with **A/D** or the mouse, hold **Left Shift** to ride faster and brake with **S** or **Space**. Press **E** to park and step off before talking or opening a door. Leave room beside the bike. **M** shows its parked location as *Bisikleta*. Reloading Chapter 1 returns it to the grandparents’ yard.
+
 ## Controls
 
 - WASD to move

@@ -134,7 +134,7 @@ public partial class TulayGame
             float speed = car.cruise * (1-.22f*rainAmount);
             if (Mathf.Abs(p.z-Crossing.z)<DeckHalfLength+RampRun+8) speed *= .72f;
             bool giveWay = Mathf.Abs(offset.x)<1.8f && ahead > -2.6f;
-            float gap = Mathf.Max(0,ahead-3.6f);
+            float gap = Mathf.Max(0,ahead-(riding?4.6f:3.6f));
             foreach(var other in traffic)
             {
                 if(other==car || other.direction!=car.direction) continue;
