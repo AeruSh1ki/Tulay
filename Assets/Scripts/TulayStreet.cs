@@ -237,20 +237,22 @@ public partial class TulayGame
         Vector3 previous = Vector3.zero;
         var road = new[] { new Vector2(-53, 10), new Vector2(-42, 6.7f), new Vector2(-30, 10.5f),
             new Vector2(-22, 20), new Vector2(-12, 24.3f), new Vector2(0, 21.4f),
-            new Vector2(10, 22.6f), new Vector2(21, 31.4f), new Vector2(32, 35), new Vector2(44, 35.3f) };
+            new Vector2(10, 22.6f), new Vector2(21, 31.4f), new Vector2(32, 35), new Vector2(44, 35) };
+        Vector3 PoleBase(Vector2 point) => TulayWorld.MapPosition(new Vector3(point.x,
+            point.y>=TulayWorld.DryingFront ? BankY : 0, point.y));
         foreach (var point in road)
         {
-            var p = TulayWorld.MapPosition(new Vector3(point.x, 0, point.y));
-            m.Round(p.x, 3.1f, p.z, .16f, 3.6f, .16f, 0x858075, .65f);
-            m.Box(p.x, 6.28f, p.z, .14f, .14f, 1.9f, 0x524637);
+            var p = PoleBase(point);
+            m.Round(p.x, p.y+3.1f, p.z, .16f, 3.6f, .16f, 0x858075, .65f);
+            m.Box(p.x, p.y+6.28f, p.z, .14f, .14f, 1.9f, 0x524637);
             m.Beam(p + new Vector3(0,4.6f,0), p + new Vector3(0,5.3f,-1.4f), .08f, 0x696b64);
-            m.Box(p.x,5.3f,p.z-1.54f,.44f,.15f,.73f,0x464543);
-            m.Box(p.x,5.2f,p.z-1.54f,.37f,.08f,.63f,0xffdfaa,0,210);
+            m.Box(p.x,p.y+5.3f,p.z-1.54f,.44f,.15f,.73f,0x464543);
+            m.Box(p.x,p.y+5.2f,p.z-1.54f,.37f,.08f,.63f,0xffdfaa,0,210);
             StreetLamp(p + new Vector3(0,4.85f,-1.54f));
             for (int wire = -1; wire <= 1; wire++)
             {
                 var pin = new Vector3(0,6.53f,wire * .77f);
-                m.Round(p.x,6.43f,p.z+pin.z,.075f,.12f,.075f,0x454947,1);
+                m.Round(p.x,p.y+6.43f,p.z+pin.z,.075f,.12f,.075f,0x454947,1);
                 if (previous == Vector3.zero) continue;
                 var last = previous + pin;
                 for (int i = 1; i <= 10; i++)
@@ -265,7 +267,7 @@ public partial class TulayGame
         }
         var poles = m.Build(transform,"Purok • linya ng kuryente",Vector3.zero,wardrobe.Paint);
         foreach (var point in road)
-            Solid(poles,TulayWorld.MapPosition(new Vector3(point.x,2,point.y)),new Vector3(.29f,5,.29f));
+            Solid(poles,PoleBase(point)+Vector3.up*2,new Vector3(.29f,5,.29f));
         BuildStore(TulayWorld.MapPosition(new Vector3(5,0,22)));
     }
 

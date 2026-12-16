@@ -68,6 +68,7 @@ public partial class TulayGame
         FitDoors();
         OpenNeighborhood();
         RaiseBridge();
+        DressRiprap();
         DressStreet();
         PlantSpillway();
     }

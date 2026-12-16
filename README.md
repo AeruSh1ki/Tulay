@@ -42,6 +42,12 @@ Open Chapter 1 in Play mode to see the furnished interiors, family, animated sky
 The Scene view includes colored location labels matching the supplied map.
 The village road connects to the elevated highway beside the bridge. The
 river includes a gravel bed, a winding channel, and concrete riprap banks.
+
+In Chapter 1, open the map with **M** and look for **Biladan ng palay**.
+Three sets of village-side steps lead onto the raised riprap. Walk up without
+jumping and follow the open strip beside the drying rice. Avelino walks near
+the eastern stairs. The rice gets covered during rain and at night.
+The stairs, handrails and harvest appear in Play mode.
 The family house positions follow the marked reference approximately.
 The road curves through the village along the latest blue-line reference.
 The village has gently rolling ground and a dirt basketball court with a

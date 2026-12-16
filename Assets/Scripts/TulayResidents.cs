@@ -104,6 +104,13 @@ public partial class TulayGame
             float height = floor.center.y + floor.size.y*.5f;
             var position = house.TransformPoint(new Vector3(number%2==0?1.56f:-1.56f,height,-3.07f));
             var neighbor=Resident(resident.name,resident.model,resident.line,position,house.rotation*Quaternion.Euler(0,180,0));
+            if(resident.name=="Avelino")
+            {
+                // Follow the free strip between the stair landing and the drying mats.
+                Vector3 At(float x) => new Vector3(x*BankScale,BankY,BankFront+.85f);
+                StartWalk(neighbor,new[]{At(19.5f),At(24)},.76f,5);
+                continue;
+            }
             if(vertices==null) continue;
             // Independent errands between the entrance, store, court and Santor bend.
             (float west,float east,float lane,float speed,bool reverse) trip=resident.name switch

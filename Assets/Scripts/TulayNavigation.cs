@@ -76,6 +76,10 @@ public partial class TulayGame
             MapLine(Point(x,River(x)), Point(x+2,River(x+2)), scale*6, water);
         }
         GUI.Label(new Rect(Point(-68,49)-new Vector2(45,13),new Vector2(90,26)), "ILOG", keyCap);
+        float crest=(TulayWorld.DryingFront+TulayWorld.DryingBack)*.5f;
+        MapLine(Point(-114.5f,crest),Point(53,crest),scale*2.6f,Muted);
+        foreach(float x in StairSites)
+            MapLine(Point(x,crest),Point(x,TulayWorld.DryingFront-StairRun/BankScale),6,Paper);
         var route = world.VillageRoadPoints;
         for (int i = 1; i < route.Count; i++)
             MapLine(Point(route[i-1].x,route[i-1].y), Point(route[i].x,route[i].y), 7, road);
@@ -95,6 +99,7 @@ public partial class TulayGame
             Panel(box,Ink);
             GUI.Label(box,name,caption);
         }
+        Landmark(new Vector3(18,0,crest),"Biladan ng palay",0,-65);
         Landmark(TulayWorld.GrandparentsHome,"Lolo at Lola",-76,-37);
         Landmark(TulayWorld.NetnetHome,"Netnet",76,-10);
         Landmark(TulayWorld.BebeHome,"Tita Bebe",0,50);

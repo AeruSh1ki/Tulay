@@ -36,6 +36,28 @@ public partial class TulayWorld
         surface.sharedMaterial=channelCurrent;
     }
 
+    // Village bank cross-section. Z is in map units, height in metres.
+    internal const float DryingHeight=2.55f, DryingFront=34.85f, DryingBack=37.45f, RiprapToe=39.4f;
+
+    void VillageRiprap(float x)
+    {
+        const float depth=DryingBack-DryingFront, mid=(DryingFront+DryingBack)/2;
+        const float cap=.18f, baseY=-.2f;
+        Box(new Vector3(x,(DryingHeight-cap+baseY)/2,mid),
+            new Vector3(6,DryingHeight-cap-baseY,depth),"686b61",true).name="Riprap retaining wall";
+        Box(new Vector3(x,DryingHeight-cap/2,mid),
+            new Vector3(6,cap,depth),"77786a",true).name="Palay drying walk";
+
+        // Put the top face exactly between the lip and the riverbed.
+        float run=RiprapToe-DryingBack, drop=DryingHeight+.15f;
+        var rotation=Quaternion.Euler(Mathf.Atan2(drop,run)*Mathf.Rad2Deg,0,0);
+        var center=new Vector3(x,(DryingHeight-.15f)/2,(DryingBack+RiprapToe)/2);
+        var slab=Box(center-rotation*Vector3.up*.1f,
+            new Vector3(6,.2f,Mathf.Sqrt(run*run+drop*drop)),"686b61",true);
+        slab.transform.localRotation=rotation;
+        slab.name="Village riprap slope";
+    }
+
     void RiverAndRiprap()
     {
         // Exposed gravel bed and a winding low-water channel.
@@ -71,6 +93,11 @@ public partial class TulayWorld
             float z=49+bank*11.9f;
             for(float x=-111.5f;x<51;x+=6)
             {
+                if(bank<0)
+                {
+                    VillageRiprap(x);
+                    continue;
+                }
                 var slab=Box(new Vector3(x,.49f,z),new Vector3(5.98f,.22f,4.15f),"686b61",true);
                 slab.transform.rotation=Quaternion.Euler(bank*-18,0,0);
                 slab.name="Concrete riprap panel";

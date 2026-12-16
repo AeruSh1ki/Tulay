@@ -99,7 +99,7 @@ GameObject:
   - component: {fileID: 196176890637692638}
   - component: {fileID: 2582129261131288312}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Riprap retaining wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -114,8 +114,8 @@ Transform:
   m_GameObject: {fileID: 9547520168038952}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 44.5, y: 0.43, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 1.05, z: 1.05}
+  m_LocalPosition: {x: 44.5, y: 1.085, z: 36.15}
+  m_LocalScale: {x: 6, y: 2.57, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -1153,7 +1153,7 @@ GameObject:
   - component: {fileID: 3502309057383766357}
   - component: {fileID: 1770716116729290954}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Palay drying walk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1168,8 +1168,8 @@ Transform:
   m_GameObject: {fileID: 63732986611198975}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -105.5, y: 1.07, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 0.18, z: 0.45}
+  m_LocalPosition: {x: -105.5, y: 2.46, z: 36.15}
+  m_LocalScale: {x: 6, y: 0.18, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -8846,7 +8846,7 @@ GameObject:
   - component: {fileID: 4702583195124882724}
   - component: {fileID: 2797880351294439850}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Riprap retaining wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8861,8 +8861,8 @@ Transform:
   m_GameObject: {fileID: 432925323594306961}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 38.5, y: 0.43, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 1.05, z: 1.05}
+  m_LocalPosition: {x: 38.5, y: 1.085, z: 36.15}
+  m_LocalScale: {x: 6, y: 2.57, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -10030,7 +10030,7 @@ GameObject:
   - component: {fileID: 5413014558736696758}
   - component: {fileID: 8490562424078044004}
   m_Layer: 0
-  m_Name: Concrete riprap panel
+  m_Name: Village riprap slope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10044,9 +10044,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 496941052476031094}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.15643448, y: -0, z: -0, w: 0.98768836}
-  m_LocalPosition: {x: 2.5, y: 0.49, z: 37.1}
-  m_LocalScale: {x: 5.98, y: 0.22000001, z: 4.1500006}
+  m_LocalRotation: {x: 0.455252373, y: 0, z: 0, w: 0.890362441}
+  m_LocalPosition: {x: 2.5, y: 1.14145094, z: 38.3439321}
+  m_LocalScale: {x: 6, y: 0.2, z: 3.3305405}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -22630,7 +22630,7 @@ GameObject:
   - component: {fileID: 8285306734429007736}
   - component: {fileID: 6861693866736225215}
   m_Layer: 0
-  m_Name: Concrete riprap panel
+  m_Name: Village riprap slope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22644,9 +22644,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1075295317779345645}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.15643448, y: -0, z: -0, w: 0.98768836}
-  m_LocalPosition: {x: -9.5, y: 0.49, z: 37.1}
-  m_LocalScale: {x: 5.98, y: 0.22000001, z: 4.1500006}
+  m_LocalRotation: {x: 0.455252373, y: 0, z: 0, w: 0.890362441}
+  m_LocalPosition: {x: -9.5, y: 1.14145094, z: 38.3439321}
+  m_LocalScale: {x: 6, y: 0.2, z: 3.3305405}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -27892,7 +27892,7 @@ GameObject:
   - component: {fileID: 453340038168643766}
   - component: {fileID: 4766432743001607457}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Riprap retaining wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27907,8 +27907,8 @@ Transform:
   m_GameObject: {fileID: 1328891992220889780}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2.5, y: 0.43, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 1.05, z: 1.05}
+  m_LocalPosition: {x: 2.5, y: 1.085, z: 36.15}
+  m_LocalScale: {x: 6, y: 2.57, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -29753,7 +29753,7 @@ GameObject:
   - component: {fileID: 2547136158760189132}
   - component: {fileID: 2660708274614260586}
   m_Layer: 0
-  m_Name: Concrete riprap panel
+  m_Name: Village riprap slope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29767,9 +29767,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1428029533766734102}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.15643448, y: -0, z: -0, w: 0.98768836}
-  m_LocalPosition: {x: -27.5, y: 0.49, z: 37.1}
-  m_LocalScale: {x: 5.98, y: 0.22000001, z: 4.1500006}
+  m_LocalRotation: {x: 0.455252373, y: 0, z: 0, w: 0.890362441}
+  m_LocalPosition: {x: -27.5, y: 1.14145094, z: 38.3439321}
+  m_LocalScale: {x: 6, y: 0.2, z: 3.3305405}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -30143,7 +30143,7 @@ GameObject:
   - component: {fileID: 7341315485676901680}
   - component: {fileID: 2530411910200953718}
   m_Layer: 0
-  m_Name: Concrete riprap panel
+  m_Name: Village riprap slope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30157,9 +30157,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1437927715548450673}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.15643448, y: -0, z: -0, w: 0.98768836}
-  m_LocalPosition: {x: -33.5, y: 0.49, z: 37.1}
-  m_LocalScale: {x: 5.98, y: 0.22000001, z: 4.1500006}
+  m_LocalRotation: {x: 0.455252373, y: 0, z: 0, w: 0.890362441}
+  m_LocalPosition: {x: -33.5, y: 1.14145094, z: 38.3439321}
+  m_LocalScale: {x: 6, y: 0.2, z: 3.3305405}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -35003,7 +35003,7 @@ GameObject:
   - component: {fileID: 4603292937305263391}
   - component: {fileID: 327319701754208949}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Palay drying walk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -35018,8 +35018,8 @@ Transform:
   m_GameObject: {fileID: 1682621699434444483}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -63.5, y: 1.07, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 0.18, z: 0.45}
+  m_LocalPosition: {x: -63.5, y: 2.46, z: 36.15}
+  m_LocalScale: {x: 6, y: 0.18, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -35993,7 +35993,7 @@ GameObject:
   - component: {fileID: 6035962237218350809}
   - component: {fileID: 4468033612218031999}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Palay drying walk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -36008,8 +36008,8 @@ Transform:
   m_GameObject: {fileID: 1732776283455732824}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 44.5, y: 1.07, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 0.18, z: 0.45}
+  m_LocalPosition: {x: 44.5, y: 2.46, z: 36.15}
+  m_LocalScale: {x: 6, y: 0.18, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -39607,7 +39607,7 @@ GameObject:
   - component: {fileID: 7464916415855367589}
   - component: {fileID: 3683401884667212267}
   m_Layer: 0
-  m_Name: Concrete riprap panel
+  m_Name: Village riprap slope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -39621,9 +39621,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1900106707190678301}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.15643448, y: -0, z: -0, w: 0.98768836}
-  m_LocalPosition: {x: 38.5, y: 0.49, z: 37.1}
-  m_LocalScale: {x: 5.98, y: 0.22000001, z: 4.1500006}
+  m_LocalRotation: {x: 0.455252373, y: 0, z: 0, w: 0.890362441}
+  m_LocalPosition: {x: 38.5, y: 1.14145094, z: 38.3439321}
+  m_LocalScale: {x: 6, y: 0.2, z: 3.3305405}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -40231,7 +40231,7 @@ GameObject:
   - component: {fileID: 5674821897452868082}
   - component: {fileID: 4936476493116480247}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Riprap retaining wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -40246,8 +40246,8 @@ Transform:
   m_GameObject: {fileID: 1934354519609976630}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -105.5, y: 0.43, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 1.05, z: 1.05}
+  m_LocalPosition: {x: -105.5, y: 1.085, z: 36.15}
+  m_LocalScale: {x: 6, y: 2.57, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -40533,7 +40533,7 @@ GameObject:
   - component: {fileID: 4923459267196468820}
   - component: {fileID: 5379061676450814896}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Riprap retaining wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -40548,8 +40548,8 @@ Transform:
   m_GameObject: {fileID: 1967568412512241074}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -69.5, y: 0.43, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 1.05, z: 1.05}
+  m_LocalPosition: {x: -69.5, y: 1.085, z: 36.15}
+  m_LocalScale: {x: 6, y: 2.57, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -42233,7 +42233,7 @@ GameObject:
   - component: {fileID: 1316256380971870959}
   - component: {fileID: 2425708059930379232}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Palay drying walk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -42248,8 +42248,8 @@ Transform:
   m_GameObject: {fileID: 2084712809979654323}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -75.5, y: 1.07, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 0.18, z: 0.45}
+  m_LocalPosition: {x: -75.5, y: 2.46, z: 36.15}
+  m_LocalScale: {x: 6, y: 0.18, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -43845,7 +43845,7 @@ GameObject:
   - component: {fileID: 8949513065725824956}
   - component: {fileID: 6763593973315729073}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Riprap retaining wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43860,8 +43860,8 @@ Transform:
   m_GameObject: {fileID: 2140170995592264599}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 32.5, y: 0.43, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 1.05, z: 1.05}
+  m_LocalPosition: {x: 32.5, y: 1.085, z: 36.15}
+  m_LocalScale: {x: 6, y: 2.57, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -45133,7 +45133,7 @@ GameObject:
   - component: {fileID: 1716819788813875898}
   - component: {fileID: 8655009135508593159}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Riprap retaining wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -45148,8 +45148,8 @@ Transform:
   m_GameObject: {fileID: 2232767794911729310}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -57.5, y: 0.43, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 1.05, z: 1.05}
+  m_LocalPosition: {x: -57.5, y: 1.085, z: 36.15}
+  m_LocalScale: {x: 6, y: 2.57, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -46231,7 +46231,7 @@ GameObject:
   - component: {fileID: 442656793037471452}
   - component: {fileID: 6649578783647970486}
   m_Layer: 0
-  m_Name: Concrete riprap panel
+  m_Name: Village riprap slope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -46245,9 +46245,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2281037185540621525}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.15643448, y: -0, z: -0, w: 0.98768836}
-  m_LocalPosition: {x: -105.5, y: 0.49, z: 37.1}
-  m_LocalScale: {x: 5.98, y: 0.22000001, z: 4.1500006}
+  m_LocalRotation: {x: 0.455252373, y: 0, z: 0, w: 0.890362441}
+  m_LocalPosition: {x: -105.5, y: 1.14145094, z: 38.3439321}
+  m_LocalScale: {x: 6, y: 0.2, z: 3.3305405}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -47609,7 +47609,7 @@ GameObject:
   - component: {fileID: 4780223413854398589}
   - component: {fileID: 5350709058817810014}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Palay drying walk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -47624,8 +47624,8 @@ Transform:
   m_GameObject: {fileID: 2352518821178123300}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -45.5, y: 1.07, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 0.18, z: 0.45}
+  m_LocalPosition: {x: -45.5, y: 2.46, z: 36.15}
+  m_LocalScale: {x: 6, y: 0.18, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -48169,7 +48169,7 @@ GameObject:
   - component: {fileID: 6695583865445975059}
   - component: {fileID: 4020096154068804720}
   m_Layer: 0
-  m_Name: Concrete riprap panel
+  m_Name: Village riprap slope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -48183,9 +48183,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2371845922077966758}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.15643448, y: -0, z: -0, w: 0.98768836}
-  m_LocalPosition: {x: 32.5, y: 0.49, z: 37.1}
-  m_LocalScale: {x: 5.98, y: 0.22000001, z: 4.1500006}
+  m_LocalRotation: {x: 0.455252373, y: 0, z: 0, w: 0.890362441}
+  m_LocalPosition: {x: 32.5, y: 1.14145094, z: 38.3439321}
+  m_LocalScale: {x: 6, y: 0.2, z: 3.3305405}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -48277,7 +48277,7 @@ GameObject:
   - component: {fileID: 7005225012189184479}
   - component: {fileID: 3308265927233755226}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Palay drying walk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -48292,8 +48292,8 @@ Transform:
   m_GameObject: {fileID: 2373742886121097295}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 14.5, y: 1.07, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 0.18, z: 0.45}
+  m_LocalPosition: {x: 14.5, y: 2.46, z: 36.15}
+  m_LocalScale: {x: 6, y: 0.18, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -48471,7 +48471,7 @@ GameObject:
   - component: {fileID: 6996257712060141296}
   - component: {fileID: 4637360225626613182}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Palay drying walk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -48486,8 +48486,8 @@ Transform:
   m_GameObject: {fileID: 2386225773318716116}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 20.5, y: 1.07, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 0.18, z: 0.45}
+  m_LocalPosition: {x: 20.5, y: 2.46, z: 36.15}
+  m_LocalScale: {x: 6, y: 0.18, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -50063,7 +50063,7 @@ GameObject:
   - component: {fileID: 1452421781629501645}
   - component: {fileID: 6642409968787398602}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Riprap retaining wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -50078,8 +50078,8 @@ Transform:
   m_GameObject: {fileID: 2467354822702108517}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 26.5, y: 0.43, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 1.05, z: 1.05}
+  m_LocalPosition: {x: 26.5, y: 1.085, z: 36.15}
+  m_LocalScale: {x: 6, y: 2.57, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -53681,7 +53681,7 @@ GameObject:
   - component: {fileID: 8015903202534948639}
   - component: {fileID: 6619536106147370913}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Riprap retaining wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -53696,8 +53696,8 @@ Transform:
   m_GameObject: {fileID: 2633971843424527785}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -9.5, y: 0.43, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 1.05, z: 1.05}
+  m_LocalPosition: {x: -9.5, y: 1.085, z: 36.15}
+  m_LocalScale: {x: 6, y: 2.57, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -56781,7 +56781,7 @@ GameObject:
   - component: {fileID: 4477924753389381520}
   - component: {fileID: 2899730736151032048}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Palay drying walk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -56796,8 +56796,8 @@ Transform:
   m_GameObject: {fileID: 2784683876801070154}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 26.5, y: 1.07, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 0.18, z: 0.45}
+  m_LocalPosition: {x: 26.5, y: 2.46, z: 36.15}
+  m_LocalScale: {x: 6, y: 0.18, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -57147,7 +57147,7 @@ GameObject:
   - component: {fileID: 5007666270594599165}
   - component: {fileID: 3512038092750296577}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Palay drying walk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -57162,8 +57162,8 @@ Transform:
   m_GameObject: {fileID: 2805549894628466733}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -111.5, y: 1.07, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 0.18, z: 0.45}
+  m_LocalPosition: {x: -111.5, y: 2.46, z: 36.15}
+  m_LocalScale: {x: 6, y: 0.18, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -64051,7 +64051,7 @@ GameObject:
   - component: {fileID: 5308423930922378668}
   - component: {fileID: 6494930941639246898}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Riprap retaining wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -64066,8 +64066,8 @@ Transform:
   m_GameObject: {fileID: 3137136241715061563}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -87.5, y: 0.43, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 1.05, z: 1.05}
+  m_LocalPosition: {x: -87.5, y: 1.085, z: 36.15}
+  m_LocalScale: {x: 6, y: 2.57, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -64439,7 +64439,7 @@ GameObject:
   - component: {fileID: 7238583061295958649}
   - component: {fileID: 7706753337218401211}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Riprap retaining wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -64454,8 +64454,8 @@ Transform:
   m_GameObject: {fileID: 3154368562135097379}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -33.5, y: 0.43, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 1.05, z: 1.05}
+  m_LocalPosition: {x: -33.5, y: 1.085, z: 36.15}
+  m_LocalScale: {x: 6, y: 2.57, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -66161,7 +66161,7 @@ GameObject:
   - component: {fileID: 8120681965370551850}
   - component: {fileID: 7508896727093472379}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Riprap retaining wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -66176,8 +66176,8 @@ Transform:
   m_GameObject: {fileID: 3213319710368057422}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -93.5, y: 0.43, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 1.05, z: 1.05}
+  m_LocalPosition: {x: -93.5, y: 1.085, z: 36.15}
+  m_LocalScale: {x: 6, y: 2.57, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -68199,7 +68199,7 @@ GameObject:
   - component: {fileID: 6495117658273117478}
   - component: {fileID: 8625783810676294472}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Riprap retaining wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -68214,8 +68214,8 @@ Transform:
   m_GameObject: {fileID: 3320969031569314679}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -51.5, y: 0.43, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 1.05, z: 1.05}
+  m_LocalPosition: {x: -51.5, y: 1.085, z: 36.15}
+  m_LocalScale: {x: 6, y: 2.57, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -68587,7 +68587,7 @@ GameObject:
   - component: {fileID: 6584570061191334495}
   - component: {fileID: 3886032902219461695}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Palay drying walk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -68602,8 +68602,8 @@ Transform:
   m_GameObject: {fileID: 3336125567876539712}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2.5, y: 1.07, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 0.18, z: 0.45}
+  m_LocalPosition: {x: 2.5, y: 2.46, z: 36.15}
+  m_LocalScale: {x: 6, y: 0.18, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -71436,7 +71436,7 @@ GameObject:
   - component: {fileID: 1313294530945024244}
   - component: {fileID: 5718796151257994703}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Palay drying walk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -71451,8 +71451,8 @@ Transform:
   m_GameObject: {fileID: 3529657139000789855}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -15.5, y: 1.07, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 0.18, z: 0.45}
+  m_LocalPosition: {x: -15.5, y: 2.46, z: 36.15}
+  m_LocalScale: {x: 6, y: 0.18, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -72426,7 +72426,7 @@ GameObject:
   - component: {fileID: 7274455578729796428}
   - component: {fileID: 741080185289685904}
   m_Layer: 0
-  m_Name: Concrete riprap panel
+  m_Name: Village riprap slope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -72440,9 +72440,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3551944127484467097}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.15643448, y: -0, z: -0, w: 0.98768836}
-  m_LocalPosition: {x: 8.5, y: 0.49, z: 37.1}
-  m_LocalScale: {x: 5.98, y: 0.22000001, z: 4.1500006}
+  m_LocalRotation: {x: 0.455252373, y: 0, z: 0, w: 0.890362441}
+  m_LocalPosition: {x: 8.5, y: 1.14145094, z: 38.3439321}
+  m_LocalScale: {x: 6, y: 0.2, z: 3.3305405}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -72922,7 +72922,7 @@ GameObject:
   - component: {fileID: 881410452179955580}
   - component: {fileID: 3531747847016948385}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Riprap retaining wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -72937,8 +72937,8 @@ Transform:
   m_GameObject: {fileID: 3561221528512804852}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -111.5, y: 0.43, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 1.05, z: 1.05}
+  m_LocalPosition: {x: -111.5, y: 1.085, z: 36.15}
+  m_LocalScale: {x: 6, y: 2.57, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -74452,7 +74452,7 @@ GameObject:
   - component: {fileID: 7377466798720933017}
   - component: {fileID: 2227460191287832758}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Palay drying walk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -74467,8 +74467,8 @@ Transform:
   m_GameObject: {fileID: 3628440799527235212}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -87.5, y: 1.07, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 0.18, z: 0.45}
+  m_LocalPosition: {x: -87.5, y: 2.46, z: 36.15}
+  m_LocalScale: {x: 6, y: 0.18, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -75014,7 +75014,7 @@ GameObject:
   - component: {fileID: 710085521972213273}
   - component: {fileID: 3805540008832123635}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Riprap retaining wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -75029,8 +75029,8 @@ Transform:
   m_GameObject: {fileID: 3655011257617616739}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -3.5, y: 0.43, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 1.05, z: 1.05}
+  m_LocalPosition: {x: -3.5, y: 1.085, z: 36.15}
+  m_LocalScale: {x: 6, y: 2.57, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -78053,7 +78053,7 @@ GameObject:
   - component: {fileID: 4209205880706807362}
   - component: {fileID: 8171650326733460815}
   m_Layer: 0
-  m_Name: Concrete riprap panel
+  m_Name: Village riprap slope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -78067,9 +78067,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3795930525027689985}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.15643448, y: -0, z: -0, w: 0.98768836}
-  m_LocalPosition: {x: -111.5, y: 0.49, z: 37.1}
-  m_LocalScale: {x: 5.98, y: 0.22000001, z: 4.1500006}
+  m_LocalRotation: {x: 0.455252373, y: 0, z: 0, w: 0.890362441}
+  m_LocalPosition: {x: -111.5, y: 1.14145094, z: 38.3439321}
+  m_LocalScale: {x: 6, y: 0.2, z: 3.3305405}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -80378,7 +80378,7 @@ GameObject:
   - component: {fileID: 5513526430943117008}
   - component: {fileID: 2064417159738050701}
   m_Layer: 0
-  m_Name: Concrete riprap panel
+  m_Name: Village riprap slope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -80392,9 +80392,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3885596305543709902}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.15643448, y: -0, z: -0, w: 0.98768836}
-  m_LocalPosition: {x: -21.5, y: 0.49, z: 37.1}
-  m_LocalScale: {x: 5.98, y: 0.22000001, z: 4.1500006}
+  m_LocalRotation: {x: 0.455252373, y: 0, z: 0, w: 0.890362441}
+  m_LocalPosition: {x: -21.5, y: 1.14145094, z: 38.3439321}
+  m_LocalScale: {x: 6, y: 0.2, z: 3.3305405}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -85198,7 +85198,7 @@ GameObject:
   - component: {fileID: 2492932492982429167}
   - component: {fileID: 4718347814053598920}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Palay drying walk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -85213,8 +85213,8 @@ Transform:
   m_GameObject: {fileID: 4102410661519622805}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -69.5, y: 1.07, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 0.18, z: 0.45}
+  m_LocalPosition: {x: -69.5, y: 2.46, z: 36.15}
+  m_LocalScale: {x: 6, y: 0.18, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -85672,7 +85672,7 @@ GameObject:
   - component: {fileID: 3125812964321982242}
   - component: {fileID: 5856633517450004246}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Riprap retaining wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -85687,8 +85687,8 @@ Transform:
   m_GameObject: {fileID: 4121005777946687586}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 14.5, y: 0.43, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 1.05, z: 1.05}
+  m_LocalPosition: {x: 14.5, y: 1.085, z: 36.15}
+  m_LocalScale: {x: 6, y: 2.57, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -88965,7 +88965,7 @@ GameObject:
   - component: {fileID: 9023779672319918534}
   - component: {fileID: 1505891171736344025}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Palay drying walk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -88980,8 +88980,8 @@ Transform:
   m_GameObject: {fileID: 4295915154158607712}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -21.5, y: 1.07, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 0.18, z: 0.45}
+  m_LocalPosition: {x: -21.5, y: 2.46, z: 36.15}
+  m_LocalScale: {x: 6, y: 0.18, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -90559,7 +90559,7 @@ GameObject:
   - component: {fileID: 6362201494525610420}
   - component: {fileID: 7069750488353703727}
   m_Layer: 0
-  m_Name: Concrete riprap panel
+  m_Name: Village riprap slope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -90573,9 +90573,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4359042410299040052}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.15643448, y: -0, z: -0, w: 0.98768836}
-  m_LocalPosition: {x: -93.5, y: 0.49, z: 37.1}
-  m_LocalScale: {x: 5.98, y: 0.22000001, z: 4.1500006}
+  m_LocalRotation: {x: 0.455252373, y: 0, z: 0, w: 0.890362441}
+  m_LocalPosition: {x: -93.5, y: 1.14145094, z: 38.3439321}
+  m_LocalScale: {x: 6, y: 0.2, z: 3.3305405}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -90667,7 +90667,7 @@ GameObject:
   - component: {fileID: 7868283043585054265}
   - component: {fileID: 5081432913515277022}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Palay drying walk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -90682,8 +90682,8 @@ Transform:
   m_GameObject: {fileID: 4370211070013909375}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -33.5, y: 1.07, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 0.18, z: 0.45}
+  m_LocalPosition: {x: -33.5, y: 2.46, z: 36.15}
+  m_LocalScale: {x: 6, y: 0.18, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -93679,7 +93679,7 @@ GameObject:
   - component: {fileID: 5555509713912441514}
   - component: {fileID: 9081220835747089129}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Riprap retaining wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -93694,8 +93694,8 @@ Transform:
   m_GameObject: {fileID: 4513759064592147811}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -39.5, y: 0.43, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 1.05, z: 1.05}
+  m_LocalPosition: {x: -39.5, y: 1.085, z: 36.15}
+  m_LocalScale: {x: 6, y: 2.57, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -94865,7 +94865,7 @@ GameObject:
   - component: {fileID: 5063830107214767838}
   - component: {fileID: 4781679058914805648}
   m_Layer: 0
-  m_Name: Concrete riprap panel
+  m_Name: Village riprap slope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -94879,9 +94879,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4569198750105992678}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.15643448, y: -0, z: -0, w: 0.98768836}
-  m_LocalPosition: {x: -75.5, y: 0.49, z: 37.1}
-  m_LocalScale: {x: 5.98, y: 0.22000001, z: 4.1500006}
+  m_LocalRotation: {x: 0.455252373, y: 0, z: 0, w: 0.890362441}
+  m_LocalPosition: {x: -75.5, y: 1.14145094, z: 38.3439321}
+  m_LocalScale: {x: 6, y: 0.2, z: 3.3305405}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -95145,7 +95145,7 @@ GameObject:
   - component: {fileID: 7379897676798215145}
   - component: {fileID: 2392554784289572321}
   m_Layer: 0
-  m_Name: Concrete riprap panel
+  m_Name: Village riprap slope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -95159,9 +95159,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4586973534397184418}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.15643448, y: -0, z: -0, w: 0.98768836}
-  m_LocalPosition: {x: 50.5, y: 0.49, z: 37.1}
-  m_LocalScale: {x: 5.98, y: 0.22000001, z: 4.1500006}
+  m_LocalRotation: {x: 0.455252373, y: 0, z: 0, w: 0.890362441}
+  m_LocalPosition: {x: 50.5, y: 1.14145094, z: 38.3439321}
+  m_LocalScale: {x: 6, y: 0.2, z: 3.3305405}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -95769,7 +95769,7 @@ GameObject:
   - component: {fileID: 2056636538707665594}
   - component: {fileID: 9099016895540312486}
   m_Layer: 0
-  m_Name: Concrete riprap panel
+  m_Name: Village riprap slope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -95783,9 +95783,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4638533762909772765}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.15643448, y: -0, z: -0, w: 0.98768836}
-  m_LocalPosition: {x: -51.5, y: 0.49, z: 37.1}
-  m_LocalScale: {x: 5.98, y: 0.22000001, z: 4.1500006}
+  m_LocalRotation: {x: 0.455252373, y: 0, z: 0, w: 0.890362441}
+  m_LocalPosition: {x: -51.5, y: 1.14145094, z: 38.3439321}
+  m_LocalScale: {x: 6, y: 0.2, z: 3.3305405}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -96931,7 +96931,7 @@ GameObject:
   - component: {fileID: 5042161641622766625}
   - component: {fileID: 9045248954542179580}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Riprap retaining wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -96946,8 +96946,8 @@ Transform:
   m_GameObject: {fileID: 4683198186438774040}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -63.5, y: 0.43, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 1.05, z: 1.05}
+  m_LocalPosition: {x: -63.5, y: 1.085, z: 36.15}
+  m_LocalScale: {x: 6, y: 2.57, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -97469,7 +97469,7 @@ GameObject:
   - component: {fileID: 1037323814815221511}
   - component: {fileID: 5522919919768761333}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Palay drying walk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -97484,8 +97484,8 @@ Transform:
   m_GameObject: {fileID: 4701773582895497757}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 50.5, y: 1.07, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 0.18, z: 0.45}
+  m_LocalPosition: {x: 50.5, y: 2.46, z: 36.15}
+  m_LocalScale: {x: 6, y: 0.18, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -98351,7 +98351,7 @@ GameObject:
   - component: {fileID: 797428058473174269}
   - component: {fileID: 8457210315267420747}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Riprap retaining wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -98366,8 +98366,8 @@ Transform:
   m_GameObject: {fileID: 4746920110743254434}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -21.5, y: 0.43, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 1.05, z: 1.05}
+  m_LocalPosition: {x: -21.5, y: 1.085, z: 36.15}
+  m_LocalScale: {x: 6, y: 2.57, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -98889,7 +98889,7 @@ GameObject:
   - component: {fileID: 5797564392617485562}
   - component: {fileID: 7666505961544815031}
   m_Layer: 0
-  m_Name: Concrete riprap panel
+  m_Name: Village riprap slope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -98903,9 +98903,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4780233886641515941}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.15643448, y: -0, z: -0, w: 0.98768836}
-  m_LocalPosition: {x: -45.5, y: 0.49, z: 37.1}
-  m_LocalScale: {x: 5.98, y: 0.22000001, z: 4.1500006}
+  m_LocalRotation: {x: 0.455252373, y: 0, z: 0, w: 0.890362441}
+  m_LocalPosition: {x: -45.5, y: 1.14145094, z: 38.3439321}
+  m_LocalScale: {x: 6, y: 0.2, z: 3.3305405}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -100289,7 +100289,7 @@ GameObject:
   - component: {fileID: 16558872882417345}
   - component: {fileID: 8813529875767629551}
   m_Layer: 0
-  m_Name: Concrete riprap panel
+  m_Name: Village riprap slope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -100303,9 +100303,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4854061931315794662}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.15643448, y: -0, z: -0, w: 0.98768836}
-  m_LocalPosition: {x: 44.5, y: 0.49, z: 37.1}
-  m_LocalScale: {x: 5.98, y: 0.22000001, z: 4.1500006}
+  m_LocalRotation: {x: 0.455252373, y: 0, z: 0, w: 0.890362441}
+  m_LocalPosition: {x: 44.5, y: 1.14145094, z: 38.3439321}
+  m_LocalScale: {x: 6, y: 0.2, z: 3.3305405}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -103943,7 +103943,7 @@ GameObject:
   - component: {fileID: 2338715834352813876}
   - component: {fileID: 9222035238203117452}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Palay drying walk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -103958,8 +103958,8 @@ Transform:
   m_GameObject: {fileID: 5057692091334938529}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 8.5, y: 1.07, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 0.18, z: 0.45}
+  m_LocalPosition: {x: 8.5, y: 2.46, z: 36.15}
+  m_LocalScale: {x: 6, y: 0.18, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -108282,7 +108282,7 @@ GameObject:
   - component: {fileID: 3466418266218223942}
   - component: {fileID: 1886572518635608255}
   m_Layer: 0
-  m_Name: Concrete riprap panel
+  m_Name: Village riprap slope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -108296,9 +108296,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5297638628412364704}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.15643448, y: -0, z: -0, w: 0.98768836}
-  m_LocalPosition: {x: 14.5, y: 0.49, z: 37.1}
-  m_LocalScale: {x: 5.98, y: 0.22000001, z: 4.1500006}
+  m_LocalRotation: {x: 0.455252373, y: 0, z: 0, w: 0.890362441}
+  m_LocalPosition: {x: 14.5, y: 1.14145094, z: 38.3439321}
+  m_LocalScale: {x: 6, y: 0.2, z: 3.3305405}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -110535,7 +110535,7 @@ GameObject:
   - component: {fileID: 382487636297590037}
   - component: {fileID: 3170632673167454895}
   m_Layer: 0
-  m_Name: Concrete riprap panel
+  m_Name: Village riprap slope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -110549,9 +110549,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5392656241124711673}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.15643448, y: -0, z: -0, w: 0.98768836}
-  m_LocalPosition: {x: -99.5, y: 0.49, z: 37.1}
-  m_LocalScale: {x: 5.98, y: 0.22000001, z: 4.1500006}
+  m_LocalRotation: {x: 0.455252373, y: 0, z: 0, w: 0.890362441}
+  m_LocalPosition: {x: -99.5, y: 1.14145094, z: 38.3439321}
+  m_LocalScale: {x: 6, y: 0.2, z: 3.3305405}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -115029,7 +115029,7 @@ GameObject:
   - component: {fileID: 1588416760362568040}
   - component: {fileID: 2048914112938412934}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Riprap retaining wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -115044,8 +115044,8 @@ Transform:
   m_GameObject: {fileID: 5590795426727246323}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -27.5, y: 0.43, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 1.05, z: 1.05}
+  m_LocalPosition: {x: -27.5, y: 1.085, z: 36.15}
+  m_LocalScale: {x: 6, y: 2.57, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -116925,7 +116925,7 @@ GameObject:
   - component: {fileID: 9037900672418376754}
   - component: {fileID: 623842396980792246}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Riprap retaining wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -116940,8 +116940,8 @@ Transform:
   m_GameObject: {fileID: 5657460561791118023}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 8.5, y: 0.43, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 1.05, z: 1.05}
+  m_LocalPosition: {x: 8.5, y: 1.085, z: 36.15}
+  m_LocalScale: {x: 6, y: 2.57, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -123341,7 +123341,7 @@ GameObject:
   - component: {fileID: 8343152066744698378}
   - component: {fileID: 656436204259598399}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Riprap retaining wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -123356,8 +123356,8 @@ Transform:
   m_GameObject: {fileID: 6064928993038181166}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 50.5, y: 0.43, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 1.05, z: 1.05}
+  m_LocalPosition: {x: 50.5, y: 1.085, z: 36.15}
+  m_LocalScale: {x: 6, y: 2.57, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -123535,7 +123535,7 @@ GameObject:
   - component: {fileID: 3718911199855204766}
   - component: {fileID: 7064578943562630603}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Palay drying walk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -123550,8 +123550,8 @@ Transform:
   m_GameObject: {fileID: 6082807157813760444}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -57.5, y: 1.07, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 0.18, z: 0.45}
+  m_LocalPosition: {x: -57.5, y: 2.46, z: 36.15}
+  m_LocalScale: {x: 6, y: 0.18, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -126382,7 +126382,7 @@ GameObject:
   - component: {fileID: 4134141969944578232}
   - component: {fileID: 6774393979591242266}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Palay drying walk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -126397,8 +126397,8 @@ Transform:
   m_GameObject: {fileID: 6215545843327629779}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -9.5, y: 1.07, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 0.18, z: 0.45}
+  m_LocalPosition: {x: -9.5, y: 2.46, z: 36.15}
+  m_LocalScale: {x: 6, y: 0.18, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -128944,7 +128944,7 @@ GameObject:
   - component: {fileID: 8827814123404051851}
   - component: {fileID: 165311007049241585}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Palay drying walk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -128959,8 +128959,8 @@ Transform:
   m_GameObject: {fileID: 6346583541340419265}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 38.5, y: 1.07, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 0.18, z: 0.45}
+  m_LocalPosition: {x: 38.5, y: 2.46, z: 36.15}
+  m_LocalScale: {x: 6, y: 0.18, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -129396,7 +129396,7 @@ GameObject:
   - component: {fileID: 7250660988889905055}
   - component: {fileID: 4208857324940886306}
   m_Layer: 0
-  m_Name: Concrete riprap panel
+  m_Name: Village riprap slope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -129410,9 +129410,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6360827746540869335}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.15643448, y: -0, z: -0, w: 0.98768836}
-  m_LocalPosition: {x: -69.5, y: 0.49, z: 37.1}
-  m_LocalScale: {x: 5.98, y: 0.22000001, z: 4.1500006}
+  m_LocalRotation: {x: 0.455252373, y: 0, z: 0, w: 0.890362441}
+  m_LocalPosition: {x: -69.5, y: 1.14145094, z: 38.3439321}
+  m_LocalScale: {x: 6, y: 0.2, z: 3.3305405}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -134797,7 +134797,7 @@ GameObject:
   - component: {fileID: 223548738286510606}
   - component: {fileID: 3592419627625302119}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Riprap retaining wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -134812,8 +134812,8 @@ Transform:
   m_GameObject: {fileID: 6615898610063441795}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -81.5, y: 0.43, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 1.05, z: 1.05}
+  m_LocalPosition: {x: -81.5, y: 1.085, z: 36.15}
+  m_LocalScale: {x: 6, y: 2.57, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -136646,7 +136646,7 @@ GameObject:
   - component: {fileID: 6749527530788403636}
   - component: {fileID: 605257941606279098}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Palay drying walk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -136661,8 +136661,8 @@ Transform:
   m_GameObject: {fileID: 6689536215683614327}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 32.5, y: 1.07, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 0.18, z: 0.45}
+  m_LocalPosition: {x: 32.5, y: 2.46, z: 36.15}
+  m_LocalScale: {x: 6, y: 0.18, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -137830,7 +137830,7 @@ GameObject:
   - component: {fileID: 3556083097403251952}
   - component: {fileID: 7812504242947912869}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Palay drying walk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -137845,8 +137845,8 @@ Transform:
   m_GameObject: {fileID: 6745512009785966732}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -39.5, y: 1.07, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 0.18, z: 0.45}
+  m_LocalPosition: {x: -39.5, y: 2.46, z: 36.15}
+  m_LocalScale: {x: 6, y: 0.18, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -141093,7 +141093,7 @@ GameObject:
   - component: {fileID: 595146506577127236}
   - component: {fileID: 3615160478607206243}
   m_Layer: 0
-  m_Name: Concrete riprap panel
+  m_Name: Village riprap slope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -141107,9 +141107,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6877173490263663433}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.15643448, y: -0, z: -0, w: 0.98768836}
-  m_LocalPosition: {x: -39.5, y: 0.49, z: 37.1}
-  m_LocalScale: {x: 5.98, y: 0.22000001, z: 4.1500006}
+  m_LocalRotation: {x: 0.455252373, y: 0, z: 0, w: 0.890362441}
+  m_LocalPosition: {x: -39.5, y: 1.14145094, z: 38.3439321}
+  m_LocalScale: {x: 6, y: 0.2, z: 3.3305405}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -142991,7 +142991,7 @@ GameObject:
   - component: {fileID: 2669687949281044583}
   - component: {fileID: 8702670983098200085}
   m_Layer: 0
-  m_Name: Concrete riprap panel
+  m_Name: Village riprap slope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -143005,9 +143005,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6953475689659757809}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.15643448, y: -0, z: -0, w: 0.98768836}
-  m_LocalPosition: {x: -63.5, y: 0.49, z: 37.1}
-  m_LocalScale: {x: 5.98, y: 0.22000001, z: 4.1500006}
+  m_LocalRotation: {x: 0.455252373, y: 0, z: 0, w: 0.890362441}
+  m_LocalPosition: {x: -63.5, y: 1.14145094, z: 38.3439321}
+  m_LocalScale: {x: 6, y: 0.2, z: 3.3305405}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -143185,7 +143185,7 @@ GameObject:
   - component: {fileID: 6829105471978209722}
   - component: {fileID: 301399528678164992}
   m_Layer: 0
-  m_Name: Concrete riprap panel
+  m_Name: Village riprap slope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -143199,9 +143199,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6982915588637907286}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.15643448, y: -0, z: -0, w: 0.98768836}
-  m_LocalPosition: {x: -3.5, y: 0.49, z: 37.1}
-  m_LocalScale: {x: 5.98, y: 0.22000001, z: 4.1500006}
+  m_LocalRotation: {x: 0.455252373, y: 0, z: 0, w: 0.890362441}
+  m_LocalPosition: {x: -3.5, y: 1.14145094, z: 38.3439321}
+  m_LocalScale: {x: 6, y: 0.2, z: 3.3305405}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -145551,7 +145551,7 @@ GameObject:
   - component: {fileID: 7881883802242572232}
   - component: {fileID: 6079288987278005566}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Riprap retaining wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -145566,8 +145566,8 @@ Transform:
   m_GameObject: {fileID: 7094885995896352121}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -45.5, y: 0.43, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 1.05, z: 1.05}
+  m_LocalPosition: {x: -45.5, y: 1.085, z: 36.15}
+  m_LocalScale: {x: 6, y: 2.57, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -146859,7 +146859,7 @@ GameObject:
   - component: {fileID: 5520059696396529173}
   - component: {fileID: 992336772405719000}
   m_Layer: 0
-  m_Name: Concrete riprap panel
+  m_Name: Village riprap slope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -146873,9 +146873,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7139128638497911097}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.15643448, y: -0, z: -0, w: 0.98768836}
-  m_LocalPosition: {x: -15.5, y: 0.49, z: 37.1}
-  m_LocalScale: {x: 5.98, y: 0.22000001, z: 4.1500006}
+  m_LocalRotation: {x: 0.455252373, y: 0, z: 0, w: 0.890362441}
+  m_LocalPosition: {x: -15.5, y: 1.14145094, z: 38.3439321}
+  m_LocalScale: {x: 6, y: 0.2, z: 3.3305405}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -150687,7 +150687,7 @@ GameObject:
   - component: {fileID: 6271679399350589280}
   - component: {fileID: 6042886067713415901}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Riprap retaining wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -150702,8 +150702,8 @@ Transform:
   m_GameObject: {fileID: 7334854834213729270}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -15.5, y: 0.43, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 1.05, z: 1.05}
+  m_LocalPosition: {x: -15.5, y: 1.085, z: 36.15}
+  m_LocalScale: {x: 6, y: 2.57, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -152195,7 +152195,7 @@ GameObject:
   - component: {fileID: 453034468253819041}
   - component: {fileID: 584224855471978083}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Riprap retaining wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -152210,8 +152210,8 @@ Transform:
   m_GameObject: {fileID: 7397729147873187130}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -99.5, y: 0.43, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 1.05, z: 1.05}
+  m_LocalPosition: {x: -99.5, y: 1.085, z: 36.15}
+  m_LocalScale: {x: 6, y: 2.57, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -154521,7 +154521,7 @@ GameObject:
   - component: {fileID: 7113176165024626062}
   - component: {fileID: 4627671573583334699}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Palay drying walk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -154536,8 +154536,8 @@ Transform:
   m_GameObject: {fileID: 7500436003750656943}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -51.5, y: 1.07, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 0.18, z: 0.45}
+  m_LocalPosition: {x: -51.5, y: 2.46, z: 36.15}
+  m_LocalScale: {x: 6, y: 0.18, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -155468,7 +155468,7 @@ GameObject:
   - component: {fileID: 3485107387270324570}
   - component: {fileID: 3674710950525646985}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Palay drying walk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -155483,8 +155483,8 @@ Transform:
   m_GameObject: {fileID: 7541073043784882953}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -3.5, y: 1.07, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 0.18, z: 0.45}
+  m_LocalPosition: {x: -3.5, y: 2.46, z: 36.15}
+  m_LocalScale: {x: 6, y: 0.18, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -156522,7 +156522,7 @@ GameObject:
   - component: {fileID: 7085471224794406766}
   - component: {fileID: 5860810050890231030}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Palay drying walk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -156537,8 +156537,8 @@ Transform:
   m_GameObject: {fileID: 7591987509886684680}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -99.5, y: 1.07, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 0.18, z: 0.45}
+  m_LocalPosition: {x: -99.5, y: 2.46, z: 36.15}
+  m_LocalScale: {x: 6, y: 0.18, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -157706,7 +157706,7 @@ GameObject:
   - component: {fileID: 9146382847706323264}
   - component: {fileID: 895979217394103145}
   m_Layer: 0
-  m_Name: Concrete riprap panel
+  m_Name: Village riprap slope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -157720,9 +157720,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7663260094655189977}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.15643448, y: -0, z: -0, w: 0.98768836}
-  m_LocalPosition: {x: 20.5, y: 0.49, z: 37.1}
-  m_LocalScale: {x: 5.98, y: 0.22000001, z: 4.1500006}
+  m_LocalRotation: {x: 0.455252373, y: 0, z: 0, w: 0.890362441}
+  m_LocalPosition: {x: 20.5, y: 1.14145094, z: 38.3439321}
+  m_LocalScale: {x: 6, y: 0.2, z: 3.3305405}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -166144,7 +166144,7 @@ GameObject:
   - component: {fileID: 1063663439277520619}
   - component: {fileID: 2897974328608196625}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Riprap retaining wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -166159,8 +166159,8 @@ Transform:
   m_GameObject: {fileID: 8061098204198439545}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 20.5, y: 0.43, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 1.05, z: 1.05}
+  m_LocalPosition: {x: 20.5, y: 1.085, z: 36.15}
+  m_LocalScale: {x: 6, y: 2.57, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -173344,7 +173344,7 @@ GameObject:
   - component: {fileID: 2880667377707324852}
   - component: {fileID: 6219601795552695434}
   m_Layer: 0
-  m_Name: Concrete riprap panel
+  m_Name: Village riprap slope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -173358,9 +173358,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8335685931655186363}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.15643448, y: -0, z: -0, w: 0.98768836}
-  m_LocalPosition: {x: 26.5, y: 0.49, z: 37.1}
-  m_LocalScale: {x: 5.98, y: 0.22000001, z: 4.1500006}
+  m_LocalRotation: {x: 0.455252373, y: 0, z: 0, w: 0.890362441}
+  m_LocalPosition: {x: 26.5, y: 1.14145094, z: 38.3439321}
+  m_LocalScale: {x: 6, y: 0.2, z: 3.3305405}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -176080,7 +176080,7 @@ GameObject:
   - component: {fileID: 1457140589658462545}
   - component: {fileID: 5414880671150569387}
   m_Layer: 0
-  m_Name: Concrete riprap panel
+  m_Name: Village riprap slope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -176094,9 +176094,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8441478693736126338}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.15643448, y: -0, z: -0, w: 0.98768836}
-  m_LocalPosition: {x: -87.5, y: 0.49, z: 37.1}
-  m_LocalScale: {x: 5.98, y: 0.22000001, z: 4.1500006}
+  m_LocalRotation: {x: 0.455252373, y: 0, z: 0, w: 0.890362441}
+  m_LocalPosition: {x: -87.5, y: 1.14145094, z: 38.3439321}
+  m_LocalScale: {x: 6, y: 0.2, z: 3.3305405}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -181978,7 +181978,7 @@ GameObject:
   - component: {fileID: 1926139064308363674}
   - component: {fileID: 5101786911374036364}
   m_Layer: 0
-  m_Name: Concrete riprap panel
+  m_Name: Village riprap slope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -181992,9 +181992,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8733333705224077175}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.15643448, y: -0, z: -0, w: 0.98768836}
-  m_LocalPosition: {x: -57.5, y: 0.49, z: 37.1}
-  m_LocalScale: {x: 5.98, y: 0.22000001, z: 4.1500006}
+  m_LocalRotation: {x: 0.455252373, y: 0, z: 0, w: 0.890362441}
+  m_LocalPosition: {x: -57.5, y: 1.14145094, z: 38.3439321}
+  m_LocalScale: {x: 6, y: 0.2, z: 3.3305405}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -184964,7 +184964,7 @@ GameObject:
   - component: {fileID: 4321099623787398765}
   - component: {fileID: 3722565592522086761}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Palay drying walk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -184979,8 +184979,8 @@ Transform:
   m_GameObject: {fileID: 8829097997773931741}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -93.5, y: 1.07, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 0.18, z: 0.45}
+  m_LocalPosition: {x: -93.5, y: 2.46, z: 36.15}
+  m_LocalScale: {x: 6, y: 0.18, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -185588,7 +185588,7 @@ GameObject:
   - component: {fileID: 4515956529728113975}
   - component: {fileID: 5567870398779769545}
   m_Layer: 0
-  m_Name: Concrete riprap panel
+  m_Name: Village riprap slope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -185602,9 +185602,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8875216484956707510}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.15643448, y: -0, z: -0, w: 0.98768836}
-  m_LocalPosition: {x: -81.5, y: 0.49, z: 37.1}
-  m_LocalScale: {x: 5.98, y: 0.22000001, z: 4.1500006}
+  m_LocalRotation: {x: 0.455252373, y: 0, z: 0, w: 0.890362441}
+  m_LocalPosition: {x: -81.5, y: 1.14145094, z: 38.3439321}
+  m_LocalScale: {x: 6, y: 0.2, z: 3.3305405}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -186212,7 +186212,7 @@ GameObject:
   - component: {fileID: 8887620303541589517}
   - component: {fileID: 8607464593220296596}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Palay drying walk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -186227,8 +186227,8 @@ Transform:
   m_GameObject: {fileID: 8915758959960563423}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -27.5, y: 1.07, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 0.18, z: 0.45}
+  m_LocalPosition: {x: -27.5, y: 2.46, z: 36.15}
+  m_LocalScale: {x: 6, y: 0.18, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -187398,7 +187398,7 @@ GameObject:
   - component: {fileID: 8345990777752088615}
   - component: {fileID: 9205471330299492350}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Riprap retaining wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -187413,8 +187413,8 @@ Transform:
   m_GameObject: {fileID: 8974859630556303889}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -75.5, y: 0.43, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 1.05, z: 1.05}
+  m_LocalPosition: {x: -75.5, y: 1.085, z: 36.15}
+  m_LocalScale: {x: 6, y: 2.57, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}
@@ -190072,7 +190072,7 @@ GameObject:
   - component: {fileID: 5475379798128479077}
   - component: {fileID: 6907945134925181728}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Palay drying walk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -190087,8 +190087,8 @@ Transform:
   m_GameObject: {fileID: 9103147589569208534}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -81.5, y: 1.07, z: 35.199997}
-  m_LocalScale: {x: 5.99, y: 0.18, z: 0.45}
+  m_LocalPosition: {x: -81.5, y: 2.46, z: 36.15}
+  m_LocalScale: {x: 6, y: 0.18, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8202219041261274592}

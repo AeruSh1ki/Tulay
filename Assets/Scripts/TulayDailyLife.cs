@@ -16,6 +16,7 @@ public partial class TulayGame
     {
         if (night == dark) return;
         night = dark;
+        UpdatePalayCover();
         foreach (var lamp in streetLights) lamp.enabled = night;
         villageLife.SetNight(night);
         if (!night) flashlightOn = false;
@@ -36,6 +37,7 @@ public partial class TulayGame
             weatherTimer = showers ? weatherRandom.Next(24,52) : weatherRandom.Next(48,105);
         }
         rainAmount = Mathf.MoveTowards(rainAmount,showers ? 1 : 0,Time.deltaTime*.17f);
+        UpdatePalayCover();
         Shader.SetGlobalFloat("_TulayNight",1-daylight);
         Shader.SetGlobalFloat("_TulayRain",rainAmount);
         sun.color = Color.Lerp(new Color(.58f,.69f,1),new Color(1,.87f,.66f),daylight);

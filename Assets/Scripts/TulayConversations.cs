@@ -163,6 +163,8 @@ public partial class TulayGame
     string[] LinesFor(string id)
     {
         if (id=="Boby" && night) return new[]{"Bukas na ulit, Mark. Magsasara na ako. Ingat sa pag-uwi."};
+        if (id=="Avelino" && palayCover && !palayCover.activeSelf)
+            return new[]{"Mark, sa gilid ka muna dumaan. Kakaikot ko lang ng palay para pantay ang tuyo."};
         if (residentLines.TryGetValue(id,out var line)) return new[]{line};
         switch(id)
         {
