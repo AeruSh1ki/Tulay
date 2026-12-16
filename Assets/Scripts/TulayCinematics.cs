@@ -45,6 +45,7 @@ public partial class TulayGame
     {
         cinematic=true; Lock(true);
         yield return Fade(1,.35f);
+        CloseChapterInterior();
         var p=Bebe;
         var focus=p+new Vector3(0,1.11f,1);
         var start=p+new Vector3(-3.69f,2.11f,-.89f);

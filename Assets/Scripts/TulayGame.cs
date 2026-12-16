@@ -106,6 +106,7 @@ public partial class TulayGame : MonoBehaviour
         SetupItems();
         stage=Stage.Title; Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
     }
+    readonly System.Collections.Generic.List<Transform> dinnerGuests=new();
     void BuildFamilyMeal()
     {
         var p=Bebe;
@@ -126,9 +127,11 @@ public partial class TulayGame : MonoBehaviour
             }
             else { x=i==8?-2.55f:2.55f;z=1;angle=i==8?90:-90; }
             var actor=TulayCharacters.Spawn(names[i],p+new Vector3(x,.15f,z),Quaternion.Euler(0,angle,0),wardrobe,true);
+            dinnerGuests.Add(actor.transform);
             RegisterConversation(names[i],actor);
         }
         var host=TulayCharacters.Spawn("Bebe",p+new Vector3(3.1f,.15f,2.5f),Quaternion.Euler(0,215,0),wardrobe);
+        dinnerGuests.Add(host.transform);
         RegisterConversation("Bebe",host);
     }
     BoxCollider InteractionTarget(string label,Vector3 position,Vector3 size)
@@ -293,7 +296,7 @@ public partial class TulayGame : MonoBehaviour
     void Lock(bool locked) { Cursor.lockState=locked?CursorLockMode.Locked:CursorLockMode.None;Cursor.visible=!locked; }
     bool NearSupper()
     {
-        if(stage!=Stage.Meal) return false;
+        if(stage!=Stage.Meal || room!=Interior.Bebe) return false;
         var nearest=mealTarget.ClosestPoint(view.position);
         return (nearest-view.position).sqrMagnitude<5 &&
                !Physics.Linecast(view.position,nearest,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
@@ -372,8 +375,8 @@ public partial class TulayGame : MonoBehaviour
             nextStep=Time.time+(speed>3?.33f:.50f);
         }
         prompt="";
-        if (OfferBicycle() || HandleDoors()) return;
-        if (stage==Stage.Visit && LookingAt(welcomeTarget,3.5f))
+        if (HandleHouseReturn() || OfferBicycle() || HandleDoors()) return;
+        if (room==Interior.Grandparents && stage==Stage.Visit && LookingAt(welcomeTarget,3.5f))
         {
             prompt="Kausapin sina Lolo at Lola";
             if (Input.GetKeyDown(KeyCode.E) || Input.GetMouseButtonDown(0))
@@ -395,7 +398,7 @@ public partial class TulayGame : MonoBehaviour
         int pickup=person==null?FindItem():-1;
         if(person!=null) prompt="Kausapin si "+person.Display;
         if(pickup>=0) prompt="Kunin ang "+itemNames[pickup].ToLowerInvariant();
-        bool aimingAtMeal=stage==Stage.Meal && LookingAt(mealTarget,3.5f);
+        bool aimingAtMeal=room==Interior.Bebe && stage==Stage.Meal && LookingAt(mealTarget,3.5f);
         if(person==null && pickup<0 && aimingAtMeal) prompt="Makisalo";
         // A seated relative can intercept the ray to the table. Keep both choices available.
         offerMeal=aimingAtMeal || NearSupper();
@@ -407,7 +410,7 @@ public partial class TulayGame : MonoBehaviour
             StartCoroutine(DinnerScene());
             return;
         }
-        if(person==null && pickup<0 && stage==Stage.Home && LookingAt(bedTarget,3.5f)) prompt="Matulog";
+        if(person==null && pickup<0 && room==Interior.Grandparents && stage==Stage.Home && LookingAt(bedTarget,3.5f)) prompt="Matulog";
         if((Input.GetKeyDown(KeyCode.E)||Input.GetMouseButtonDown(0)) && prompt!="")
         {
             prompt="";
@@ -428,6 +431,10 @@ public partial class TulayGame : MonoBehaviour
     IEnumerator Nightmare()
     {
         stage=Stage.Dream;cinematic=true;Lock(true);
+        yield return Fade(1,.25f);
+        CloseChapterInterior();
+        Place(Grandparents+new Vector3(0,.2f,-1.4f),-45);
+        yield return Fade(0,.25f);
         FilmCue(Sound.Himbing,1.2f);
         windTarget=.045f;
         distantAudio.Stop();

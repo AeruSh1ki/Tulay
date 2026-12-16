@@ -34,7 +34,8 @@ public partial class TulayGame
                 hinge = pivot, angle = Mathf.DeltaAngle(0, pivot.localEulerAngles.y)
             };
             door.open = door.angle < -40;
-            doors.Add(panel, door);
+            bool separateRoom=house.name=="Grandparents house" || house.name=="Bebe house";
+            if(!separateRoom) doors.Add(panel, door);
             // The baked handle and plank seams are siblings of the solid panel.
             for (int i = house.childCount - 1; i >= 0; i--)
             {
@@ -46,6 +47,16 @@ public partial class TulayGame
                 if (part == leaf || seam || (part.name == "Door handle" && Mathf.Abs(local.z) < .15f))
                     part.SetParent(pivot, true);
             }
+            if(separateRoom) pivot.localRotation=Quaternion.identity;
+        }
+        // Keep jumps through the open window frames from bypassing the load.
+        foreach(string name in new[]{"Grandparents house","Bebe house"})
+        {
+            var home=world.transform.Find("Purok homes/"+name);
+            if(!home) continue;
+            Solid(home,new Vector3(0,1.7f,-2.8f),new Vector3(9.8f,3.2f,.12f));
+            foreach(int side in new[]{-1,1})
+                Solid(home,new Vector3(side*4.9f,1.8f,1),new Vector3(.12f,1.7f,7.6f));
         }
     }
 
