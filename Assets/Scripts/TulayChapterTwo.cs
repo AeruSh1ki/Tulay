@@ -38,6 +38,7 @@ public partial class TulayGame
         interiorRoot.transform.position=RoomOrigin;
         foreach(Transform child in transform)
         {
+            if(!chapterTwo && (child==screen || child==bedsideLamp.transform)) continue;
             if(!child.gameObject.activeSelf || child==player.transform ||
                 player.transform.IsChildOf(child)) continue;
             suspendedExterior.Add(child.gameObject);
@@ -101,7 +102,14 @@ public partial class TulayGame
             mesh.Round(2,.81f,1,.092f,.085f,.092f,0xafa28d,1,9);
             mesh.Box(1.63f,.771f,.83f,.23f,.019f,.28f,0xcaba91);
         }
+        if(!chapterTwo) FurnishFamilyRoom(bebe,mesh);
         mesh.Build(interiorRoot.transform,"House interior",Vector3.zero,wardrobe.Paint);
+        if(!chapterTwo)
+        {
+            Place(RoomOrigin+new Vector3(0,.04f,-depth/2+1.25f),0);
+            Physics.SyncTransforms();
+            return;
+        }
         if(!bebe)
         {
             if(chapterTwoStep<9)
@@ -143,6 +151,7 @@ public partial class TulayGame
     void CloseChapterInterior()
     {
         if(!interiorScene.IsValid()) return;
+        if(!chapterTwo) RestoreFamilyRoom();
         room=Interior.Outside;
         interiorRoot.SetActive(false);
         SceneManager.UnloadSceneAsync(interiorScene);
@@ -170,13 +179,6 @@ public partial class TulayGame
         yield return Fade(1,.45f);
         cam.fieldOfView=68;
         SetNight();
-        // Close the original swing doors while their interiors are separate scenes.
-        foreach(var door in doors.Values)
-        {
-            var home=door.hinge.parent;
-            if(home.name!="Grandparents house" && home.name!="Bebe house") continue;
-            door.hinge.localRotation=Quaternion.identity;
-        }
         OpenChapterInterior(Interior.Grandparents);
         Place(RoomOrigin+new Vector3(-.62f,.04f,-1.56f),-5);
         yield return Fade(0,.65f);
@@ -242,9 +244,9 @@ public partial class TulayGame
     bool HandleHouseReturn()
     {
         bool inside=room==Interior.Grandparents || room==Interior.Bebe;
-        if(room==Interior.Cabin || chapterTwoStep<2) return false;
+        if(room==Interior.Cabin || (chapterTwo && chapterTwoStep<2)) return false;
         bool bebe=inside ? room==Interior.Bebe :
-            chapterTwoStep>=9 && (player.transform.position-BebePorch).sqrMagnitude<5f;
+            (!chapterTwo || chapterTwoStep>=9) && (player.transform.position-BebePorch).sqrMagnitude<5f;
         var door=inside ? DoorInside : bebe ? BebePorch : GrandparentsPorch;
         var offset=player.transform.position-door;
         if(Mathf.Abs(offset.x)>1.05f || Mathf.Abs(offset.y)>.8f || Mathf.Abs(offset.z)>1.25f)
@@ -252,6 +254,7 @@ public partial class TulayGame
         if(inside && player.transform.forward.z>-.25f) return false;
         if(!inside && player.transform.forward.z<.25f) return false;
         prompt=inside ? "Lumabas" : bebe ? "Pumasok kina Tita Bebe" : "Pumasok kina Lola";
+        offerMeal=false;
         if(HousePressed()) StartCoroutine(ChangeHouse(inside,bebe));
         return true;
     }

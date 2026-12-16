@@ -247,6 +247,7 @@ public partial class TulayGame
         yield return SpokenLine("Lolo Santor","Gamitin mo na ang bisikleta ko, apo. Ingat sa daan.");
         yield return SpokenLine("Mark","Salamat po, Lo. Kita-kita po tayo roon.");
         yield return Fade(1,.32f);
+        CloseChapterInterior();
         foreach (var host in hosts) Destroy(host);
         Destroy(welcomeTarget.gameObject);
         stage=Stage.Meal;

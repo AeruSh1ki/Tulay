@@ -223,11 +223,11 @@ public partial class TulayGame
     void DrawHud()
     {
         bool dinner=stage==Stage.Meal, cousin=stage==Stage.Johann;
-        var target=CurrentDestination;
-        var delta=target.transform.position-player.transform.position;
+        var delta=WalkingGoal-player.transform.position;
         delta.y=0;
         int metres=Mathf.RoundToInt(delta.magnitude);
         string goal=stage==Stage.Visit?"Puntahan sina Lolo at Lola":dinner?"Makisalo sa pamilya":cousin?"Kausapin si Johann":NightTrailGoal;
+        if(LeaveRoom) goal="Lumabas ng bahay";
         string place=dinner?"BAHAY NI TITA BEBE":cousin?"SA BAKURAN":"BAHAY NINA LOLO";
         Panel(new Rect(26,26,386,80),Ink);
         Diamond(64,66,18,Rule);
