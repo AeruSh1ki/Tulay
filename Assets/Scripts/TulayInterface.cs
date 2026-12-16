@@ -329,12 +329,14 @@ public partial class TulayGame
             }
             else if(chapterTwo)
             {
-                var delta=chapterTwoTarget-player.transform.position;
+                var delta=TravelTarget-player.transform.position;
+                string objective=room==Interior.Grandparents && chapterTwoStep>=2 ? "Lumabas ng bahay" :
+                    room==Interior.Outside && chapterTwoStep>=9 ? "Bumalik kina Tita Bebe" : chapterTwoGoal;
                 delta.y=0;
                 Panel(new Rect(26,26,425,80),Ink);
                 DrawDirection(Vector3.SignedAngle(player.transform.forward,delta,Vector3.up));
                 GUI.Label(new Rect(107,36,332,24),"KABANATA II   /   "+Mathf.RoundToInt(delta.magnitude)+" m",tagStyle);
-                GUI.Label(new Rect(107,61,332,32),chapterTwoGoal,taskStyle);
+                GUI.Label(new Rect(107,61,332,32),objective,taskStyle);
                 if(prompt!="") GUI.Label(new Rect(350,398,580,45),"E   "+prompt,caption);
             }
             else DrawHud();
