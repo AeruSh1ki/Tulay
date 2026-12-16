@@ -96,6 +96,7 @@ public partial class TulayGame : MonoBehaviour
         BuildLanterns();
         SetupAudio(); titleArt=Resources.Load<Texture2D>("Title");
         SetupAtmosphere();
+        SetupTraffic();
         SetupScore();
         SetupItems();
         stage=Stage.Title; Cursor.lockState=CursorLockMode.None;Cursor.visible=true;

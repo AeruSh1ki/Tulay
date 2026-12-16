@@ -98,6 +98,7 @@ public partial class TulayGame
             }
         }
         UpdateScore();
+        UpdateTraffic();
         if(stage==Stage.Dream) Drift();
         if(flashlight!=null)
             flashlight.enabled=flashlightOn && night && !paused && !cinematic && !talking &&

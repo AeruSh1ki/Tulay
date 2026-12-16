@@ -4,6 +4,8 @@ using UnityEngine;
 public partial class TulayGame
 {
     const float BridgeRise = 2f;
+    const float DeckHalfLength = 12.5f * TulayWorld.MapSpread;
+    const float RampRun = 2.8f * TulayWorld.MapSpread;
     readonly List<Light> streetLights = new();
     readonly Dictionary<Collider, SwingDoor> doors = new();
 
@@ -87,8 +89,8 @@ public partial class TulayGame
         float spread = TulayWorld.MapSpread;
         var center = TulayWorld.MapPosition(new Vector3(58, 0, 49));
         var m = new TulayDetailMesh();
-        float edge = 12.5f * spread;
-        float run = 2.8f * spread;
+        float edge = DeckHalfLength;
+        float run = RampRun;
         float length = Mathf.Sqrt(run * run + BridgeRise * BridgeRise);
         foreach (int side in new[] { -1, 1 })
         {
