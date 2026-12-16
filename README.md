@@ -10,6 +10,10 @@ Start a new game to see Mark step off the bus and the aerial view of Nagas, Spil
 
 See the [Chapter 1 playtest and screenshots](Documentation/Chapter1/Playtest.md) for the latest village, character, and camera changes.
 
+## Get the latest game project
+
+[Download the latest main branch](https://github.com/AeruSh1ki/Tulay/archive/refs/heads/main.zip) and extract it. Open the outer project folder directly. The nested `TULAY-Chapter1.zip` is a separate snapshot for the tree update. Existing Windows copies need a fresh build to pick up changes.
+
 ## Open in Unity
 
 1. In Unity Hub, open the repository folder containing `Assets`, `Packages`, and `ProjectSettings` using Unity 6 (6000.0.60f1).
@@ -93,7 +97,7 @@ Pause to adjust mouse sensitivity, volume, or graphics quality.
 Choose **TULAY > Build Windows Chapter 1** in Unity to create
 `Builds/Windows/Tulay.exe`. Keep the accompanying data folder beside the
 executable. The Windows build requires the Unity Windows build support module.
-Build from the current checkout. The original ZIP in the repository is an older prototype.
+Build from the current checkout. In Chapter 1, look for “Space   Talon” on the title screen to confirm you have the jump controls. The new banana groves and river current load during Play mode.
 
 ## Prototype notes
 
