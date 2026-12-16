@@ -19,6 +19,9 @@ public class TulayGame : MonoBehaviour
     Texture2D shade;
     Light sun, fill;
     AudioSource ambience;
+    Vector3 Bebe => TulayWorld.BebeHome;
+    Vector3 Grandparents => TulayWorld.GrandparentsHome;
+    Vector3 Johann => Bebe+new Vector3(7.8f,0,-5.5f);
     readonly string[] mealNames={"Lola Puring","Lolo Santor","Auntie Bebe","Mark"};
     readonly string[] mealLines={
         "Kain na, Mark. Ang tagal mong hindi nakauwi rito.",
@@ -35,16 +38,24 @@ public class TulayGame : MonoBehaviour
     };
     void Start()
     {
-        world=gameObject.AddComponent<TulayWorld>(); world.Build();
+        var environment=Resources.Load<GameObject>("SpillwayEnvironment");
+        if(environment!=null)
+            world=Instantiate(environment).GetComponent<TulayWorld>();
+        else
+        {
+            world=gameObject.AddComponent<TulayWorld>();
+            world.Build();
+        }
         RenderSettings.fog=true; RenderSettings.fogMode=FogMode.ExponentialSquared;
-        RenderSettings.fogDensity=.011f; RenderSettings.fogColor=new Color(.48f,.51f,.49f);
+        RenderSettings.skybox=world.skyMaterial;
+        RenderSettings.fogDensity=.0065f; RenderSettings.fogColor=new Color(.48f,.51f,.49f);
         RenderSettings.ambientLight=new Color(.55f,.56f,.53f);
         var lightObj=new GameObject("Sun"); sun=lightObj.AddComponent<Light>();
         sun.type=LightType.Directional; sun.intensity=1.05f; sun.color=new Color(1f,.84f,.63f);
         lightObj.transform.rotation=Quaternion.Euler(38,-35,0);
         sun.shadows=LightShadows.Soft;
         fill=new GameObject("Porch light").AddComponent<Light>(); fill.type=LightType.Point;
-        fill.transform.position=new Vector3(0,2.6f,0);fill.range=10;fill.intensity=1.2f;
+        fill.transform.position=Bebe+Vector3.up*2.6f;fill.range=10;fill.intensity=1.2f;
         fill.color=new Color(1,.72f,.4f);
         player=new GameObject("Mark"); controller=player.AddComponent<CharacterController>();
         controller.height=1.75f;controller.radius=.28f;controller.center=new Vector3(0,.875f,0);
@@ -52,15 +63,15 @@ public class TulayGame : MonoBehaviour
         cameraObj.transform.localPosition=new Vector3(0,1.62f,0);
         cam=cameraObj.AddComponent<Camera>(); cam.fieldOfView=68;cam.nearClipPlane=.06f;
         cam.gameObject.tag="MainCamera"; cameraObj.AddComponent<AudioListener>(); view=cameraObj.transform;
-        Place(new Vector3(0,.2f,-4),0);
+        Place(Bebe+new Vector3(-2.6f,.2f,-4.3f),0);
         string[] shirts={"806b57","526374","a07455","696550","82594d","65744d","a39170","61717b","765d4e","997557","71605b","5d6c62","846f58"};
         for(int i=0;i<13;i++)
         {
             float x=-1.8f+(i%7)*.6f, z=i<7?2.35f:-.4f;
-            var person=world.Person(new Vector3(x,.15f,z),shirts[i],true);
+            var person=world.Person(Bebe+new Vector3(x,.15f,z),shirts[i],true);
             person.name="Family member "+(i+1);
         }
-        var johann=world.Person(new Vector3(7,0,-1),"647287"); johann.name="Johann";
+        var johann=world.Person(Johann,"647287"); johann.name="Johann";
         BuildDream(); SetupAudio(); titleArt=Resources.Load<Texture2D>("Title");
         stage=Stage.Title; Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
     }
@@ -135,9 +146,9 @@ public class TulayGame : MonoBehaviour
         float speed=Input.GetKey(KeyCode.LeftShift)?5:3;
         controller.Move((Vector3.ClampMagnitude(move,1)*speed+Vector3.down*3)*Time.deltaTime);
         prompt="";
-        if(stage==Stage.Meal && Vector3.Distance(player.transform.position,new Vector3(0,0,1))<3.5f) prompt="E  Sit with the family";
-        if(stage==Stage.Johann && Vector3.Distance(player.transform.position,new Vector3(7,0,-1))<3.2f) prompt="E  Talk to Johann";
-        if(stage==Stage.Home && Vector3.Distance(player.transform.position,new Vector3(-27,0,-11))<3.4f) prompt="E  Sleep";
+        if(stage==Stage.Meal && Vector3.Distance(player.transform.position,Bebe+new Vector3(0,0,1))<3.5f) prompt="E  Sit with the family";
+        if(stage==Stage.Johann && Vector3.Distance(player.transform.position,Johann)<3.2f) prompt="E  Talk to Johann";
+        if(stage==Stage.Home && Vector3.Distance(player.transform.position,Grandparents+new Vector3(-2,0,1))<3.4f) prompt="E  Sleep";
         if(Input.GetKeyDown(KeyCode.E) && prompt!="")
         {
             prompt="";
@@ -156,7 +167,7 @@ public class TulayGame : MonoBehaviour
         line++;
         if(line<4) { SetLine();return; }
         talking=false;Lock(true);
-        if(stage==Stage.Meal) { stage=Stage.Johann;Place(new Vector3(4,.2f,-3),55); }
+        if(stage==Stage.Meal) { stage=Stage.Johann;Place(Bebe+new Vector3(4,.2f,-3),55); }
         else if(stage==Stage.Johann) StartCoroutine(BridgeShot());
     }
     IEnumerator Fade(float target,float duration)
@@ -169,12 +180,14 @@ public class TulayGame : MonoBehaviour
     {
         stage=Stage.Bridge;cinematic=true;Lock(false);
         yield return Fade(1,.5f);
-        controller.enabled=false;player.transform.position=new Vector3(58,2.1f,54);
-        view.rotation=Quaternion.LookRotation(new Vector3(-58,-2,-54));
+        controller.enabled=false;player.transform.position=Johann;
+        view.rotation=Quaternion.LookRotation(new Vector3(58,1.4f,49)-view.position);
+        cam.fieldOfView=48;
         yield return Fade(0,1);
         yield return new WaitForSeconds(3);
         yield return Fade(1,1);
-        controller.enabled=true; Place(new Vector3(-25,.2f,-19),0);
+        cam.fieldOfView=68;
+        controller.enabled=true; Place(Grandparents+new Vector3(0,.2f,-7),0);
         stage=Stage.Home;cinematic=false;Lock(true);
         yield return Fade(0,1);
     }
@@ -199,7 +212,7 @@ public class TulayGame : MonoBehaviour
         float t=0; Vector3 from=player.transform.position;
         while(t<3.5f) { t+=Time.deltaTime;player.transform.position=Vector3.Lerp(from,new Vector3(300,0,22),t/3.5f);yield return null; }
         yield return Fade(1,.35f);yield return new WaitForSeconds(.7f);
-        controller.enabled=true;Place(new Vector3(-25,.2f,-12),180);
+        controller.enabled=true;Place(Grandparents+new Vector3(0,.2f,0),180);
         dialogue="Putangina... anong klaseng panaginip 'yon?";speaker="Mark";
         talking=true;stage=Stage.End;cinematic=false;Lock(false);
         yield return Fade(0,1);
