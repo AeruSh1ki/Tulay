@@ -32,6 +32,8 @@ public partial class TulayGame
         Lamp("Santor porch",Grandparents+new Vector3(.8f,2.4f,-3.5f),7,1.9f);
         canopy=new Material(wardrobe.Paint);
         canopy.EnableKeyword("CANOPY");
+        foliageGrain=FoliageGrain();
+        canopy.mainTexture=foliageGrain;
         treeBark=new Material(wardrobe.Paint);
         treeBark.EnableKeyword("BARK");
         TulayTrees.Plant(world.transform.Find("Coconut trees"),treeBark,canopy);

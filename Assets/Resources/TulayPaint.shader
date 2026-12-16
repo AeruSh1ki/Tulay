@@ -79,6 +79,10 @@ Shader "Tulay/Painted detail"
                 #endif
                 o.pos = mul(UNITY_MATRIX_VP,float4(p,1));
                 o.uv = v.texcoord.xy;
+                #if defined(CANOPY)
+                    float3 plantPos=v.vertex.xyz;
+                    o.uv=float2(plantPos.x+.43*plantPos.z,plantPos.y+.57*plantPos.z)*1.8;
+                #endif
                 #if defined(BARK)
                     o.uv = float2((p.x*.87+p.z*.52)*15,p.y*1.8);
                 #endif
@@ -89,6 +93,10 @@ Shader "Tulay/Painted detail"
             fixed4 frag(Out i) : SV_Target
             {
                 half3 c = i.color;
+                #if defined(CANOPY)
+                    half grain=tex2D(_MainTex,i.uv).r-.5;
+                    c*=1+grain*half3(.46,.35,.21);
+                #endif
                 #if defined(FABRIC) || defined(PORTRAIT)
                     float2 portraitUV = i.uv;
                     #if defined(PORTRAIT)

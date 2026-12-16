@@ -112,6 +112,7 @@ public partial class TulayGame
         DisposeShip();
         if(strangerSkin!=null) Destroy(strangerSkin);
         wardrobe?.Dispose();
+        if(foliageGrain!=null) Destroy(foliageGrain);
         if(canopy!=null) Destroy(canopy);
         if(treeBark!=null) Destroy(treeBark);
         if(windowGlass!=null) Destroy(windowGlass);

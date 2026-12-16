@@ -44,6 +44,7 @@ public partial class TulayGame
             }
         }
         trim.Build(house,"Porch woodwork and garden",Vector3.zero,wardrobe.Paint);
+        PlantFrontage(house,number);
         var near=house.GetComponentsInChildren<Renderer>();
 
         var shell=new TulayDetailMesh();

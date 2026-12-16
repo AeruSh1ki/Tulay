@@ -28,6 +28,7 @@ internal static class TulayTrees
         if (trunks.Count==0 || !RemoveCrowns(filter)) return;
 
         var random = new System.Random(1847);
+        var sizes = new System.Random(311);
         var variants = new Dictionary<(Species,int),Transform>();
         foreach (var (trunk,kind) in trunks)
         {
@@ -66,9 +67,18 @@ internal static class TulayTrees
             }
             model.position = basePoint;
             model.rotation = Quaternion.Euler(0,360*(float)random.NextDouble(),0);
-            float width = .87f+.27f*(float)random.NextDouble();
-            float reference = kind==Species.Coconut ? 8 : kind==Species.Papaya ? 3.8f : 3.6f;
-            model.localScale = new Vector3(width/TulayWorld.MapSpread,trunk.localScale.y/reference,width/TulayWorld.MapSpread);
+            // Preserve the variant sequence while varying growth and crown aspect independently.
+            float age = (float)random.NextDouble();
+            float width = Mathf.Lerp(.73f,1.28f,age);
+            float aspect = Mathf.Lerp(.85f,1.14f,(float)sizes.NextDouble());
+            float height = kind switch
+            {
+                Species.Coconut => Mathf.Clamp(trunk.localScale.y*Mathf.Lerp(.77f,1.36f,age),5.2f,13f)/8,
+                Species.Papaya => Mathf.Clamp(trunk.localScale.y*Mathf.Lerp(.72f,1.19f,age),2.35f,5.25f)/3.8f,
+                _ => Mathf.Clamp(trunk.localScale.y*Mathf.Lerp(.82f,1.28f,age),2.35f,5.65f)/3.6f
+            };
+            float spread = width/TulayWorld.MapSpread;
+            model.localScale = new Vector3(spread*aspect,height,spread/aspect);
             var lod = model.gameObject.AddComponent<LODGroup>();
             lod.SetLODs(new[] {
                 new LOD(.10f,new Renderer[]{model.GetChild(0).GetComponent<Renderer>(),model.GetChild(1).GetComponent<Renderer>()}),

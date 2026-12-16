@@ -70,12 +70,17 @@ public partial class TulayGame
 
     static void Border(TulayDetailMesh m,Vector3 from,Vector3 to,int count)
     {
-        var random=new System.Random(41+count);
+        var random=new System.Random(41+count+Mathf.RoundToInt(from.x*119+from.z*17));
         float Pick(float size) => (float)random.NextDouble()*size;
         for(int i=0;i<count;i++)
         {
             var p=Vector3.Lerp(from,to,Pick(1))+new Vector3(Pick(.84f)-.42f,-.045f,Pick(.84f)-.42f);
-            float size=.21f+Pick(.49f);
+            float size=.14f+Pick(.69f);
+            if (i%9==0)
+            {
+                Shrub(m,p,.54f+Pick(.69f),i%2==0?0xda4937:0xf3dba9,random);
+                continue;
+            }
             for(int j=0;j<8;j++)
             {
                 var d=Quaternion.Euler(0,j*45+Pick(18),0)*Vector3.forward;
@@ -85,7 +90,12 @@ public partial class TulayGame
                 m.Triangle(p,middle-w,middle+w,j%2==0?0x445a2e:0x526837);
                 m.Triangle(middle-w,end,middle+w,j%2==0?0x849044:0x69813e);
             }
-            if(i%5==0) m.Round(p.x,p.y+size*.87f,p.z,.065f,.063f,.057f,i%3==0?0xe58f24:0xb93428,-1,6);
+            if(i%3==0)
+            {
+                var bud=p+Vector3.up*size;
+                m.Beam(p,bud,.011f,0x597438);
+                Blossom(m,bud,.035f+Pick(.051f),i%2==0?0xe58f24:0xd43f46,Pick(6.28f));
+            }
         }
     }
 
