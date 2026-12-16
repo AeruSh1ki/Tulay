@@ -29,7 +29,8 @@ public partial class TulayGame
 
     bool mapOpen;
     BoxCollider CurrentDestination => stage == Stage.Visit ? welcomeTarget : stage == Stage.Meal ? mealTarget :
-        stage == Stage.Johann ? johannTarget : bedTarget;
+        stage == Stage.Johann ? johannTarget :
+        stage == Stage.Home && !NightTrailComplete ? nightTrail[nightTrailStep] : bedTarget;
 
     void SetMapOpen(bool open)
     {

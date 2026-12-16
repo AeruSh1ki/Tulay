@@ -81,6 +81,7 @@ public partial class TulayGame : MonoBehaviour
         ApplyLightingProfile();
         wardrobe=new TulayWardrobe();
         DressSpillway();
+        BuildNightTrail();
         markActor=TulayCharacters.Spawn("Mark",Vector3.zero,Quaternion.identity,wardrobe);
         markActor.name="Mark character rig";
         TulayBackpack.Attach(markActor.transform);
@@ -378,7 +379,7 @@ public partial class TulayGame : MonoBehaviour
                 StartCoroutine(Invitation());
             return;
         }
-        if (HandleFurniture()) return;
+        if (HandleNightTrail() || HandleFurniture()) return;
         var person=FindConversation();
         if (person==null && LookingAt(storeCounter, 3.2f))
         {

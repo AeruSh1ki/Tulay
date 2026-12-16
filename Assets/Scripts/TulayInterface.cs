@@ -225,7 +225,7 @@ public partial class TulayGame
         var delta=target.transform.position-player.transform.position;
         delta.y=0;
         int metres=Mathf.RoundToInt(delta.magnitude);
-        string goal=stage==Stage.Visit?"Puntahan sina Lolo at Lola":dinner?"Makisalo sa pamilya":cousin?"Kausapin si Johann":"Matulog sa silid";
+        string goal=stage==Stage.Visit?"Puntahan sina Lolo at Lola":dinner?"Makisalo sa pamilya":cousin?"Kausapin si Johann":NightTrailGoal;
         string place=dinner?"BAHAY NI TITA BEBE":cousin?"SA BAKURAN":"BAHAY NINA LOLO";
         Panel(new Rect(26,26,386,80),Ink);
         Diamond(64,66,18,Rule);

@@ -129,7 +129,11 @@ public partial class TulayGame
         markActor.SetActive(false);
         cam.fieldOfView=68;
         Place(Grandparents+new Vector3(.49f,.2f,-7),0);
-        stage=Stage.Home; SaveCheckpoint(3); RefreshItems();
+        stage=Stage.Home;
+        nightTrailStep=0;
+        SaveNightTrail();
+        RefreshNightTrail();
+        SaveCheckpoint(3); RefreshItems();
         Theme(Sound.Anino,2.15f);
         yield return Fade(0,1);
         cinematic=false; Lock(true);

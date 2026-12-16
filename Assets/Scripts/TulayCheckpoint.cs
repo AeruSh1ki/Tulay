@@ -4,6 +4,13 @@ public partial class TulayGame
 {
     const string CheckpointKey="Tulay.Chapter1.Checkpoint";
     int Checkpoint => Mathf.Clamp(PlayerPrefs.GetInt(CheckpointKey,0),0,InvitationSave);
+    const string NightTrailKey="Tulay.Chapter1.NightTrail";
+    void SaveNightTrail()
+    {
+        PlayerPrefs.SetInt(NightTrailKey,nightTrailStep);
+        PlayerPrefs.Save();
+    }
+
     bool confirmNew;
     float checkpointNoticeUntil;
     void SetPaused(bool value)
@@ -45,6 +52,9 @@ public partial class TulayGame
             stage=Stage.Meal;
             if (checkpoint==InvitationSave) Place(Grandparents+new Vector3(0,.2f,-4),180);
         }
+        nightTrailStep=checkpoint==3 ? Mathf.Clamp(PlayerPrefs.GetInt(NightTrailKey,0),0,nightTrail.Length) : 0;
+        SaveNightTrail();
+        RefreshNightTrail();
         PrepareWelcome();
         Theme(stage==Stage.Home ? Sound.Anino : stage==Stage.Johann ? Sound.Bulong : Sound.PagUwi);
         LoadInventory(resume);
