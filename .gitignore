@@ -7,3 +7,5 @@ Builds/
 .vs/
 *.csproj
 *.sln
+
+/Tulay-build.log
