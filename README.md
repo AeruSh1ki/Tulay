@@ -6,12 +6,16 @@ A first-person Filipino psychological horror prototype set in Purok Spillway, Na
 
 Visit the family for a boodle fight, talk to Johann about Atan and Nine, see the bridge, return home, and sleep through the golden-boat nightmare.
 
+![Supper at Bebe's house](Documentation/Chapter1/Supper.png)
+
+See the [Chapter 1 playtest and screenshots](Documentation/Chapter1/Playtest.md) for the latest village, character, and camera changes.
+
 ## Open in Unity
 
-1. Open the `TULAY-Unity` folder through Unity Hub using Unity 6 (6000.0).
+1. In Unity Hub, open the repository folder containing `Assets`, `Packages`, and `ProjectSettings` using Unity 6 (6000.0.60f1).
 2. Let Unity import the project. The editor setup script creates `Assets/Chapter1.unity` automatically on first import.
 3. If needed, choose **TULAY > Open Chapter 1**.
-4. Press **Play**, then **Start chapter**.
+4. Press **Play**, then **Simulan** or **Ituloy ang laro**.
 
 ## Explore the environment
 
@@ -20,6 +24,8 @@ The scene contains a preview camera, lighting, and an instance of the environmen
 Open `Assets/Resources/SpillwayEnvironment.prefab` in Prefab Mode to edit the
 layout shared with Chapter 1. Changes made only to the scene instance stay in
 the preview scene.
+
+Open Chapter 1 in Play mode to see the furnished interiors, family, animated sky, court details and river sequence. These are assembled at runtime. The environment preview shows the underlying village layout.
 
 ![Spillway aerial preview](Documentation/SpillwayAerial.png)
 
@@ -54,7 +60,10 @@ The family locations remain in their marked positions.
 - WASD to move
 - Mouse to look
 - E to interact and advance dialogue
-- Space or click to advance dialogue
+- Space near the dinner table to join the meal, even if someone is between you and the food
+- Space or click during dialogue to advance
+- Tab or I to inspect the bag
+- F to switch the flashlight on or off at night
 - Left Shift to run
 - Escape to pause
 
@@ -70,8 +79,9 @@ The flashlight can also be toggled from the bag at night. Look at the
 photograph on Bebe's porch and the folded letter near the bed to collect them.
 Collected items are saved with the chapter and reset when starting a new game.
 
-The dinner and Johann scenes use directed camera shots. Advance dialogue
-with E, Space, or click. The dream leads to the golden boat reveal.
+The two clues change what Mark says during the chapter. Both are optional.
+The dinner and Johann scenes use directed camera shots. The bridge looks back
+toward the house before Mark returns to his grandparents.
 Pause to adjust mouse sensitivity, volume, or graphics quality.
 
 ## Windows build
@@ -79,6 +89,7 @@ Pause to adjust mouse sensitivity, volume, or graphics quality.
 Choose **TULAY > Build Windows Chapter 1** in Unity to create
 `Builds/Windows/Tulay.exe`. Keep the accompanying data folder beside the
 executable. The Windows build requires the Unity Windows build support module.
+Build from the current checkout. The original ZIP in the repository is an older prototype.
 
 ## Prototype notes
 
@@ -87,7 +98,5 @@ Surfaces use generated color and normal maps. The village includes foot
 lanes, broadleaf and papaya trees, coconut palms, fences, potted plants,
 banana plants and grass.
 Its layout approximates the supplied references and is not a surveyed map.
-Character animation and the nightmare remain first-pass prototypes. A headless
-Windows build smoke test checks interaction sightlines and the cutscene flow.
-Visual quality, controls, and performance on low-end hardware still need
-manual playtesting.
+Character movements use short idle animations and procedural poses. Dialogue is
+subtitled. Performance on low-end integrated graphics still needs hardware testing.

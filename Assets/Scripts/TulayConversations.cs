@@ -8,15 +8,18 @@ public partial class TulayGame
     {
         public string Id,Display;
         public BoxCollider Target;
+        public TulayGaze Actor;
     }
     readonly Dictionary<Collider,Conversation> conversations=new Dictionary<Collider,Conversation>();
 
-    void RegisterConversation(string id,Vector3 focus,BoxCollider target=null)
+    void RegisterConversation(string id,GameObject actor,BoxCollider target=null)
     {
-        if(target==null) target=InteractionTarget(id,focus,new Vector3(.62f,.62f,.62f));
+        var gaze=actor.GetComponent<TulayGaze>();
+        if(gaze==null) return;
+        if(target==null) target=InteractionTarget(id,gaze.Head.position,new Vector3(.53f,.55f,.53f));
         string display=id.Replace("_"," ");
         if(id=="Bebe" || id=="Netnet") display="Auntie "+id;
-        conversations[target]=new Conversation {Id=id,Display=display,Target=target};
+        conversations[target]=new Conversation {Id=id,Display=display,Target=target,Actor=gaze};
     }
     void SpawnNeighbors()
     {
@@ -25,8 +28,8 @@ public partial class TulayGame
         string[] models={"Netnet","Sho"}, names={"Nena","Mang Isko"};
         for(int i=0;i<places.Length;i++)
         {
-            TulayCharacters.Spawn(models[i],places[i],Quaternion.Euler(0,i==0?85:-85,0));
-            RegisterConversation(names[i],places[i]+Vector3.up*1.55f);
+            var actor=TulayCharacters.Spawn(models[i],places[i],Quaternion.Euler(0,i==0?85:-85,0),wardrobe);
+            RegisterConversation(names[i],actor);
         }
     }
     Conversation FindConversation()
@@ -76,37 +79,41 @@ public partial class TulayGame
     {
         if(person.Id=="Johann" && stage==Stage.Johann)
         {
-            yield return JohannScene(person);
+            yield return JohannScene();
             yield break;
         }
-        cinematic=true;Lock(false);
+        cinematic=true;Lock(true);
         Vector3 localPosition=view.localPosition;
         Quaternion localRotation=view.localRotation;
         Vector3 start=view.position;
         Quaternion rotation=view.rotation;
-        Vector3 focus=person.Target.transform.position;
-        Vector3 end=start+view.right*.12f;
+        Vector3 focus=person.Actor.Head.position;
+        var actor=person.Actor.transform;
+        Vector3 end=focus+actor.forward*.93f+actor.right*.18f+Vector3.up*.13f;
+        var previousFov=cam.fieldOfView;
         Quaternion look=Quaternion.LookRotation(focus-end);
-        for(float t=0;t<.45f;t+=Time.deltaTime)
+        // A dolly would go through the actor if approached from behind.
+        bool reverse=Vector3.Dot(start-focus,actor.forward)<.41f;
+        if(reverse) yield return Fade(1,.14f);
+        for(float t=0;!reverse && t<.38f;t+=Time.deltaTime)
         {
-            float s=Mathf.SmoothStep(0,1,t/.45f);
+            float s=Mathf.SmoothStep(0,1,t/.38f);
             view.position=Vector3.Lerp(start,end,s);
             view.rotation=Quaternion.Slerp(rotation,look,s);
+            cam.fieldOfView=Mathf.Lerp(previousFov,42,s);
             yield return null;
         }
-        view.position=end;view.rotation=look;
+        Frame(end,focus,42);
+        if(reverse) yield return Fade(0,.21f);
         foreach(string text in LinesFor(person.Id))
         {
-            speaker=person.Display;dialogue=text;Cue();
-            yield return null;
-            while(!Input.GetKeyDown(KeyCode.E) && !Input.GetKeyDown(KeyCode.Space) &&
-                  !Input.GetMouseButtonDown(0)) yield return null;
+            yield return SpokenLine(person.Display,text);
         }
-        dialogue="";
+        if(reverse) yield return Fade(1,.12f);
+        cam.fieldOfView=previousFov;
         view.localPosition=localPosition;view.localRotation=localRotation;
+        if(reverse) yield return Fade(0,.14f);
         cinematic=false;
-        if(person.Id=="Johann" && stage==Stage.Johann)
-            yield return BridgeShot();
-        else Lock(true);
+        Lock(true);
     }
 }

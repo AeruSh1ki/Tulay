@@ -28,12 +28,12 @@ public partial class TulayGame
         if(checkpoint==2)
         {
             stage=Stage.Johann;SetNight();
-            Place(Bebe+new Vector3(4,.2f,-3),55);
+            PlaceByJohann();
         }
         else if(checkpoint==3)
         {
             stage=Stage.Home;SetNight();
-            Place(Grandparents+new Vector3(0,.2f,-7),0);
+            Place(Grandparents+new Vector3(.49f,.2f,-7),0);
         }
         else stage=Stage.Meal;
         LoadInventory(resume);

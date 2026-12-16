@@ -4,7 +4,7 @@ using UnityEngine.Playables;
 
 public static class TulayCharacters
 {
-    public static GameObject Spawn(string character, Vector3 position, Quaternion rotation, bool seated=false)
+    internal static GameObject Spawn(string character, Vector3 position, Quaternion rotation, TulayWardrobe wardrobe=null, bool seated=false)
     {
         var model=Resources.Load<GameObject>("Characters/"+character);
         if(model==null)
@@ -14,30 +14,37 @@ public static class TulayCharacters
         }
         var instance=Object.Instantiate(model,position,rotation);
         instance.name=character;
-        if(character=="Mark") TulayBackpack.Attach(instance.transform);
         var head=FindBone(instance.transform,"Head");
-        if(head!=null) instance.AddComponent<TulayGaze>().Initialize(head);
+        var chest=FindBone(instance.transform,"Chest");
+        var right=FindBone(instance.transform,"UpperArm_R");
+        var left=FindBone(instance.transform,"UpperArm_L");
+        wardrobe?.Fit(instance.transform,head,chest,right);
+        if(head!=null && wardrobe!=null) instance.AddComponent<TulayGaze>().Initialize(head);
         var animator=instance.GetComponentInChildren<Animator>();
         if(animator==null) animator=instance.AddComponent<Animator>();
         if(seated)
         {
             // Put the hips at seat height and bend the legs toward the table.
-            float scale=character=="Cynna" || character=="Danica" ? .67f : 1f;
-            instance.transform.position-=Vector3.up*(.34f*scale);
+            var hips=FindBone(instance.transform,"Hips");
+            if (hips!=null) instance.transform.position+=Vector3.up*(position.y+.45f-hips.position.y);
             foreach(string side in new[]{"R","L"})
             {
                 var thigh=FindBone(instance.transform,"Thigh_"+side);
                 var shin=FindBone(instance.transform,"Shin_"+side);
-                if(thigh!=null) thigh.Rotate(instance.transform.right,-78f,Space.World);
-                if(shin!=null) shin.Rotate(instance.transform.right,78f,Space.World);
+                if(thigh!=null) thigh.Rotate(instance.transform.right,-86f,Space.World);
+                if(shin!=null) shin.Rotate(instance.transform.right,86f,Space.World);
+                var arm=side=="R"?right:left;
+                var forearm=FindBone(instance.transform,"Forearm_"+side);
+                if(arm==null || forearm==null) continue;
+                arm.Rotate(instance.transform.forward,side=="R"?-11:11,Space.World);
+                arm.Rotate(instance.transform.right,side=="R"?-40:-25,Space.World);
+                forearm.Rotate(instance.transform.right,side=="R"?-67:-58,Space.World);
             }
-            var chest=FindBone(instance.transform,"Chest");
-            var right=FindBone(instance.transform,"UpperArm_R");
-            var left=FindBone(instance.transform,"UpperArm_L");
             if(chest!=null) instance.AddComponent<TulaySeatedMotion>().Initialize(chest,right,left);
         }
-        else
+        else if(wardrobe!=null)
         {
+            instance.AddComponent<TulayRelaxedPose>().Initialize(right,left);
             foreach(var clip in Resources.LoadAll<AnimationClip>("Characters/"+character))
             {
                 if(!clip.name.Contains("Idle")) continue;
@@ -49,11 +56,36 @@ public static class TulayCharacters
         return instance;
     }
 
-    static Transform FindBone(Transform root,string name)
+    internal static Transform FindBone(Transform root,string name)
     {
         foreach(var t in root.GetComponentsInChildren<Transform>(true))
             if(t.name==name) return t;
         return null;
+    }
+}
+
+// Blend the standing rig's wide bind pose towards a relaxed stance after animation.
+internal sealed class TulayRelaxedPose : MonoBehaviour
+{
+    Transform right,left;
+    Quaternion restRight,restLeft;
+    public void Initialize(Transform r, Transform l)
+    {
+        right=r; left=l;
+        if (r!=null) restRight=r.localRotation;
+        if (l!=null) restLeft=l.localRotation;
+    }
+    void LateUpdate()
+    {
+        void Rest(Transform arm, Quaternion start, float angle)
+        {
+            if (arm==null) return;
+            var axis=arm.parent.InverseTransformDirection(transform.forward);
+            arm.localRotation=Quaternion.AngleAxis(angle,axis)*start;
+        }
+        float drift=Mathf.Sin(Time.time*1.45f);
+        Rest(right,restRight,-13+drift);
+        Rest(left,restLeft,13+drift);
     }
 }
 
@@ -85,7 +117,9 @@ public sealed class TulayGaze : MonoBehaviour
 {
     Transform head,observer;
     Quaternion rest;
-    float turn;
+    float turn,expression;
+    public bool Speaking {get;set;}
+    public Transform Head => head;
     public void Initialize(Transform bone)
     {
         head=bone;rest=head.localRotation;
@@ -103,7 +137,10 @@ public sealed class TulayGaze : MonoBehaviour
         }
         turn=Mathf.MoveTowards(turn,desired,Time.deltaTime*65);
         var axis=head.parent.InverseTransformDirection(Vector3.up);
-        head.localRotation=Quaternion.AngleAxis(turn,axis)*rest;
+        expression=Mathf.MoveTowards(expression,Speaking?1:0,Time.deltaTime*5);
+        float nod=expression*(Mathf.Sin(Time.time*5)*2.5f+Mathf.Sin(Time.time*3.1f));
+        var right=head.parent.InverseTransformDirection(transform.right);
+        head.localRotation=Quaternion.AngleAxis(turn,axis)*Quaternion.AngleAxis(nod,right)*rest;
     }
 }
 

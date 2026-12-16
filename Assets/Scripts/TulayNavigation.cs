@@ -21,10 +21,9 @@ public partial class TulayGame
             arrow.SetPixels(pixels);arrow.Apply();
         }
         var matrix=GUI.matrix;var color=GUI.color;
-        var pivot=new Vector2(345,44);
-        GUIUtility.RotateAroundPivot(angle,pivot);
+        GUI.matrix=matrix*Matrix4x4.TRS(new Vector3(64,66,0),Quaternion.Euler(0,0,angle),Vector3.one);
         GUI.color=new Color(.83f,.77f,.58f);
-        GUI.DrawTexture(new Rect(pivot.x-12,pivot.y-12,24,24),arrow);
+        GUI.DrawTexture(new Rect(-12,-12,24,24),arrow);
         GUI.color=color;GUI.matrix=matrix;
     }
 }

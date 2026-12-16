@@ -83,6 +83,7 @@ public partial class TulayGame
     }
     void LateUpdate()
     {
+        if(stage==Stage.Dream) Drift();
         if(flashlight!=null)
             flashlight.enabled=flashlightOn && night && !paused && !cinematic && !talking &&
                 stage!=Stage.Title && stage!=Stage.End;
@@ -90,13 +91,16 @@ public partial class TulayGame
     void OnDestroy()
     {
         DisposeInventory();
-        if(hullMesh!=null) Destroy(hullMesh);
+        wardrobe?.Dispose();
+        if(canopy!=null) Destroy(canopy);
+        if(windowGlass!=null) Destroy(windowGlass);
         Time.timeScale=1;AudioListener.pause=false;
         if(stepClip!=null) Destroy(stepClip);
         if(cueClip!=null) Destroy(cueClip);
         if(ambience!=null && ambience.clip!=null) Destroy(ambience.clip);
         if(runtimeSky!=null) Destroy(runtimeSky);
-        if(shade!=null) Destroy(shade);
+        if(vignette!=null) Destroy(vignette);
+        if(serif!=null) Destroy(serif);
         if(arrow!=null) Destroy(arrow);
         if(riverClip!=null) Destroy(riverClip);
         if(knockClip!=null) Destroy(knockClip);

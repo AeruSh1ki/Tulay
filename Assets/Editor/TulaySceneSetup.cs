@@ -24,6 +24,9 @@ public static class TulaySceneSetup
     {
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         new GameObject("TULAY - Chapter 1").AddComponent<TulayGame>();
+        // Preserve the fog variant used by the runtime night and river scenes.
+        RenderSettings.fog=true;
+        RenderSettings.fogMode=FogMode.ExponentialSquared;
         EditorSceneManager.SaveScene(scene, ScenePath);
         var scenes = new System.Collections.Generic.List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
         if (!scenes.Exists(s => s.path == ScenePath))
