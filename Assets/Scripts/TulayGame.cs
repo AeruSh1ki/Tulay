@@ -23,6 +23,7 @@ public partial class TulayGame : MonoBehaviour
     string speaker="", dialogue="", prompt="";
     bool talking, cinematic, paused;
     bool offerMeal;
+    float verticalSpeed;
     Light sun, fill;
     Material runtimeSky;
     bool night;
@@ -200,6 +201,7 @@ public partial class TulayGame : MonoBehaviour
     }
     void Place(Vector3 p,float angle)
     {
+        verticalSpeed=0;
         controller.enabled=false;player.transform.position=p;controller.enabled=true;
         yaw=angle;pitch=0;player.transform.rotation=Quaternion.Euler(0,yaw,0);
         view.localPosition=new Vector3(0,1.62f,0);
@@ -336,7 +338,19 @@ public partial class TulayGame : MonoBehaviour
         player.transform.rotation=Quaternion.Euler(0,yaw,0);view.localRotation=Quaternion.Euler(pitch,0,0);
         Vector3 move=player.transform.right*Input.GetAxisRaw("Horizontal")+player.transform.forward*Input.GetAxisRaw("Vertical");
         float speed=Input.GetKey(KeyCode.LeftShift)?5:3;
-        controller.Move((Vector3.ClampMagnitude(move,1)*speed+Vector3.down*3)*Time.deltaTime);
+        // Reserve Space for supper while the dinner prompt is available.
+        bool space=Input.GetKeyDown(KeyCode.Space);
+        bool joinMeal=space && stage==Stage.Meal && (LookingAt(mealTarget,3.5f) || NearSupper());
+        const float gravity=19f, jumpHeight=.92f;
+        float dt=Time.deltaTime;
+        if(controller.isGrounded && verticalSpeed<=0)
+            verticalSpeed=space && !joinMeal ? Mathf.Sqrt(2*gravity*jumpHeight) : -3f;
+
+        float rise=verticalSpeed*dt-.5f*gravity*dt*dt;
+        verticalSpeed-=gravity*dt;
+        var collisions=controller.Move(Vector3.ClampMagnitude(move,1)*speed*dt+Vector3.up*rise);
+        if((collisions & CollisionFlags.Above)!=0 && verticalSpeed>0) verticalSpeed=0;
+        if((collisions & CollisionFlags.Below)!=0 && verticalSpeed<0) verticalSpeed=-3f;
         if(move.sqrMagnitude>.1f && controller.isGrounded && Time.time>=nextStep)
         {
             effects.PlayOneShot(stepClip,.55f);
@@ -370,7 +384,7 @@ public partial class TulayGame : MonoBehaviour
         if(person==null && pickup<0 && aimingAtMeal) prompt="Makisalo";
         // A seated relative can intercept the ray to the table. Keep both choices available.
         offerMeal=aimingAtMeal || NearSupper();
-        if(offerMeal && Input.GetKeyDown(KeyCode.Space))
+        if(joinMeal)
         {
             offerMeal=false;
             prompt="";

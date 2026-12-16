@@ -60,6 +60,7 @@ The family locations remain in their marked positions.
 ## Controls
 
 - WASD to move
+- Space to jump while walking, running or standing on the ground
 - Mouse to look
 - E to interact and advance dialogue
 - Space near the dinner table to join the meal, even if someone is between you and the food

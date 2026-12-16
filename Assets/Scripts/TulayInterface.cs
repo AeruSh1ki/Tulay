@@ -120,7 +120,7 @@ public partial class TulayGame
         }
         Panel(new Rect(0,644,1280,76),new Color(.018f,.032f,.035f,.76f));
         GUI.Label(new Rect(0,651,1280,50),
-            "WASD   Lakad        Mouse   Tingin        E   Gamitin        Tab   Bag        M   Mapa        F   Ilaw        Esc   Pahinga",caption);
+            "WASD   Lakad      Space   Talon      Mouse   Tingin        E   Gamitin        Tab   Bag        M   Mapa        F   Ilaw        Esc   Pahinga",caption);
     }
 
     float SettingRow(float y,string label,float value,float min=0,float max=1)
