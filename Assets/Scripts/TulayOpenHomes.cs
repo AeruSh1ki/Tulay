@@ -33,6 +33,7 @@ public partial class TulayWorld
 
     void OnDestroy()
     {
+        if (channelCurrent) Destroy(channelCurrent);
         foreach (var style in houseTypes)
             if (style.Key >= 6)
                 foreach (var mesh in style.Value.Values) Destroy(mesh);

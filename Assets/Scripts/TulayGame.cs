@@ -57,6 +57,7 @@ public partial class TulayGame : MonoBehaviour
             world=gameObject.AddComponent<TulayWorld>();
             world.Build();
         }
+        world.StartRiverCurrent();
         RenderSettings.fog=true; RenderSettings.fogMode=FogMode.ExponentialSquared;
         runtimeSky=new Material(Resources.Load<Shader>("TulaySky"));
         RenderSettings.skybox=runtimeSky;

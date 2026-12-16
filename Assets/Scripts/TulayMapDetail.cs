@@ -19,6 +19,23 @@ public partial class TulayWorld
             LeafTriangle(ring[j],ring[(j+1)%sides],top,color*(.76f+j*.04f));
     }
 
+    Material channelCurrent;
+
+    // Assign after loading so previously baked villages also get the current.
+    internal void StartRiverCurrent()
+    {
+        var channel=transform.Find("Nagas Bridge and river/River channel");
+        if (!channel) return;
+        var surface=channel.GetComponent<MeshRenderer>();
+        var shader=Resources.Load<Shader>("TulayCurrent");
+        if (!shader || !shader.isSupported) return;
+        var original=surface.sharedMaterial;
+        var slopes=original.HasProperty("_BumpMap") ? original.GetTexture("_BumpMap") : null;
+        if (!slopes) slopes=M("45616a").GetTexture("_BumpMap");
+        channelCurrent=new Material(shader) { mainTexture=slopes };
+        surface.sharedMaterial=channelCurrent;
+    }
+
     void RiverAndRiprap()
     {
         // Exposed gravel bed and a winding low-water channel.
