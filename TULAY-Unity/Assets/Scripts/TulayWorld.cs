@@ -1,8 +1,14 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-public class TulayWorld : MonoBehaviour
+public partial class TulayWorld : MonoBehaviour
 {
+    // Approximate positions from the marked satellite reference.
+    public static readonly Vector3 BebeHome=new Vector3(27,0,-13);
+    public static readonly Vector3 NetnetHome=new Vector3(15,0,7);
+    public static readonly Vector3 GrandparentsHome=new Vector3(-46,0,11);
+    public static readonly Vector3 CourtCenter=new Vector3(-20,0,0);
+    public Material skyMaterial;
     readonly Dictionary<string, Material> materials = new Dictionary<string, Material>();
     System.Random rng = new System.Random(42);
     float R(float a, float b) { return a + (float)rng.NextDouble() * (b-a); }
@@ -10,17 +16,15 @@ public class TulayWorld : MonoBehaviour
     {
         if (materials.TryGetValue(name, out var m)) return m;
         var shader = Shader.Find("Standard") ?? Shader.Find("Unlit/Color");
-        m = new Material(shader); m.color = c;
-        var tex=new Texture2D(64,64,TextureFormat.RGBA32,true);
-        var noise=new System.Random(name.GetHashCode());
-        var pixels=new Color[64*64];
-        for(int i=0;i<pixels.Length;i++)
-        {
-            float v=.83f+(float)noise.NextDouble()*.17f;
-            pixels[i]=new Color(v,v,v,1);
-        }
-        tex.SetPixels(pixels);tex.Apply();tex.wrapMode=TextureWrapMode.Repeat;
-        m.mainTexture=tex;
+        m = new Material(shader); m.color = c; m.SetFloat("_Glossiness", .12f);
+        ApplySurface(m,name);
+        if(name=="505d34") m.mainTextureScale=new Vector2(100,70);
+        else if(name=="77766d") m.mainTextureScale=new Vector2(3,24);
+        else if(name=="45616a") m.mainTextureScale=new Vector2(28,3);
+        else if(name=="86775e") m.mainTextureScale=new Vector2(35,5);
+        else if(name=="536436" || name=="5c6c3c" || name=="505e32" || name=="626e40")
+            m.mainTextureScale=new Vector2(5,5);
+        else m.mainTextureScale=Vector2.one;
         materials[name] = m; return m;
     }
     Color Hex(string s) { ColorUtility.TryParseHtmlString("#"+s, out var c); return c; }
@@ -30,7 +34,11 @@ public class TulayWorld : MonoBehaviour
         var o = GameObject.CreatePrimitive(t); o.transform.SetParent(transform);
         o.transform.position=p; o.transform.localScale=size;
         o.GetComponent<Renderer>().sharedMaterial=m;
-        if (!solid) Destroy(o.GetComponent<Collider>());
+        if (!solid)
+        {
+            if (Application.isPlaying) Destroy(o.GetComponent<Collider>());
+            else DestroyImmediate(o.GetComponent<Collider>());
+        }
         return o;
     }
     public GameObject Box(Vector3 p, Vector3 size, string color, bool solid=false)
@@ -99,15 +107,28 @@ public class TulayWorld : MonoBehaviour
     void Rice()
     {
         var verts=new List<Vector3>(); var tris=new List<int>(); var colors=new List<Color>();
-        for(int i=0;i<34000;i++)
+        for(int ix=0;ix<330;ix++)
+        for(int iz=0;iz<220;iz++)
         {
-            float x=R(-85,90),z=R(-55,85);
-            if ((x>-34 && x<12 && z>-21 && z<13) || Mathf.Abs(z-49)<9 || Mathf.Abs(x-58)<7 || Mathf.Abs(x)<2 && z>6 && z<43) continue;
-            float h=R(.22f,.48f); int n=verts.Count;
-            verts.Add(new Vector3(x-.035f,0,z)); verts.Add(new Vector3(x+.035f,0,z)); verts.Add(new Vector3(x+.07f,h,z+.025f));
-            tris.Add(n);tris.Add(n+1);tris.Add(n+2);
-            Color c=Color.Lerp(Hex("394c26"),Hex("64733b"),(float)rng.NextDouble());
-            colors.Add(c);colors.Add(c);colors.Add(c);
+            float x=-91+ix*.42f+R(-.06f,.06f),z=-50+iz*.42f+R(-.06f,.06f);
+            if (z>-34 || Mathf.Abs(x-58)<7 ||
+                (x>28 && z<33 && z>12) || (x> -53 && x< -34 && z>0 && z<36) ||
+                (x> -32 && x< -15 && z>11 && z<30) ||
+                DistanceToPath(x,z,0,23,53,37)<1.6f || DistanceToPath(x,z,0,5,0,23)<1.6f) continue;
+            int fieldIndex=Mathf.Clamp(Mathf.RoundToInt((x+90)/22),0,6);
+            if(fieldIndex%4<2) continue;
+            float h=R(.26f,.48f);
+            Color c=Color.Lerp(Hex("43582a"),Hex("718344"),(float)rng.NextDouble());
+            for(int blade=0;blade<3;blade++)
+            {
+                float a=blade*2.094f+R(-.3f,.3f);
+                float dx=Mathf.Cos(a)*.105f,dz=Mathf.Sin(a)*.105f;
+                int n=verts.Count;
+                verts.Add(new Vector3(x-.04f,0,z));verts.Add(new Vector3(x+.04f,0,z));
+                verts.Add(new Vector3(x+dx,h,z+dz));
+                tris.Add(n);tris.Add(n+1);tris.Add(n+2);
+                colors.Add(c);colors.Add(c);colors.Add(c);
+            }
         }
         var mesh=new Mesh(); mesh.indexFormat=UnityEngine.Rendering.IndexFormat.UInt32;
         mesh.SetVertices(verts);mesh.SetTriangles(tris,0);mesh.SetColors(colors);mesh.RecalculateNormals();
@@ -116,37 +137,10 @@ public class TulayWorld : MonoBehaviour
         var mat=new Material(Shader.Find("Sprites/Default")); mat.color=Color.white; mat.SetFloat("_Cull",0);
         o.AddComponent<MeshRenderer>().sharedMaterial=mat;
     }
-    public void Build()
+    float DistanceToPath(float x,float z,float ax,float az,float bx,float bz)
     {
-        Box(new Vector3(0,-.35f,10),new Vector3(450,.6f,330),"505d34",true);
-        Box(new Vector3(0,-.015f,49),new Vector3(230,.09f,15),"45606a");
-        Box(new Vector3(58,.03f,12),new Vector3(9,.12f,160),"79776d",true);
-        Box(new Vector3(58,.19f,49),new Vector3(11,.35f,23),"77766d",true);
-        for(int i=-5;i<=5;i++)
-            Box(new Vector3(58+i*1.0f,.4f,49),new Vector3(.35f,.75f,22),"69695f");
-        Box(new Vector3(0,.015f,23),new Vector3(3,.06f,35),"766345");
-        House(Vector3.zero,"80735e",true,false);
-        House(new Vector3(-25,0,-12),"76644e",false,true);
-        House(new Vector3(-43,0,7),"6e604d",false,false);
-        House(new Vector3(23,0,10),"716553",false,false);
-        Box(new Vector3(0,.78f,1),new Vector3(4,.15f,1.6f),"6c4c32",true);
-        Box(new Vector3(0,.87f,1),new Vector3(3.8f,.025f,1.5f),"526531");
-        for(int i=0;i<12;i++)
-            Shape(PrimitiveType.Sphere,new Vector3(R(-1.7f,1.7f),.98f,R(.4f,1.6f)),new Vector3(.22f,.13f,.23f),M("b49a64"));
-        for(int i=0;i<23;i++) Palm(new Vector3(R(-90,90),0,R(67,105)));
-        for(int i=0;i<9;i++) Palm(new Vector3(R(-65,-35),0,R(-40,35)));
-        for(int i=0;i<22;i++)
-        {
-            float x=-200+i*19;
-            var hill=Shape(PrimitiveType.Sphere,new Vector3(x,0,145+R(-8,8)),new Vector3(55,R(38,75),55),M("304335"));
-            hill.name="Distant ridge";
-        }
-        for(int i=0;i<5;i++)
-        {
-            float z=-30+i*27;
-            Box(new Vector3(64,4,z),new Vector3(.28f,8,.28f),"665c4d");
-            if(i>0) Beam(new Vector3(64,7,z-27),new Vector3(64,7,z),.035f,"292824");
-        }
-        Rice();
+        var a=new Vector2(ax,az);var b=new Vector2(bx,bz);var p=new Vector2(x,z);
+        float t=Mathf.Clamp01(Vector2.Dot(p-a,b-a)/(b-a).sqrMagnitude);
+        return Vector2.Distance(p,Vector2.Lerp(a,b,t));
     }
 }

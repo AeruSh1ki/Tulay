@@ -13,6 +13,39 @@ Visit the family for a boodle fight, talk to Johann about Atan and Nine, see the
 3. If needed, choose **TULAY > Open Chapter 1**.
 4. Press **Play**, then **Start chapter**.
 
+## Explore the environment
+
+Choose **TULAY > Open Spillway Environment** or open `Assets/SpillwayEnvironment.unity`.
+The scene contains a preview camera, lighting, and an instance of the environment.
+Open `Assets/Resources/SpillwayEnvironment.prefab` in Prefab Mode to edit the
+layout shared with Chapter 1. Changes made only to the scene instance stay in
+the preview scene.
+
+![Spillway aerial preview](Documentation/SpillwayAerial.png)
+
+The Scene view includes colored location labels matching the supplied map.
+The village road connects to the elevated highway beside the bridge. The
+river includes a gravel bed, a winding channel, and concrete riprap banks.
+The family house positions follow the marked reference approximately.
+The road curves through the village along the latest blue-line reference.
+The village has gently rolling ground and a dirt basketball court with a
+wooden post, plank backboard, and steel rim.
+
+![Dirt basketball court](Documentation/DirtCourt.png)
+
+See the [village entrance](Documentation/VillageEntrance.png),
+[Bebe's gray house](Documentation/BebeGray.png),
+[Netnet's house](Documentation/NetnetHouse.png), and
+[Lolo Santor and Lola Puring's house](Documentation/LolaHouse.png).
+Family house doors have one panel open for walking inside. Door interaction
+is not yet implemented.
+
+![Neighborhood house types](Documentation/HouseGallery.png)
+
+The six neighborhood types, left to right, are plank and tin, low tin roof,
+raised nipa, raised timber, bamboo and tin, and timber with a concrete base.
+The family locations remain in their marked positions.
+
 ## Controls
 
 - WASD to move
@@ -24,4 +57,12 @@ Visit the family for a boodle fight, talk to Johann about Atan and Nine, see the
 
 ## Prototype notes
 
-The world and characters are generated in 3D at runtime. The layout is an approximation of the supplied satellite reference. Character models, dialogue, lighting, and the nightmare are first-pass placeholders. The title artwork is the approved concept image. Unity was unavailable on the development machine, so the project has not yet been compiled or play-tested in the Editor.
+The environment is an editable 3D prefab built from procedural geometry.
+Surfaces use generated color and normal maps. The village includes foot
+lanes, broadleaf and papaya trees, coconut palms, fences, potted plants,
+banana plants and grass.
+Its layout approximates the supplied references and is not a surveyed map.
+Character models, dialogue, lighting, and the nightmare remain first-pass
+placeholders. Unity 6 successfully compiled the project and loaded the baked
+environment in a Play Mode smoke test. The full chapter still needs a manual
+playthrough.
