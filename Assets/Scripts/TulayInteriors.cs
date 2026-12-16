@@ -49,6 +49,8 @@ public partial class TulayGame
             }
         DressRoom(Bebe,true);
         DressRoom(Grandparents,false);
+        AddBedroomProps(Grandparents);
+        AddSpillwayVegetation();
         LaySupper();
         DressVillage();
     }

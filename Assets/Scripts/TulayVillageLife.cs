@@ -13,6 +13,8 @@ public sealed class TulayVillageLife : MonoBehaviour
     readonly List<Animal> hens=new List<Animal>();
     readonly List<Transform> butterflies=new List<Transform>();
     readonly List<Vector3> flowerSpots=new List<Vector3>();
+    Transform fantail, skink;
+    Vector3 fantailPerch, skinkShelter;
     Mesh oval;
     Material feather,cream,red,dark,wing;
     bool night;
@@ -28,6 +30,8 @@ public sealed class TulayVillageLife : MonoBehaviour
         var spots=new[]{court+new Vector3(-4,0,-4),court+new Vector3(4,0,-3),
             bebe+new Vector3(6,0,4),bebe+new Vector3(-6,0,4)};
         for(int i=0;i<spots.Length;i++) Hen(spots[i],i);
+        Physics.SyncTransforms();
+        AddNativeWildlife(court, bebe);
         for(int i=0;i<6;i++)
         {
             var spot=court+new Vector3(-4+i*1.5f,.9f,-5-Mathf.Sin(i)*.7f);
@@ -42,6 +46,83 @@ public sealed class TulayVillageLife : MonoBehaviour
             butterflies.Add(root);
         }
     }
+    void AddNativeWildlife(Vector3 court, Vector3 bebe)
+    {
+        // Philippine pied fantail and common sun skink are native to the Philippines.
+        fantail = new GameObject("Philippine pied fantail").transform;
+        fantail.SetParent(transform, false);
+        fantailPerch = Grounded(court + new Vector3(-5.5f, 0, -6f), .14f);
+        fantail.position = fantailPerch;
+        var white = Paint(new Color(.84f, .82f, .73f));
+        Part(fantail, Vector3.zero, new Vector3(.085f, .091f, .14f), dark);
+        Part(fantail, new Vector3(0, -.026f, .022f), new Vector3(.065f, .05f, .094f), white);
+        Part(fantail, new Vector3(0, .049f, .052f), new Vector3(.059f, .06f, .062f), dark);
+        Part(fantail, new Vector3(0, .044f, .088f), new Vector3(.014f, .015f, .036f), dark);
+        foreach (float side in new[] { -1f, 1f })
+        {
+            Part(fantail, new Vector3(side * .025f, .061f, .053f), new Vector3(.012f, .009f, .04f), white);
+            Part(fantail, new Vector3(side * .021f, -.085f, 0), new Vector3(.011f, .1f, .011f), dark);
+        }
+        for (int i = -3; i <= 3; i++)
+        {
+            var rotation = Quaternion.Euler(22, i * 12, 0);
+            var tail = new Vector3(0, -.009f, -.06f);
+            Part(fantail, tail + rotation * new Vector3(0, 0, -.067f),
+                new Vector3(.024f, .013f, .155f), dark).localRotation = rotation;
+            Part(fantail, tail + rotation * new Vector3(0, 0, -.136f),
+                new Vector3(.023f, .013f, .028f), white).localRotation = rotation;
+        }
+
+        skink = new GameObject("Common sun skink").transform;
+        skink.SetParent(transform, false);
+        skinkShelter = Grounded(bebe + new Vector3(7.7f, 0, 4.5f), .028f);
+        skink.position = skinkShelter;
+        var bronze = Paint(new Color(.48f, .34f, .19f));
+        Part(skink, Vector3.zero, new Vector3(.052f, .033f, .13f), bronze);
+        Part(skink, new Vector3(0, .007f, .074f), new Vector3(.037f, .027f, .062f), bronze);
+        for (int i = 0; i < 5; i++)
+        {
+            float z = -.075f - i * .028f;
+            Part(skink, new Vector3(Mathf.Sin(i * .6f) * .024f, -.008f, z),
+                new Vector3(.024f - i * .0036f, .017f - i * .0025f, .049f), bronze);
+        }
+        foreach (float side in new[] { -1f, 1f })
+        {
+            Part(skink, new Vector3(side * .021f, .005f, -.002f), new Vector3(.014f, .014f, .112f), dark);
+            Part(skink, new Vector3(side * .016f, .014f, .085f), new Vector3(.008f, .008f, .008f), dark);
+            foreach (float z in new[] { -.041f, .041f })
+                Part(skink, new Vector3(side * .035f, -.016f, z),
+                    new Vector3(.062f, .012f, .014f), bronze).localRotation = Quaternion.Euler(0, side * 32, 0);
+        }
+    }
+
+    static Vector3 Grounded(Vector3 position, float clearance)
+    {
+        if (Physics.Raycast(position + Vector3.up * 2f, Vector3.down, out var hit, 4f,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            position.y = hit.point.y;
+        return position + Vector3.up * clearance;
+    }
+
+    void MoveNativeWildlife(float time)
+    {
+        if (fantail.gameObject.activeSelf == night) fantail.gameObject.SetActive(!night);
+        if (skink.gameObject.activeSelf == night) skink.gameObject.SetActive(!night);
+        if (night) return;
+
+        float phase = Mathf.Repeat(time, 6f);
+        float hop = Mathf.Clamp01((phase - 3.7f) / .28f);
+        float returnHop = Mathf.Clamp01((phase - 5.2f) / .28f);
+        float progress = hop - returnHop;
+        fantail.position = fantailPerch + new Vector3(.55f * progress,
+            (Mathf.Sin(hop * Mathf.PI) + Mathf.Sin(returnHop * Mathf.PI)) * .18f, .22f * progress);
+        fantail.rotation = Quaternion.Euler(0, (phase < 5 ? 68 : -112) + Mathf.Sin(time * 2f) * 14, 0);
+
+        float step = Mathf.Sin(time * .72f);
+        skink.position = skinkShelter + new Vector3(step * .23f, 0, Mathf.Sin(time * 1.44f) * .08f);
+        skink.rotation = Quaternion.Euler(0, Mathf.Cos(time * .72f) >= 0 ? 90 : -90, 0);
+    }
+
     Material Paint(Color color)
     {
         var m=new Material(Shader.Find("Standard"));m.color=color;m.SetFloat("_Glossiness",.08f);return m;
@@ -88,7 +169,9 @@ public sealed class TulayVillageLife : MonoBehaviour
     public void SetNight(bool value) { night=value; }
     void Update()
     {
+        if (fantail == null) return;
         float t=Time.time;
+        MoveNativeWildlife(t);
         foreach(var hen in hens)
         {
             float p=t*.36f+hen.Phase;
