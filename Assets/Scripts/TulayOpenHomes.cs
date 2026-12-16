@@ -135,6 +135,53 @@ public partial class TulayGame
         Solid(root,new Vector3(bed,.28f,1.55f),new Vector3(1.2f,.56f,2.3f));
         Solid(root,new Vector3(table,.4f,-.4f),new Vector3(1.26f,.8f,.86f));
         AddDrawer(home,new Vector3(-side*1.8f,floor,2.58f),number);
+        AddInteriorDetails(home,floor,number,side,cloth);
+    }
+
+    void AddInteriorDetails(Transform home,float floor,int number,int side,int cloth)
+    {
+        var detail=new TulayDetailMesh();
+        int wood=number%2==0?0x6f4930:0x845438;
+        int trim=number%3==0?0xc18b55:0x9b6842;
+        // A small capiz-style window, curtains and crossbars make the room read as a house.
+        float wx=side*2.25f;
+        detail.Box(wx,floor+1.68f,1.05f,.08f,1.08f,1.25f,wood);
+        detail.Box(wx-side*.04f,floor+1.68f,1.05f,.045f,.91f,1.08f,0x5a7065);
+        foreach(float z in new[]{.57f,1.05f,1.53f}) detail.Box(wx-side*.065f,floor+1.68f,z,.055f,.88f,.035f,trim);
+        foreach(float y in new[]{floor+1.24f,floor+2.12f}) detail.Box(wx-side*.065f,y,1.05f,.055f,.045f,1.2f,trim);
+        detail.Box(wx-side*.1f,floor+1.7f,.38f,.08f,1.22f,.12f,cloth);
+        detail.Box(wx-side*.1f,floor+1.7f,1.72f,.08f,1.22f,.12f,cloth);
+
+        // Wall shelf with enamel cups, a rice tin and a folded banig.
+        float shelf=-side*1.62f;
+        detail.Box(shelf,floor+1.72f,3.55f,1.35f,.08f,.38f,wood);
+        detail.Box(shelf,floor+1.98f,3.55f,1.28f,.07f,.3f,wood);
+        for(int i=-1;i<=1;i++)
+        {
+            detail.Round(shelf+i*.35f,floor+1.86f,3.4f,.095f,.14f,.095f,
+                i==0?0xd6cbb0:0x71908a,1.15f,10);
+            detail.Round(shelf+i*.35f,floor+2.08f,3.49f,.12f,.16f,.12f,
+                i==0?0x9c7045:0xb9a064,1.15f,10);
+        }
+
+        // Low cooking corner and water jar. These are simple shared meshes for low-end devices.
+        float cx=side*1.42f;
+        detail.Box(cx,floor+.48f,3.35f,1.05f,.78f,.72f,wood);
+        detail.Box(cx,floor+.9f,3.35f,1.14f,.08f,.8f,trim);
+        detail.Round(cx,floor+1.01f,3.35f,.28f,.04f,.28f,0x303034,1,12);
+        detail.Round(cx+.33f,floor+1.09f,3.35f,.07f,.1f,.07f,0xe1bc70,1,10);
+        detail.Round(cx-side*.82f,floor+.54f,3.35f,.3f,.53f,.3f,0xb8a17e,1,12);
+        detail.Round(cx-side*.82f,floor+1.08f,3.35f,.33f,.06f,.33f,0xd5c298,1,12);
+
+        // Woven wall ornament and a hanging bulb add silhouette and warm detail.
+        float art=-side*2.2f;
+        detail.Box(art,floor+2.32f,.52f,.72f,.78f,.035f,0x9b6b43);
+        for(int i=-3;i<=3;i++) detail.Box(art+i*.09f,floor+2.32f,.49f,.025f,.66f,.045f,i%2==0?0xc89b5c:0x6f5436);
+        detail.Box(art,floor+2.72f,.48f,.68f,.025f,.05f,0x5d422c);
+        detail.Beam(new Vector3(0,floor+2.95f,.15f),new Vector3(0,floor+2.35f,.15f),.018f,wood);
+        detail.Round(0,floor+2.27f,.15f,.12f,.12f,.12f,0xffc878,.65f,10,212);
+        detail.Round(0,floor+2.18f,.15f,.16f,.035f,.16f,0xffe2a0,1,10);
+        detail.Build(home,"Mga detalye sa loob",Vector3.zero,wardrobe.Paint);
     }
 
     void AddDrawer(Transform home, Vector3 position, int number)
