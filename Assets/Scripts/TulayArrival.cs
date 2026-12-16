@@ -86,8 +86,8 @@ public partial class TulayGame
             int n=0;
             foreach(int color in new[]{dark,red,green})
             {
-                float y=1.03f+n*.127f;
-                Stripe(-2.5f,-.47f,y,.04f,.13f,color,1.255f);
+                float stripeHeight=1.03f+n*.127f;
+                Stripe(-2.5f,-.47f,stripeHeight,.04f,.13f,color,1.255f);
                 Stripe(-.47f,2.05f,.77f+n*.1f,.04f,.105f,color,1.255f);
                 Stripe(2.05f,3.12f,.81f+n*.1f,.59f,.105f,color,1.255f);
                 Stripe(3.12f,4.49f,1.4f+n*.1f,0,.105f,color,1.255f);
@@ -96,14 +96,14 @@ public partial class TulayGame
                 Stripe(z+.5f,z+1.15f,2,-1.43f,.19f,color,1.26f+n*.002f);
                 if(side<0)
                 {
-                    float y=.846f+n*.039f;
+                    float stripeY=.846f+n*.039f;
                     Vector3 Front(float u,float h) => new Vector3(u,h,-4.749f-n*.003f);
                     void Tape(float u,float v,float a,float b) =>
                         m.Panel(Front(u,a),Front(v,b),Front(v,b+.038f),Front(u,a+.038f),color,0);
-                    Tape(-1.12f,-.63f,y,y);
-                    Tape(-.63f,-.42f,y,y+.192f);
-                    Tape(-.42f,-.14f,y+.192f,y);
-                    Tape(-.14f,.83f,y,y);
+                    Tape(-1.12f,-.63f,stripeY,stripeY);
+                    Tape(-.63f,-.42f,stripeY,stripeY+.192f);
+                    Tape(-.42f,-.14f,stripeY+.192f,stripeY);
+                    Tape(-.14f,.83f,stripeY,stripeY);
                 }
                 n++;
             }
