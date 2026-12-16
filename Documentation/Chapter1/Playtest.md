@@ -7,6 +7,8 @@
 3. After dinner, talk to Johann outside. Mark’s reply changes if he has the photo. Watch the bridge and listen for the knocks.
 4. At the grandparents’ house, use the open side of the double doors. The folded note by the pillow changes Mark’s thoughts before he sleeps. Look at the bed and press **E** to finish the night.
 
+Press **Esc** and open **Mga setting** to adjust **Lahat ng tunog** (master), **Musika** (score) or **Mga epekto at gulat** (effects including the scare). [Music, cue timing and audio tests](Soundtrack.md)
+
 ![The dinner table with both interaction choices](Supper.png)
 
 [Lola Puring](Puring.png) · [Johann in the yard](Johann.png) · [Mark’s bag](Bag.png) · [Village court at dusk](Court.png) · [Nagas Bridge](Bridge.png)

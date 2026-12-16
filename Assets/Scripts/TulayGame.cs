@@ -96,6 +96,7 @@ public partial class TulayGame : MonoBehaviour
         BuildLanterns();
         SetupAudio(); titleArt=Resources.Load<Texture2D>("Title");
         SetupAtmosphere();
+        SetupScore();
         SetupItems();
         stage=Stage.Title; Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
     }
@@ -210,18 +211,17 @@ public partial class TulayGame : MonoBehaviour
         {
             last=last*.97f+((float)random.NextDouble()*2-1)*.03f;
             float t=(float)i/rate;
-            samples[i]=last*.32f+Mathf.Sin(t*Mathf.PI*2*55)*.006f;
+            float edge=Mathf.Min(1,Mathf.Min(i,count-i-1)/(rate*.005f));
+            samples[i]=(last*.32f+Mathf.Sin(t*Mathf.PI*2*55)*.006f)*edge;
         }
         var clip=AudioClip.Create("Night wind",count,1,rate,false);clip.SetData(samples,0);
-        ambience=gameObject.AddComponent<AudioSource>();ambience.clip=clip;ambience.loop=true;
-        ambience.volume=.32f;ambience.Play();
-        effects=gameObject.AddComponent<AudioSource>();
-        effects.playOnAwake=false;
+        ambience=Channel();ambience.clip=clip;ambience.loop=true;
+        ambience.volume=0;ambience.Play();
+        effects=Channel();
         stepClip=MakeSound("Footstep",.16f,65f,0.22f,13);
         cueClip=MakeSound("Interaction",.22f,155f,0.08f,37);
         sensitivity=PlayerPrefs.GetFloat("Tulay.Sensitivity",1f);
-        volume=PlayerPrefs.GetFloat("Tulay.Volume",.65f);
-        AudioListener.volume=volume;
+        volume=Mathf.Clamp01(PlayerPrefs.GetFloat("Tulay.Volume",.65f));
     }
     AudioClip MakeSound(string label,float duration,float frequency,float noiseAmount,int seed)
     {
@@ -231,7 +231,7 @@ public partial class TulayGame : MonoBehaviour
         for(int i=0;i<count;i++)
         {
             float t=(float)i/rate;
-            float envelope=Mathf.Exp(-t*24f)*Mathf.Min(1,t*240f);
+            float envelope=Mathf.Exp(-t*24f)*Mathf.Min(1,Mathf.Min(t,duration-t)*200f);
             rumble=rumble*.83f+((float)random.NextDouble()*2-1)*.17f;
             data[i]=(Mathf.Sin(2*Mathf.PI*frequency*t)*.19f+rumble*noiseAmount)*envelope;
         }
@@ -293,7 +293,12 @@ public partial class TulayGame : MonoBehaviour
     }
     void Update()
     {
-        if(stage==Stage.End && talking && fade<=0 && AdvancePressed()) talking=false;
+        if(stage==Stage.End && talking && fade<=0 && AdvancePressed())
+        {
+            talking=false;
+            dialogue="";
+            Theme(Sound.Tulay,2.6f);
+        }
         if(stage==Stage.Title || stage==Stage.End) return;
         if(inventoryOpen)
         {
@@ -342,10 +347,10 @@ public partial class TulayGame : MonoBehaviour
         if(person==null && pickup<0 && stage==Stage.Home && LookingAt(bedTarget,3.5f)) prompt="Matulog";
         if((Input.GetKeyDown(KeyCode.E)||Input.GetMouseButtonDown(0)) && prompt!="")
         {
-            Cue();
             prompt="";
-            if(pickup>=0) CollectItem(pickup);
-            else if(person!=null)
+            if(pickup>=0) { CollectItem(pickup);return; }
+            Cue();
+            if(person!=null)
                 StartCoroutine(CharacterScene(person));
             else if(stage==Stage.Meal) StartCoroutine(DinnerScene());
             else if(stage==Stage.Home) StartCoroutine(Nightmare());
@@ -360,6 +365,9 @@ public partial class TulayGame : MonoBehaviour
     IEnumerator Nightmare()
     {
         stage=Stage.Dream;cinematic=true;Lock(true);
+        FilmCue(Sound.Himbing,1.2f);
+        windTarget=.045f;
+        distantAudio.Stop();
         speaker="Mark";
         dialogue=Owns(4) ? "Huwag tatawid... Bukas, itatanong ko kay Lolo kung anong nangyari kina Atan at Nine."
                          : "Bukas, tatanungin ko na lang sila tungkol kina Atan at Nine.";
@@ -374,7 +382,7 @@ public partial class TulayGame : MonoBehaviour
         Frame(Grandparents+new Vector3(.12f,1.26f,-1.65f),Grandparents+new Vector3(-2,1.08f,1),61);
         sun.intensity=.16f;fill.intensity=.35f;
         RenderSettings.fogColor=new Color(.009f,.016f,.021f);
-        RenderSettings.fogDensity=.29f;ambience.volume=.65f;
+        RenderSettings.fogDensity=.29f;
         strangerSkin.SetFloat("_Awake",.24f);
         yield return Fade(0,1);yield return new WaitForSeconds(.7f);
         Frame(view.position,strangerHead.position,58);
@@ -392,6 +400,7 @@ public partial class TulayGame : MonoBehaviour
         var close=view.position+new Vector3(.018f,-1.61f,.494f);
         // The arm leads the lunge. Let the viewer see the face for a beat
         // before Mark raises his hand and the room goes black.
+        Accent(Sound.Sugod);
         for(float t=0;t<1.07f;t+=Time.deltaTime)
         {
             float rush=Mathf.Clamp01(t/.54f);
@@ -427,6 +436,8 @@ public partial class TulayGame : MonoBehaviour
             dreamHand.transform.localRotation=Quaternion.Euler(31,0,21+Mathf.Sin(elapsed*11)*5);
         }
         HoldWrist(0);
+        Accent(Sound.Hila);
+        windTarget=.52f;
         yield return Fade(0,.15f);
         var startPlayer=player.transform.position;
         var startMan=dreamMan.transform.position;
@@ -445,9 +456,12 @@ public partial class TulayGame : MonoBehaviour
         Destroy(strangerSkin);
         Destroy(landing);
         Frame(ShipStart,ShipFocus,ShipLens);
+        FilmCue(Sound.Ginto);
+        windTarget=.22f;
         yield return Fade(0,.7f);
         yield return Dolly(ShipStart,ShipEnd,ShipFocus,ShipLens,4.8f);
         yield return new WaitForSeconds(.8f);
+        windTarget=0;
         yield return Fade(1,.35f);yield return new WaitForSeconds(.7f);
         runtimeSky.DisableKeyword("RIVER");
         cam.farClipPlane=previousFarPlane;
@@ -456,7 +470,8 @@ public partial class TulayGame : MonoBehaviour
         Frame(view.position,Grandparents+new Vector3(-1.55f,1.04f,1.25f),68);
         sun.intensity=.24f;fill.intensity=2;
         RenderSettings.fogColor=new Color(.13f,.19f,.23f);RenderSettings.fogDensity=.008f;
-        ambience.volume=.32f;
+        windTarget=.32f;
+        Accent(Sound.Gising);
         dialogue="Putangina... anong klaseng panaginip 'yon?";speaker="Mark";
         talking=true;stage=Stage.End;cinematic=false;Lock(false);SaveCheckpoint(0);
         yield return Fade(0,1);

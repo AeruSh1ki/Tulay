@@ -27,12 +27,12 @@ public partial class TulayGame
         river.transform.position=TulayWorld.MapPosition(new Vector3(48,0,42));
         riverAudio=river.AddComponent<AudioSource>();
         riverAudio.clip=riverClip;riverAudio.loop=true;riverAudio.spatialBlend=1;
-        riverAudio.minDistance=4;riverAudio.maxDistance=48;riverAudio.volume=.45f;
+        riverAudio.minDistance=4;riverAudio.maxDistance=48;riverAudio.volume=0;
         riverAudio.Play();
         var distant=new GameObject("Distant wooden sounds");
         distantAudio=distant.AddComponent<AudioSource>();
         distantAudio.spatialBlend=1;distantAudio.minDistance=2;
-        distantAudio.maxDistance=32;distantAudio.volume=.55f;
+        distantAudio.maxDistance=32;
     }
     AudioClip AtmosphereClip(bool knock)
     {
@@ -83,6 +83,7 @@ public partial class TulayGame
     }
     void LateUpdate()
     {
+        UpdateScore();
         if(stage==Stage.Dream) Drift();
         if(flashlight!=null)
             flashlight.enabled=flashlightOn && night && !paused && !cinematic && !talking &&

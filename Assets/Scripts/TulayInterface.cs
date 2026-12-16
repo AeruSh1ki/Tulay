@@ -86,7 +86,9 @@ public partial class TulayGame
         keyCap.normal.textColor=primary?new Color(.08f,.063f,.05f):hover?Brass:Paper;
         GUI.Label(r,label,keyCap);
         keyCap.normal.textColor=old;
-        return GUI.Button(r,GUIContent.none,GUIStyle.none);
+        bool pressed=GUI.Button(r,GUIContent.none,GUIStyle.none);
+        if(pressed) MenuClick();
+        return pressed;
     }
 
     string ModeName => performance.LowPower ? "Grapika  /  Mababa" : "Grapika  /  Balanse";
@@ -121,6 +123,14 @@ public partial class TulayGame
             "WASD   Lakad        Mouse   Tingin        E   Gamitin        Tab   Bag        F   Ilaw        Esc   Pahinga",caption);
     }
 
+    float SettingRow(float y,string label,float value,float min=0,float max=1)
+    {
+        GUI.Label(new Rect(377,y,202,30),label,tagStyle);
+        float adjusted=GUI.HorizontalSlider(new Rect(584,y+10,248,20),value,min,max);
+        GUI.Label(new Rect(835,y,79,30),Mathf.RoundToInt(adjusted*100)+"%",keyCap);
+        return adjusted;
+    }
+
     void DrawPause()
     {
         Panel(canvas,Overlay);
@@ -135,18 +145,20 @@ public partial class TulayGame
         }
         if(showSettings)
         {
-            GUI.Label(new Rect(460,385,360,28),"Bilis ng paglingon",caption);
-            sensitivity=GUI.HorizontalSlider(new Rect(492,422,296,20),sensitivity,.3f,2f);
-            GUI.Label(new Rect(460,448,360,28),"Lakas ng tunog",caption);
-            volume=GUI.HorizontalSlider(new Rect(492,484,296,20),volume,0,1);
+            sensitivity=SettingRow(392,"Bilis ng paglingon",sensitivity,.3f,2f);
+            volume=SettingRow(438,"Lahat ng tunog",volume);
+            musicVolume=SettingRow(484,"Musika",musicVolume);
+            effectsVolume=SettingRow(530,"Mga epekto at gulat",effectsVolume);
             if(GUI.changed)
             {
-                AudioListener.volume=volume;
+                ApplyMix();
                 PlayerPrefs.SetFloat("Tulay.Sensitivity",sensitivity);
                 PlayerPrefs.SetFloat("Tulay.Volume",volume);
+                PlayerPrefs.SetFloat(MusicKey,musicVolume);
+                PlayerPrefs.SetFloat(EffectsKey,effectsVolume);
             }
         }
-        if(ActionButton(showSettings?535:381,"Bumalik sa pamagat"))
+        if(ActionButton(showSettings?593:381,"Bumalik sa pamagat"))
         {
             SetPaused(false); Lock(false); SceneManager.LoadScene("Chapter1");
         }
@@ -179,7 +191,7 @@ public partial class TulayGame
             }
             GUI.DrawTexture(new Rect(x+32,y+7,100,100),itemIcons[i],ScaleMode.ScaleToFit);
             GUI.Label(new Rect(x+2,y+106,160,36),itemNames[i],keyCap);
-            if(GUI.Button(slot,GUIContent.none,GUIStyle.none)) { selectedItem=i; Cue(); }
+            if(GUI.Button(slot,GUIContent.none,GUIStyle.none)) { selectedItem=i; MenuClick(); }
         }
         GUI.Label(new Rect(678,174,512,48),itemNames[selectedItem],itemStyle);
         GUI.DrawTexture(new Rect(849,232,170,170),itemIcons[selectedItem],ScaleMode.ScaleToFit);

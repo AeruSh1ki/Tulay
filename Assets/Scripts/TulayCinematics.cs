@@ -62,6 +62,7 @@ public partial class TulayGame
         yield return SpokenLine(mealNames[3],mealLines[3]);
         yield return Fade(1,.7f);
         stage=Stage.Johann;
+        Theme(Sound.Bulong);
         SetNight();
         PlaceByJohann();
         SaveCheckpoint(2); RefreshItems();
@@ -93,6 +94,7 @@ public partial class TulayGame
         yield return SpokenLine(talkNames[1],Owns(3) ?
             "Sina Atan at Nine? Nakita ko nga 'yung litrato naming tatlo sa may tulay. Bakit?" : talkLines[1]);
         Frame(Johann+new Vector3(-.28f,1.56f,-1.14f),Johann+Vector3.up*1.435f,30);
+        Theme(Sound.Anino,.74f);
         yield return SpokenLine(talkNames[2],talkLines[2]);
         Frame(mark+new Vector3(.67f,1.57f,1.14f),mark+Vector3.up*1.55f,29);
         yield return SpokenLine(talkNames[3],talkLines[3]);
@@ -102,6 +104,7 @@ public partial class TulayGame
     IEnumerator BridgeShot()
     {
         stage=Stage.Bridge;
+        FilmCue(Sound.Tingin);
         var bridge=TulayWorld.MapPosition(new Vector3(58,1.7f,49));
         var mark=markActor.transform;
         var turn=mark.rotation;
@@ -125,6 +128,7 @@ public partial class TulayGame
         cam.fieldOfView=68;
         Place(Grandparents+new Vector3(.49f,.2f,-7),0);
         stage=Stage.Home; SaveCheckpoint(3); RefreshItems();
+        Theme(Sound.Anino,2.15f);
         yield return Fade(0,1);
         cinematic=false; Lock(true);
     }

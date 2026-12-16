@@ -36,6 +36,7 @@ public partial class TulayGame
             Place(Grandparents+new Vector3(.49f,.2f,-7),0);
         }
         else stage=Stage.Meal;
+        Theme(stage==Stage.Home ? Sound.Anino : stage==Stage.Johann ? Sound.Bulong : Sound.PagUwi);
         LoadInventory(resume);
         SaveCheckpoint(Mathf.Max(1,checkpoint));
         Lock(true);
