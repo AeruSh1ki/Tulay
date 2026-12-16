@@ -107,6 +107,8 @@ public partial class TulayGame
     }
     string[] LinesFor(string id)
     {
+        if (id=="Boby" && night) return new[]{"Bukas na ulit, Mark. Magsasara na ako. Ingat sa pag-uwi."};
+        if (residentLines.TryGetValue(id,out var line)) return new[]{line};
         switch(id)
         {
             case "Johann": return talkLines;

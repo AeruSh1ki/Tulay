@@ -252,14 +252,14 @@ public partial class TulayGame
         m.Box(-1.39f,.51f,-3.12f,1.73f,.1f,.43f,wood);
         foreach (float x in new[]{-2.08f,-.7f})
             m.Box(x,.28f,-3.12f,.12f,.46f,.38f,wood);
-        var root=m.Build(transform,"Tindahan ni Nena",site,wardrobe.Paint);
+        var root=m.Build(transform,"Tindahan ni Boby",site,wardrobe.Paint);
         Solid(root,new Vector3(0,-.12f,-1.7f),new Vector3(5.6f,.34f,7.4f));
         Solid(root,new Vector3(0,1.55f,0),new Vector3(4.5f,3,2.6f));
         Solid(root,new Vector3(1.75f,.32f,-1.8f),new Vector3(.64f,.54f,.44f));
         Solid(root,new Vector3(-1.39f,.3f,-3.12f),new Vector3(1.73f,.5f,.43f));
         foreach (int side in new[]{-1,1})
             Solid(root,new Vector3(2.15f*side,1.52f,-2.47f),new Vector3(.12f,3.1f,.12f));
-        PaintedSign(root,new Vector3(0,2.68f,-2.66f),"NENA'S  SARI-SARI  STORE",4.05f);
+        PaintedSign(root,new Vector3(0,2.68f,-2.66f),"BOBY'S  SARI-SARI  STORE",4.05f);
         PaintedSign(root,new Vector3(0,.65f,-1.33f),"LOAD  •  TUBIG  •  YELO",2.45f);
         PaintedSign(root,new Vector3(0,.34f,-1.33f),"<  COURT        TULAY  >",2.2f);
         StreetLamp(site+new Vector3(0,2.28f,-1.97f));

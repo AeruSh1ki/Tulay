@@ -90,6 +90,7 @@ public partial class TulayGame : MonoBehaviour
         johannTarget=InteractionTarget("Johann",Johann+Vector3.up*.9f,new Vector3(.8f,1.8f,.8f));
         RegisterConversation("Johann",johannActor,johannTarget);
         SpawnNeighbors();
+        SpawnResidents();
         villageLife=gameObject.AddComponent<TulayVillageLife>();
         villageLife.Initialize();
         bedTarget=InteractionTarget("Bed",Grandparents+new Vector3(-2,.92f,1),new Vector3(2.2f,.4f,3));
@@ -350,7 +351,8 @@ public partial class TulayGame : MonoBehaviour
             return;
         }
         if (HandleFurniture()) return;
-        if (LookingAt(storeCounter, 3.2f))
+        var person=FindConversation();
+        if (person==null && LookingAt(storeCounter, 3.2f))
         {
             offerMeal = false;
             prompt = night ? "Sarado na ang tindahan" : "Tingnan ang karatula";
@@ -360,7 +362,6 @@ public partial class TulayGame : MonoBehaviour
             }
             return;
         }
-        var person=FindConversation();
         int pickup=person==null?FindItem():-1;
         if(person!=null) prompt="Kausapin si "+person.Display;
         if(pickup>=0) prompt="Kunin ang "+itemNames[pickup].ToLowerInvariant();
