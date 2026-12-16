@@ -152,6 +152,6 @@ public partial class TulayGame
                 m.Box(x-s*1.16f,5.524f,z,.61f,.115f,.337f,0xffdb94,0,248);
             }
         }
-        m.Build(transform,"Nagas • ilaw sa tulay",TulayWorld.MapPosition(new Vector3(58,BridgeRise,49)),wardrobe.Paint);
+        m.Build(transform,"Nagas • ilaw sa tulay",TulayWorld.MapPosition(new Vector3(58,DeckY-.66f,49)),wardrobe.Paint);
     }
 }

@@ -115,6 +115,25 @@ public partial class TulayGame
         Block(-2,6,0,2);
         Block(8,9,-2,2);
         Block(-3,-1,-2,-1);
+        // Low green plots just below the approach, visible from the bus stop.
+        var terraces=new TulayDetailMesh();
+        for(int j=0;j<4;j++)
+        {
+            float x=40.7f*scale,z=(-27+j*11)*scale;
+            int green=j%2==0?0x7e9d39:0x689033;
+            terraces.Box(x,-.095f,z,13.2f*scale,.19f,10.76f*scale,green);
+            terraces.Box(x,.015f,z+5.44f*scale,13.3f*scale,.21f,.29f,0x887c45);
+            for(int k=0;k<34;k++)
+            {
+                var a=new Vector3(x+(k-16.5f)*.59f,.21f,z-8.2f);
+                var b=a+Vector3.forward*16.4f;
+                var edge=new Vector3(.26f,-.21f,0);
+                terraces.Panel(a+edge,a,b,b+edge,green+0x0e0b02,0);
+                edge.x=-edge.x;
+                terraces.Panel(a,a+edge,b+edge,b,green-0x121004,0);
+            }
+        }
+        terraces.Build(transform,"Palayan • below the turnoff",Vector3.zero,canopy);
         // Broken belts of trees beyond the fields soften the flat horizon.
         for(int side=0;side<3;side++)
         {

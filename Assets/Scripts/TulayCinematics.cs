@@ -107,7 +107,7 @@ public partial class TulayGame
     {
         stage=Stage.Bridge;
         FilmCue(Sound.Tingin);
-        var bridge=TulayWorld.MapPosition(new Vector3(58,1.7f + BridgeRise,49));
+        var bridge=TulayWorld.MapPosition(new Vector3(58,DeckY+1.04f,49));
         var mark=markActor.transform;
         var turn=mark.rotation;
         var toward=Quaternion.LookRotation(Vector3.ProjectOnPlane(bridge-mark.position,Vector3.up));
@@ -123,7 +123,7 @@ public partial class TulayGame
 
         // Cut back down the sight line. For a moment the bridge is watching them.
         if(knockClip!=null) effects.PlayOneShot(knockClip,.58f);
-        yield return Dolly(new Vector3(97.1f,3.1f + BridgeRise,59),new Vector3(97.05f,2.9f + BridgeRise,58),
+        yield return Dolly(new Vector3(97.1f,DeckY+2.44f,59),new Vector3(97.05f,DeckY+2.24f,58),
             Johann+new Vector3(-1,1.33f,0),7.2f,2.25f);
         yield return Fade(1,.65f);
         markActor.SetActive(false);

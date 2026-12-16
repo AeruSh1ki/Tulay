@@ -11,7 +11,7 @@ Shader "Tulay/Spillway sky"
             #pragma fragment frag
             #pragma multi_compile_local __ RIVER
             #include "UnityCG.cginc"
-            float _TulayNight, _TulayRain;
+            float _TulayNight, _TulayRain, _TulayDusk;
             struct Out { float4 clip:SV_POSITION; float3 ray:TEXCOORD0; };
 
             Out vert(float4 p:POSITION)
@@ -72,14 +72,14 @@ Shader "Tulay/Spillway sky"
                 float2 p=d.xz*2.5/(.13+height)+_Time.y*float2(.009,.002);
                 half cover=cloud(p)*.56+cloud(p*2.65)*.29+cloud(p*7.9)*.15;
                 half thick=smoothstep(.33,.72,cover)*smoothstep(.01,.17,height);
-                half3 horizon=lerp(half3(.91,.65,.405),half3(.18,.25,.29),_TulayNight);
-                half3 zenith=lerp(half3(.21,.305,.365),half3(.017,.031,.068),_TulayNight);
+                half3 horizon=lerp(lerp(half3(.78,.85,.91),half3(.91,.65,.405),_TulayDusk),half3(.18,.25,.29),_TulayNight);
+                half3 zenith=lerp(half3(.21,.46,.71),half3(.017,.031,.068),_TulayNight);
                 half3 sky=lerp(horizon,zenith,smoothstep(-.08,.54,height));
                 float r=length(d-normalize(float3(.245,.212,1)));
                 half disk=1-smoothstep(.026,.028,r);
                 half halo=.017/(.025+r*r*4);
                 sky+=lerp(half3(1,.77,.47),half3(.53,.69,.73),_TulayNight)*(disk+halo);
-                half3 cloudColor=lerp(half3(.93,.735,.55),half3(.17,.24,.29),_TulayNight);
+                half3 cloudColor=lerp(lerp(half3(1.08,1.12,1.14),half3(.93,.735,.55),_TulayDusk),half3(.17,.24,.29),_TulayNight);
                 cloudColor*=1.18-.81*cover;
                 half3 storm=lerp(half3(.38,.43,.46),half3(.08,.12,.15),_TulayNight);
                 return half4(lerp(lerp(sky,cloudColor,thick*.89),storm*(1.25-cover*.65),_TulayRain*.86),1);

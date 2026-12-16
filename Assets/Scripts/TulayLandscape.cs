@@ -101,24 +101,28 @@ public partial class TulayWorld
     void BridgeAndRoad()
     {
         // The highway crosses the river north/south. Rails follow the road edges.
-        Box(new Vector3(58,.19f,-6),new Vector3(10,.68f,87),"686b61",true);
-        Box(new Vector3(58,.19f,95),new Vector3(10,.68f,70),"686b61",true);
-        Box(new Vector3(58,.58f,-6),new Vector3(9,.16f,87),"77766d",true);
-        Box(new Vector3(58,.58f,95),new Vector3(9,.16f,70),"77766d",true);
-        Box(new Vector3(58,.58f,49),new Vector3(10,.16f,25),"77766d",true);
+        const float fill=HighwayHeight+.13f;
+        const float baseY=fill*.5f-.15f;
+        const float slabY=HighwayHeight-.08f;
+        const float paintY=HighwayHeight+.007f;
+        Box(new Vector3(58,baseY,-6),new Vector3(10,fill,87),"686b61",true);
+        Box(new Vector3(58,baseY,95),new Vector3(10,fill,70),"686b61",true);
+        Box(new Vector3(58,slabY,-6),new Vector3(9,.16f,87),"77766d",true);
+        Box(new Vector3(58,slabY,95),new Vector3(9,.16f,70),"77766d",true);
+        Box(new Vector3(58,slabY,49),new Vector3(10,.16f,25),"77766d",true);
         for(int side=-1;side<=1;side+=2)
         {
             float x=58+side*4.8f;
             for(int j=0;j<=8;j++)
-                Box(new Vector3(x,1.3f,37+j*3),new Vector3(.24f,1.15f,.24f),"77776d",true);
-            Box(new Vector3(x,1.57f,49),new Vector3(.19f,.22f,25),"858479",true);
-            Box(new Vector3(x,1.13f,49),new Vector3(.13f,.12f,25),"66675f");
-            Box(new Vector3(58+side*4.15f,.667f,-6),new Vector3(.10f,.012f,85),"a5a18b");
-            Box(new Vector3(58+side*4.15f,.667f,49),new Vector3(.10f,.012f,24),"a5a18b");
+                Box(new Vector3(x,HighwayHeight+.64f,37+j*3),new Vector3(.24f,1.15f,.24f),"77776d",true);
+            Box(new Vector3(x,HighwayHeight+.91f,49),new Vector3(.19f,.22f,25),"858479",true);
+            Box(new Vector3(x,HighwayHeight+.47f,49),new Vector3(.13f,.12f,25),"66675f");
+            Box(new Vector3(58+side*4.15f,paintY,-6),new Vector3(.10f,.012f,85),"a5a18b");
+            Box(new Vector3(58+side*4.15f,paintY,49),new Vector3(.10f,.012f,24),"a5a18b");
         }
         for(int z=-48;z<130;z+=7)
         {
-            float y=.667f;
+            float y=paintY;
             Box(new Vector3(58,y,z),new Vector3(.12f,.012f,2.8f),"a29e89");
         }
         RiverAndRiprap();
@@ -351,13 +355,21 @@ public partial class TulayWorld
         for(int z=0;z<=nz;z++)
             for(int x=0;x<=nx;x++)
             {
-                float wx=-270+x*3f, wz=112+z*3f;
-                float rise=Mathf.SmoothStep(0,1,Mathf.Clamp01((wz-112)/28));
-                float ridge=22+12*Mathf.Sin(wx*.022f+1.2f)+6*Mathf.Sin(wx*.051f-.7f);
-                float depth=Mathf.Exp(-Mathf.Pow((wz-162)/26,2));
-                float detail=(Mathf.PerlinNoise(wx*.035f,wz*.035f)-.45f)*9;
-                vertices.Add(new Vector3(wx,-.4f+rise*depth*(ridge+detail),wz));
-                uv.Add(new Vector2(x/12f,z/10f));
+                // The west face is directly ahead when looking down the village
+                // entrance. Foothills wrap around to the north across the river.
+                float a=Mathf.Lerp(-3.16f,1.04f,x/(float)nx);
+                float r=160+z*3.6f;
+                float west=Mathf.Exp(-Mathf.Pow((a+1.48f)*1.92f,2));
+                float ridge=42+70*west+6*Mathf.Sin(5*a)+3*Mathf.Sin(12*a);
+                float fold=z+2.7f*Mathf.Sin(8*a)+1.4f*Mathf.Cos(15*a);
+                float peak=Mathf.Exp(-Mathf.Pow((fold-29)/9.7f,2));
+                float spur=Mathf.Exp(-Mathf.Pow((fold-14)/6.8f,2));
+                float detail=4*Mathf.Sin(32*a+z*.33f)+2*Mathf.Cos(57*a-z*.62f)
+                    +1.4f*Mathf.Sin(114*a+z*.98f);
+                float rise=Mathf.SmoothStep(0,1,Mathf.Clamp01(z/7f));
+                float h=-1+rise*(ridge*(peak+.31f*spur)+detail);
+                vertices.Add(new Vector3(r*Mathf.Sin(a),h,.84f*r*Mathf.Cos(a)));
+                uv.Add(new Vector2(x/5f,z/6f));
                 if(x<nx && z<nz)
                 {
                     int n=z*(nx+1)+x;

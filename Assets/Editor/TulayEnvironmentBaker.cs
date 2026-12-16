@@ -62,7 +62,7 @@ public static class TulayEnvironmentBaker
                 "Bebe house"=>TulayWorld.BebeHome+Vector3.up*4.5f,
                 "Netnet house"=>TulayWorld.NetnetHome+Vector3.up*4.5f,
                 "Lolo Santor / Lola Puring"=>TulayWorld.GrandparentsHome+Vector3.up*4.5f,
-                "Nagas Bridge"=>new Vector3(58,2,49),
+                "Nagas Bridge"=>new Vector3(58,TulayWorld.HighwayHeight+1.34f,49),
                 "Village road"=>new Vector3(-5,1,31),
                 "Riprap"=>new Vector3(-28,1,35),
                 "River"=>new Vector3(-20,1,49),
@@ -166,7 +166,7 @@ public static class TulayEnvironmentBaker
         Mark("Bebe house",TulayWorld.BebeHome+Vector3.up*4.5f,Color.cyan);
         Mark("Netnet house",TulayWorld.NetnetHome+Vector3.up*4.5f,Color.white);
         Mark("Lolo Santor / Lola Puring",TulayWorld.GrandparentsHome+Vector3.up*4.5f,new Color(1,.25f,.2f));
-        Mark("Nagas Bridge",new Vector3(58,2,49),Color.yellow);
+        Mark("Nagas Bridge",new Vector3(58,TulayWorld.HighwayHeight+1.34f,49),Color.yellow);
         Mark("Village road",new Vector3(-5,1,31),Color.yellow);
         Mark("Riprap",new Vector3(-28,1,35),Color.yellow);
         Mark("River",new Vector3(-20,1,49),Color.cyan);

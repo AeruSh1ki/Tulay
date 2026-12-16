@@ -9,6 +9,8 @@ public partial class TulayWorld : MonoBehaviour
     public static readonly Vector3 GrandparentsHome=new Vector3(-46,0,11);
     public static readonly Vector3 CourtCenter=new Vector3(-20,0,0);
     public const float MapSpread=1.55f;
+    // Elevations are in metres. Only horizontal coordinates use MapSpread.
+    public const float HighwayHeight=4.2f;
     public static Vector3 MapPosition(Vector3 p) => new Vector3(p.x*MapSpread,p.y,p.z*MapSpread);
     public Material skyMaterial;
     readonly Dictionary<string, Material> materials = new Dictionary<string, Material>();

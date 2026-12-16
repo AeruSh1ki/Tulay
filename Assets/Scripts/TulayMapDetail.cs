@@ -115,7 +115,8 @@ public partial class TulayWorld
         }
         return Mathf.Sqrt(best);
     }
-    float AccessHeight(float x) => Mathf.Lerp(.035f,.66f,Mathf.SmoothStep(0,1,Mathf.InverseLerp(38,53.5f,x)));
+    internal static float AccessHeight(float x) =>
+        Mathf.SmoothStep(.035f,HighwayHeight,Mathf.InverseLerp(35,51.5f,x));
 
     void VillageRoad()
     {
@@ -145,7 +146,10 @@ public partial class TulayWorld
             {
                 var q=p+side*offset;v.Add(new Vector3(q.x,height,q.y));
             }
-            V(-2.8f,-.13f);V(-1.65f,y);V(1.65f,y);V(2.8f,-.13f);
+            float mouth=Mathf.SmoothStep(0,1,Mathf.InverseLerp(47,53.5f,p.x));
+            float pavement=1.65f+.94f*mouth;
+            float toe=2.8f+1.52f*Mathf.InverseLerp(.035f,HighwayHeight,y);
+            V(-toe,-.16f);V(-pavement,y);V(pavement,y);V(toe,-.16f);
             for(int k=0;k<4;k++) uv.Add(new Vector2(length/4f,k/3f));
             if(i==points.Count-1) continue;
             for(int k=0;k<3;k++)
@@ -165,7 +169,7 @@ public partial class TulayWorld
         var rv=new List<Vector3>();var ru=new List<Vector2>();var rt=new List<int>();
         for(int i=0;i<points.Count;i++)
         {
-            var p=points[i]; if(p.x>52) break;
+            var p=points[i]; if(p.x>41) break;
             var tangent=(points[Mathf.Min(i+1,points.Count-1)]-points[Mathf.Max(i-1,0)]).normalized;
             var side=new Vector2(-tangent.y,tangent.x);
             for(int track=-1;track<=1;track+=2)

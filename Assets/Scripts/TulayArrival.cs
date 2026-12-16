@@ -4,7 +4,7 @@ using UnityEngine;
 public partial class TulayGame
 {
     const int ArrivalSave = 4, InvitationSave = 5;
-    readonly Vector3 arrivalPoint = TulayWorld.MapPosition(new Vector3(52,.72f,32));
+    readonly Vector3 arrivalPoint = TulayWorld.MapPosition(new Vector3(52,HighwayY+.06f,32));
     readonly GameObject[] hosts = new GameObject[2];
     BoxCollider welcomeTarget;
     float locationOpacity;
@@ -15,7 +15,7 @@ public partial class TulayGame
         var m = new TulayDetailMesh();
         var root=new GameObject("Antonina Line 2828").transform;
         root.SetParent(transform,false);
-        root.position=new Vector3(Crossing.x-3.15f,.66f,47.6f);
+        root.position=new Vector3(Crossing.x-3.15f,HighwayY,47.6f);
         const int white=0xfaf9f1, silver=0xadb5c1, black=0x111724, blue=0x264574;
         const int red=0xd62d21, green=0x00825b, dark=0x063e37, yellow=0xffda17;
         void Label(Vector3 at,string text,float width,int side,Color color)
@@ -182,9 +182,13 @@ public partial class TulayGame
                 float arc=4*u*(1-u);
                 RenderSettings.fogDensity=.0058f;
                 locationOpacity=Mathf.Clamp01(Mathf.Min((t-5.7f)*1.4f,12.4f-t));
-                var eye=Vector3.Lerp(new Vector3(112,41,96),new Vector3(3,25,47),u);
-                var focus=Vector3.Lerp(new Vector3(66,1,53),new Vector3(-31,1,0),u);
-                Frame(eye+new Vector3(-5,6,7)*arc,focus+Vector3.forward*(8*arc),52-6*u);
+                var eye=Vector3.Lerp(new Vector3(112,41,96),new Vector3(13,25,22),u)
+                    +new Vector3(-5,6,7)*arc;
+                var focus=Vector3.Lerp(new Vector3(66,0,53),new Vector3(-31,0,9),u)
+                    +Vector3.forward*(8*arc);
+                // Tilt up after the bridge to frame the western summit above the homes.
+                focus.y=eye.y*Mathf.SmoothStep(.07f,.81f,Mathf.InverseLerp(.09f,.79f,u));
+                Frame(eye,focus,56);
                 flying=true;
                 performance.SetFlyover(true);
             }

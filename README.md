@@ -6,7 +6,7 @@ A first-person Filipino psychological horror prototype set in Purok Spillway, Na
 
 Start a new game to see Mark step off the bus and the aerial view of Nagas, Spillway in 2017. Press Esc to skip the opening. Follow the map to Lolo and Lola’s house and press E to hear their invitation. Then join the family for dinner at Auntie Bebe’s, talk to Johann about Atan and Nine, see the bridge, return home, and sleep through the golden-boat nightmare.
 
-The opening flyover follows the river crossing toward the village store and basketball court. In Play mode, look for nine vegetable gardens on the former house lots, a striped fruit stand opposite the bus stop, and villagers walking the gravel road. Starting a new game resets the existing chapter checkpoint.
+The opening flyover passes the bridge and tilts up toward the western mountains. At the bus stop, face west to see the village below the highway. Follow the concrete turnoff downhill to the store and basketball court. In Play mode, look for nine vegetable gardens on the former house lots, a striped fruit stand opposite the bus stop, and villagers walking the gravel road. Starting a new game resets the existing chapter checkpoint.
 
 ![Supper at Bebe's house](Documentation/Chapter1/Supper.png)
 

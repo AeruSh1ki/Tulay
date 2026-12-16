@@ -27,6 +27,7 @@ public partial class TulayGame
         if (stage == Stage.Visit || stage == Stage.Meal) villageHour = Mathf.Repeat(villageHour + Time.deltaTime / 24,24);
         float daylight = Mathf.Clamp01(Mathf.Min(villageHour-5,19-villageHour)/2);
         float dusk = 1 - Mathf.Abs(2*daylight-1);
+        Shader.SetGlobalFloat("_TulayDusk",dusk);
         SetDark(daylight < .35f);
         weatherTimer -= Time.deltaTime;
         if (weatherTimer <= 0)
@@ -44,8 +45,8 @@ public partial class TulayGame
         sun.transform.rotation = Quaternion.Euler(Mathf.Lerp(48,10+65*Mathf.Sin(arc*Mathf.PI),daylight),
             Mathf.Lerp(-45,Mathf.Lerp(-80,100,arc),daylight),0);
         RenderSettings.ambientLight = Color.Lerp(new Color(.16f,.24f,.29f),new Color(.59f,.53f,.47f),daylight);
-        RenderSettings.fogColor = Color.Lerp(new Color(.13f,.19f,.23f),new Color(.72f,.57f,.41f),daylight);
-        RenderSettings.fogDensity = .008f + rainAmount*.013f;
+        RenderSettings.fogColor = Color.Lerp(new Color(.13f,.19f,.23f),Color.Lerp(new Color(.63f,.72f,.76f),new Color(.72f,.57f,.41f),dusk),daylight);
+        RenderSettings.fogDensity = Mathf.Lerp(.008f,.0052f,daylight) + rainAmount*.013f;
         UpdateRain();
         UpdateHaunting();
     }
@@ -102,7 +103,7 @@ public partial class TulayGame
 
     void UpdateHaunting()
     {
-        Vector3 center = TulayWorld.MapPosition(new Vector3(58,.66f+BridgeRise,49));
+        Vector3 center = TulayWorld.MapPosition(new Vector3(58,DeckY,49));
         Vector3 offset = player.transform.position - center;
         if (!night || Mathf.Abs(offset.x)>31 || Mathf.Abs(offset.z)>45)
         {

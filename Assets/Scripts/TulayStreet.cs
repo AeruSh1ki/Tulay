@@ -3,7 +3,9 @@ using UnityEngine;
 
 public partial class TulayGame
 {
+    const float HighwayY = TulayWorld.HighwayHeight;
     const float BridgeRise = 2f;
+    const float DeckY = HighwayY + BridgeRise;
     const float DeckHalfLength = 12.5f * TulayWorld.MapSpread;
     const float RampRun = 2.8f * TulayWorld.MapSpread;
     readonly List<Light> streetLights = new();
@@ -83,7 +85,7 @@ public partial class TulayGame
         foreach (Transform part in bridge)
         {
             var p = part.localPosition;
-            if (Mathf.Abs(p.x - 58) > 5 || p.z < 36.5f || p.z > 61.5f || p.y < .55f) continue;
+            if (Mathf.Abs(p.x - 58) > 5 || p.z < 36.5f || p.z > 61.5f || p.y < HighwayY-.12f) continue;
             part.localPosition += Vector3.up * BridgeRise;
         }
         float spread = TulayWorld.MapSpread;
@@ -95,7 +97,7 @@ public partial class TulayGame
         foreach (int side in new[] { -1, 1 })
         {
             var rotation = Quaternion.Euler(side * Mathf.Atan2(BridgeRise, run) * Mathf.Rad2Deg, 0, 0);
-            var middle = new Vector3(0, .66f + BridgeRise / 2, side * (edge + run / 2));
+            var middle = new Vector3(0, HighwayY + BridgeRise / 2, side * (edge + run / 2));
             var slab = middle - rotation * Vector3.up * .1f;
             var size = new Vector3(10 * spread, .2f, length);
             m.Box(slab, size, rotation, 0x77766d);
@@ -108,13 +110,106 @@ public partial class TulayGame
             {
                 float x = bank * 4.8f * spread;
                 m.Box(middle + new Vector3(x, .93f, 0), new Vector3(.24f,.19f,length), rotation, 0x87867b);
-                m.Box(x, 1.1f, side * (edge + run), .29f, 1.05f, .29f, 0x76766c);
-                m.Box(x, 1.24f, side * edge, .7f, 2.65f, .82f, 0x67675f);
-                m.Box(x, 1.2f, side * 7, .77f, 2.65f, .88f, 0x64645d);
-                m.Box(x, 2.36f, 0, .55f, .48f, 2 * edge, 0x595b53);
+                Solid(ramp,new Vector3(x,.83f,0),new Vector3(.24f,.56f,length));
+                // Close the triangular gap below each sloping span.
+                var foot=new Vector3(bank*5*spread,HighwayY-.18f,side*edge);
+                m.Triangle(foot,foot+Vector3.up*BridgeRise,foot+Vector3.forward*(side*run),0x686b61);
+                m.Box(x, HighwayY+.44f, side * (edge + run), .29f, 1.05f, .29f, 0x76766c);
+                m.Box(x, DeckY*.5f-.1f, side * edge, .7f, DeckY+.2f, .82f, 0x67675f);
+                m.Box(x, DeckY*.5f-.1f, side * 7, .77f, DeckY+.2f, .88f, 0x64645d);
+                if(side>0) m.Box(x, DeckY-.3f, 0, .55f, .48f, 2 * edge, 0x595b53);
             }
         }
         m.Build(transform, "Nagas • concrete piers and ramps", center, wardrobe.Paint);
+    }
+
+    void HighwayVerge()
+    {
+        const float scale=TulayWorld.MapSpread;
+        var verge=new TulayDetailMesh();
+        var metal=new TulayDetailMesh();
+        var barriers=new GameObject("Highway shoulders").transform;
+        barriers.SetParent(transform,false);
+
+        void Rail(float x,float from,float to)
+        {
+            float z=(from+to)*.5f;
+            float length=to-from;
+            metal.Box(x,HighwayY+.71f,z,.082f,.32f,length,0x959fa4);
+            for(int i=-1;i<=1;i++)
+                metal.Box(x,HighwayY+.71f+i*.13f,z,.129f,.064f,length,0xd0d2cc);
+            int count=Mathf.CeilToInt(length/2.9f);
+            for(int i=0;i<=count;i++)
+            {
+                float at=Mathf.Lerp(from,to,i/(float)count);
+                metal.Box(x,HighwayY+.39f,at,.14f,.97f,.13f,0x656966);
+                metal.Box(x,HighwayY+.87f,at,.15f,.06f,.108f,0xe8ae44,0,70);
+            }
+            Solid(barriers,new Vector3(x,HighwayY+.426f,z),new Vector3(.15f,.91f,length));
+        }
+
+        void Bank(int side,float from,float to)
+        {
+            float x=Crossing.x+side*5*scale;
+            float dz=(to-from)*scale;
+            float z=(from+to)*.5f*scale;
+            float run=side<0?4.65f:1.75f;
+            float drop=HighwayY+.2f;
+            var rotation=Quaternion.Euler(0,0,-side*Mathf.Atan2(drop,run)*Mathf.Rad2Deg);
+            var center=new Vector3(x+side*run*.5f,HighwayY-.03f-drop*.5f,z);
+            var slab=center-rotation*Vector3.up*.09f;
+            var size=new Vector3(Mathf.Sqrt(run*run+drop*drop),.18f,dz);
+            verge.Box(slab,size,rotation,0x66733e);
+            var slope=new GameObject("Grassed bank").transform;
+            slope.SetParent(barriers,false);
+            slope.SetPositionAndRotation(slab,rotation);
+            Solid(slope,Vector3.zero,size);
+            // Break up the long embankment with clusters of cogon.
+            for(int i=0;i<dz*3;i++)
+            {
+                float across=Mathf.PerlinNoise(i*.53f,7)-.5f;
+                var stem=center+rotation*new Vector3(across*size.x*.94f,0,i/3f-dz*.5f);
+                for(int j=-2;j<=2;j++)
+                {
+                    var tip=stem+new Vector3(side*.17f,.35f+.19f*Mathf.Sin(i+j),j*.12f);
+                    verge.Triangle(stem-Vector3.forward*.052f,stem+Vector3.forward*.052f,tip,
+                        j%2==0?0x86903f:0x536832);
+                }
+            }
+        }
+
+        Bank(-1,-49.5f,28);
+        Bank(1,-49.5f,37.5f);
+        Bank(-1,60,130);
+        Bank(1,60,130);
+        Rail(53.24f*scale,-38*scale,28.65f*scale);
+        Rail(62.76f*scale,-38*scale,33.7f*scale);
+        foreach(float edge in new[]{53.24f,62.76f})
+            Rail(edge*scale,64.3f*scale,107*scale);
+
+        // Index the four vertices per cross-section of VillageRoad, so the
+        // concrete and verges stay aligned with the walkable road collider.
+        var road=world.transform.Find("Land/Village road to tulay");
+        if(road)
+        {
+            var mesh=road.GetComponent<MeshFilter>().sharedMesh;
+            if(mesh.isReadable)
+            {
+                var v=mesh.vertices;
+                Vector3 At(int i) => road.TransformPoint(v[i])+Vector3.up*.016f;
+                for(int i=0;i+7<v.Length;i+=4)
+                {
+                    if(v[i+1].x<35) continue;
+                    verge.Panel(At(i),At(i+1),At(i+5),At(i+4),0x75833e,0);
+                    verge.Panel(At(i+2),At(i+3),At(i+7),At(i+6),0x768844,0);
+                    if(v[i+1].x<41) continue;
+                    metal.Panel(At(i+1),At(i+2),At(i+6),At(i+5),0xb8ac95,0);
+                    if(i%12==0) metal.Beam(At(i+1),At(i+2),.024f,0x766e62);
+                }
+            }
+        }
+        verge.Build(barriers,"Grassy highway verges",Vector3.zero,canopy);
+        metal.Build(barriers,"Galvanized rails and concrete turnoff",Vector3.zero,wardrobe.Paint);
     }
 
     void StreetLamp(Vector3 position)
@@ -133,6 +228,7 @@ public partial class TulayGame
 
     void DressStreet()
     {
+        HighwayVerge();
         var m = new TulayDetailMesh();
         Vector3 previous = Vector3.zero;
         var road = new[] { new Vector2(-53, 10), new Vector2(-42, 6.7f), new Vector2(-30, 10.5f),

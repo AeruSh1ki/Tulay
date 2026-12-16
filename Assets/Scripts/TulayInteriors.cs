@@ -2,7 +2,7 @@ using UnityEngine;
 
 public partial class TulayGame
 {
-    Material canopy, treeBark;
+    Material canopy, treeBark, highlands;
 
     void DressSpillway()
     {
@@ -10,6 +10,7 @@ public partial class TulayGame
         var reading = Grandparents+new Vector3(-.34f,1.45f,2);
         var yard = Johann+new Vector3(1,2.48f,-.85f);
         Shader.SetGlobalFloat("_TulayNight",0);
+        Shader.SetGlobalFloat("_TulayDusk",0);
         Shader.SetGlobalVector("_DinnerLight",supper);
         Shader.SetGlobalVector("_BedroomLight",reading);
         Shader.SetGlobalVector("_YardLight",yard);
@@ -34,6 +35,12 @@ public partial class TulayGame
         canopy.EnableKeyword("CANOPY");
         foliageGrain=FoliageGrain();
         canopy.mainTexture=foliageGrain;
+        var ridge=world.transform.Find("Distant mountains/Mountain ridge");
+        if(ridge)
+        {
+            highlands=new Material(Resources.Load<Shader>("TulayHighlands")) {mainTexture=foliageGrain};
+            ridge.GetComponent<Renderer>().sharedMaterial=highlands;
+        }
         treeBark=new Material(wardrobe.Paint);
         treeBark.EnableKeyword("BARK");
         TulayTrees.Plant(world.transform.Find("Coconut trees"),treeBark,canopy);

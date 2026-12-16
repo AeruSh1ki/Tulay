@@ -110,7 +110,7 @@ public partial class TulayGame
     static float RoadHeight(float z)
     {
         float runoff = Mathf.Abs(z-Crossing.z)-DeckHalfLength;
-        return .66f + BridgeRise * Mathf.Clamp01(1-runoff/RampRun);
+        return HighwayY + BridgeRise * Mathf.Clamp01(1-runoff/RampRun);
     }
 
     static void PositionCar(Vehicle car, float z)

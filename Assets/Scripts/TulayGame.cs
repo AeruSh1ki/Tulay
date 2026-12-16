@@ -62,7 +62,7 @@ public partial class TulayGame : MonoBehaviour
         RenderSettings.fog=true; RenderSettings.fogMode=FogMode.ExponentialSquared;
         runtimeSky=new Material(Resources.Load<Shader>("TulaySky"));
         RenderSettings.skybox=runtimeSky;
-        RenderSettings.fogDensity=.0085f; RenderSettings.fogColor=new Color(.72f,.57f,.41f);
+        RenderSettings.fogDensity=.0052f; RenderSettings.fogColor=new Color(.63f,.72f,.76f);
         var lightObj=new GameObject("Sun"); sun=lightObj.AddComponent<Light>();
         sun.type=LightType.Directional; sun.intensity=1.15f; sun.color=new Color(1f,.77f,.53f);
         lightObj.transform.rotation=Quaternion.Euler(24,-35,0);
