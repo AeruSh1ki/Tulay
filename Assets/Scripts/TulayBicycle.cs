@@ -5,6 +5,9 @@ public partial class TulayGame
     const float BikeRadius=.337f, BikeAxle=.545f;
     Transform bicycle, frontFork, frontWheel, rearWheel, crank, kickstand;
     BoxCollider bicycleTarget;
+    Transform motorcycle;
+    BoxCollider motorcycleTarget;
+    bool ridingMotorcycle;
     bool riding;
     float bicycleSpeed, steering, bikeGrade;
     readonly Collider[] bikeSpace=new Collider[12];
@@ -24,6 +27,13 @@ public partial class TulayGame
         bicycleTarget.size=new Vector3(.72f,1.18f,1.8f);
         bicycleTarget.isTrigger=true;
         FitBicycle(site,bicycle.forward,true);
+        motorcycle=Instantiate(bicycle,TulayWorld.MapPosition(TulayWorld.NetnetHome)+new Vector3(2.6f,0,-5.6f),Quaternion.Euler(0,18,0));
+        motorcycle.name="Motorsiklo ni Mark";
+        motorcycleTarget=motorcycle.gameObject.AddComponent<BoxCollider>();
+        motorcycleTarget.center=new Vector3(0,.62f,0);
+        motorcycleTarget.size=new Vector3(.9f,1.25f,1.85f);
+        motorcycleTarget.isTrigger=true;
+        AddMotorcycleBody(motorcycle);
     }
 
     bool BikeGround(Vector3 point,out float height)
@@ -71,12 +81,14 @@ public partial class TulayGame
 
     bool OfferBicycle()
     {
-        if((bicycle.position-player.transform.position).sqrMagnitude>16 ||
-            !LookingAt(bicycleTarget,2.85f)) return false;
+        bool nearBike=(bicycle.position-player.transform.position).sqrMagnitude<=16 && LookingAt(bicycleTarget,2.85f);
+        bool nearMotor=motorcycle && (motorcycle.position-player.transform.position).sqrMagnitude<=16 && LookingAt(motorcycleTarget,2.85f);
+        if(!nearBike && !nearMotor) return false;
+        var target=nearMotor?motorcycleTarget:bicycleTarget;
         offerMeal=false;
-        prompt="Sumakay sa bisikleta";
+        prompt=nearMotor?"Sumakay sa motorsiklo":"Sumakay sa bisikleta";
         if(!Input.GetKeyDown(KeyCode.E) && !Input.GetMouseButtonDown(0)) return true;
-        var foot=bicycle.position;
+        var foot=target.transform.position;
         if(!controller.isGrounded || !BikeGround(foot,out float height) ||
             !BikeSpaceClear(new Vector3(foot.x,height,foot.z)))
         {
@@ -84,10 +96,18 @@ public partial class TulayGame
             return true;
         }
         foot.y=height+.035f;
+        ridingMotorcycle=nearMotor;
+        bicycle=target.transform;
+        frontFork=bicycle.Find("Manibela");
+        frontWheel=bicycle.Find("Manibela/Gulong");
+        rearWheel=bicycle.Find("Gulong");
+        crank=bicycle.Find("Pedal");
+        kickstand=bicycle.Find("Tukod");
         Place(foot,bicycle.eulerAngles.y);
         riding=true;
-        bicycleTarget.enabled=false;
-        kickstand.gameObject.SetActive(false);
+        bicycleTarget.enabled=!ridingMotorcycle;
+        motorcycleTarget.enabled=false;
+        if(kickstand) kickstand.gameObject.SetActive(false);
         bicycleSpeed=steering=0;
         pitch=10;
         view.localPosition=new Vector3(0,1.54f,-.17f);
@@ -117,8 +137,9 @@ public partial class TulayGame
             steering=0;
             frontFork.localRotation=Quaternion.identity;
             FitBicycle(origin,player.transform.forward,true);
-            kickstand.gameObject.SetActive(true);
-            bicycleTarget.enabled=true;
+            if(kickstand) kickstand.gameObject.SetActive(true);
+            bicycleTarget.enabled=!ridingMotorcycle;
+            motorcycleTarget.enabled=ridingMotorcycle;
             Place(foot,yaw);
             Cue();
             return;
@@ -136,7 +157,8 @@ public partial class TulayGame
         float dt=Time.deltaTime;
         bool brake=Input.GetKey(KeyCode.Space) || Input.GetAxisRaw("Vertical")<0;
         bool pedal=!brake && Input.GetAxisRaw("Vertical")>0;
-        float limit=Input.GetKey(KeyCode.LeftShift)?9.5f:7.4f;
+        float limit=ridingMotorcycle?(Input.GetKey(KeyCode.LeftShift)?15.5f:12.5f):
+            (Input.GetKey(KeyCode.LeftShift)?9.5f:7.4f);
         float change=brake?-13:(pedal?3.65f:-1.28f)-6*Mathf.Sin(bikeGrade*Mathf.Deg2Rad);
         bicycleSpeed=Mathf.Clamp(bicycleSpeed+change*dt,0,10);
         if(pedal && bicycleSpeed>limit) bicycleSpeed=Mathf.MoveTowards(bicycleSpeed,limit,5*dt);
@@ -169,5 +191,16 @@ public partial class TulayGame
         rearWheel.Rotate(Vector3.right,degrees,Space.Self);
         if(pedal) crank.Rotate(Vector3.right,degrees*.43f,Space.Self);
         view.localRotation=Quaternion.Euler(pitch-bikeGrade*.55f,0,-steering*bicycleSpeed*.25f);
+    }
+
+    void AddMotorcycleBody(Transform root)
+    {
+        var mesh=new TulayDetailMesh();
+        mesh.Box(0,.72f,.05f,.72f,.42f,1.18f,0x7b3029);
+        mesh.Box(0,1.02f,-.38f,.54f,.16f,.72f,0x27292b);
+        mesh.Box(0,1.05f,.43f,.18f,.44f,.18f,0xe0b34d);
+        mesh.Box(0,1.36f,.48f,.42f,.06f,.08f,0x252628);
+        mesh.Round(0,.96f,1.05f,.16f,.09f,.16f,0xffe3a0,1,10,145);
+        mesh.Build(root,"Motorsiklo body kit",Vector3.zero,wardrobe.Paint);
     }
 }

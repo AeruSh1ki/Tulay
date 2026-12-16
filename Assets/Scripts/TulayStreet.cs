@@ -372,6 +372,12 @@ public partial class TulayGame
         Solid(root,new Vector3(-1.39f,.3f,-3.12f),new Vector3(1.73f,.5f,.43f));
         foreach (int side in new[]{-1,1})
             Solid(root,new Vector3(2.15f*side,1.52f,-2.47f),new Vector3(.12f,3.1f,.12f));
+        var signFrame=new TulayDetailMesh();
+        signFrame.Box(-2.08f,2.68f,-2.67f,.09f,.62f,.08f,0x4a2d22);
+        signFrame.Box(2.08f,2.68f,-2.67f,.09f,.62f,.08f,0x4a2d22);
+        signFrame.Box(0,2.98f,-2.67f,4.25f,.09f,.08f,0x4a2d22);
+        signFrame.Box(0,2.38f,-2.67f,4.25f,.09f,.08f,0x4a2d22);
+        signFrame.Build(root,"Boby sign frame",Vector3.zero,wardrobe.Paint);
         PaintedSign(root,new Vector3(0,2.68f,-2.66f),"BOBY'S  SARI-SARI  STORE",4.05f);
         PaintedSign(root,new Vector3(0,.65f,-1.33f),"LOAD  •  TUBIG  •  YELO",2.45f);
         PaintedSign(root,new Vector3(0,.34f,-1.33f),"<  COURT        TULAY  >",2.2f);
