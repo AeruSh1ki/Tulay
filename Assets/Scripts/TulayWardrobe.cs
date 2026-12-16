@@ -8,15 +8,27 @@ internal sealed class TulayWardrobe
     readonly Dictionary<Material,Material> fabrics = new();
     public readonly Material Paint = new Material(Resources.Load<Shader>("TulayPaint"));
 
+    readonly List<Material> residentMaterials = new();
+
     public void Dispose()
     {
         foreach (var fabric in fabrics.Values) Object.Destroy(fabric);
+        foreach (var material in residentMaterials) Object.Destroy(material);
         Object.Destroy(Paint);
     }
 
-    public void Fit(Transform actor, Transform head, Transform chest, Transform shoulder)
+    static int ShirtColor(string name) => name switch
+        {
+            "Lolo_Santor" => 0xb5a78b, "Lola_Puring" => 0xb09b80, "Bebe" => 0x939398,
+            "Netnet" => 0x915847, "Sho" => 0x626445, "Padang" => 0x536075,
+            "Johann" => 0x754447, "Ivan" => 0xa78642, "Cynna" => 0x8e748c,
+            "Daniel" => 0x53677a, "David" => 0x995744, "Danica" => 0x69856d, _ => 0x385a60
+        };
+
+    public void Fit(Transform actor, Transform head, Transform chest, Transform shoulder, TulayResidentLook look)
     {
         if (head == null || chest == null || shoulder == null) return;
+        string name = actor.name;
         foreach (var renderer in actor.GetComponentsInChildren<SkinnedMeshRenderer>())
         {
             var slots = renderer.sharedMaterials;
@@ -32,6 +44,13 @@ internal sealed class TulayWardrobe
                     if (portrait) surface.SetColor("_Skin",new Color(.61f,.405f,.297f));
                     fabrics.Add(source,surface);
                 }
+                if (look != null && (source.name.StartsWith("Face_") ||
+                    source.name == "Color_" + ShirtColor(name).ToString("x6")))
+                {
+                    surface = new Material(surface);
+                    residentMaterials.Add(surface);
+                    look.Customize(surface,source.name.StartsWith("Face_"));
+                }
                 slots[i] = surface;
             }
             renderer.sharedMaterials = slots;
@@ -46,17 +65,10 @@ internal sealed class TulayWardrobe
         }
 
         var shirt = new TulayDetailMesh();
-        string name = actor.name;
         bool child = scale < .85f;
         bool floral = name is "Lola_Puring" or "Cynna" or "Danica";
         bool formal = name is "Bebe" or "Netnet" or "Lolo_Santor" or "Sho";
-        int cloth = name switch
-        {
-            "Lolo_Santor" => 0xb5a78b, "Lola_Puring" => 0xb09b80, "Bebe" => 0x939398,
-            "Netnet" => 0x915847, "Sho" => 0x626445, "Padang" => 0x536075,
-            "Johann" => 0x754447, "Ivan" => 0xa78642, "Cynna" => 0x8e748c,
-            "Daniel" => 0x53677a, "David" => 0x995744, "Danica" => 0x69856d, _ => 0x385a60
-        };
+        int cloth = look?.Cloth ?? ShirtColor(name);
         for(int s=-1;s<=1;s+=2)
             shirt.Round(.181f*s*width,1.354f,0,.065f*width,.051f,.064f,cloth,-1,12);
         int piping = name switch
@@ -65,6 +77,7 @@ internal sealed class TulayWardrobe
             "Lola_Puring" => 0x794551, "Johann" => 0xf1c988, "Sho" => 0xd8c593,
             "David" => 0x7a392f, "Daniel" => 0xb7c5c1, _ => 0xf0ddac
         };
+        if (look!=null) piping=look.Trim;
         shirt.Round(0,1.416f,0,.103f*width,.012f,.088f,piping,.88f,16);
         if (formal)
         {
@@ -121,7 +134,7 @@ internal sealed class TulayWardrobe
             shirt.Round(-.08f,1.29f,.108f,.031f,.031f,.008f,piping,1,8);
             shirt.Box(-.08f,1.29f,.119f,.055f,.012f,.005f,0x474844);
         }
-        FitPiece(shirt,"Stitching",chest);
+
 
         var hair = new TulayDetailMesh();
         float ear = child ? .127f : .108f;
@@ -153,6 +166,8 @@ internal sealed class TulayWardrobe
                     new Vector3(x+.026f*side,1.634f+.011f*(i%3),.101f-.007f*Mathf.Abs(i-2)),0x241c18);
             }
         }
+        look?.Fit(actor,head,hair,shirt,scale);
+        FitPiece(shirt,"Stitching",chest);
         FitPiece(hair,"Hair and accessories",head);
     }
 }

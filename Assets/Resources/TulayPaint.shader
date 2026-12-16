@@ -3,6 +3,9 @@ Shader "Tulay/Painted detail"
     Properties
     {
         _MainTex ("Fabric or portrait", 2D) = "white" {}
+        _SecondFace ("Secondary portrait", 2D) = "white" {}
+        _Features ("Portrait blend and proportions", Vector) = (0,0,0,0)
+        _ResidentCloth ("Resident fabric", Color) = (0,0,0,0)
         _Tint ("Tint", Color) = (1,1,1,1)
         _Skin ("Portrait edge", Color) = (.65,.42,.29,1)
     }
@@ -18,7 +21,8 @@ Shader "Tulay/Painted detail"
             #pragma multi_compile_fog
             #pragma multi_compile_local __ FABRIC PORTRAIT CANOPY WINDOW BARK
             #include "UnityCG.cginc"
-            sampler2D _MainTex;
+            sampler2D _MainTex, _SecondFace;
+            float4 _Features, _ResidentCloth;
             float4 _Tint, _Skin;
             float3 _DinnerLight, _BedroomLight, _YardLight;
             float _TulayNight;
@@ -86,8 +90,18 @@ Shader "Tulay/Painted detail"
             {
                 half3 c = i.color;
                 #if defined(FABRIC) || defined(PORTRAIT)
-                    half3 tex = tex2D(_MainTex,i.uv).rgb;
+                    float2 portraitUV = i.uv;
                     #if defined(PORTRAIT)
+                        portraitUV.x += (i.uv.x-.5)*_Features.y*saturate(1-abs(i.uv.y-.52)*4);
+                        portraitUV.y += _Features.z*sin(i.uv.y*6.283)*.32;
+                    #endif
+                    half3 tex = tex2D(_MainTex,portraitUV).rgb;
+                    #if defined(FABRIC)
+                        half grain = dot(tex,half3(.3,.59,.11));
+                        tex = lerp(tex,_ResidentCloth.rgb*(.86+.49*grain),_ResidentCloth.a);
+                    #endif
+                    #if defined(PORTRAIT)
+                        tex = lerp(tex,tex2D(_SecondFace,portraitUV).rgb,_Features.x);
                         // Blend before the photo backdrop reaches the jaw or temple.
                         half width = lerp(.205,.345,smoothstep(.04,.36,i.uv.y));
                         half mask = 1-smoothstep(width-.085,width,abs(i.uv.x-.5));

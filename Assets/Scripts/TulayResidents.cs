@@ -61,7 +61,7 @@ public partial class TulayGame
 
     void Resident(string label,string model,string line,Vector3 position,Quaternion rotation)
     {
-        var actor = TulayCharacters.Spawn(model,position,rotation,wardrobe);
+        var actor = TulayCharacters.Spawn(model,position,rotation,wardrobe,look:TulayResidentLook.Catalog[label]);
         actor.name = label;
         RegisterConversation(label,actor);
         residentLines.Add(label,line);

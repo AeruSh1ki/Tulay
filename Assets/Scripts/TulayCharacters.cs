@@ -4,7 +4,7 @@ using UnityEngine.Playables;
 
 public static class TulayCharacters
 {
-    internal static GameObject Spawn(string character, Vector3 position, Quaternion rotation, TulayWardrobe wardrobe=null, bool seated=false)
+    internal static GameObject Spawn(string character, Vector3 position, Quaternion rotation, TulayWardrobe wardrobe=null, bool seated=false, TulayResidentLook look=null)
     {
         var model=Resources.Load<GameObject>("Characters/"+character);
         if(model==null)
@@ -18,7 +18,7 @@ public static class TulayCharacters
         var chest=FindBone(instance.transform,"Chest");
         var right=FindBone(instance.transform,"UpperArm_R");
         var left=FindBone(instance.transform,"UpperArm_L");
-        wardrobe?.Fit(instance.transform,head,chest,right);
+        wardrobe?.Fit(instance.transform,head,chest,right,look);
         if(head!=null && wardrobe!=null) instance.AddComponent<TulayGaze>().Initialize(head);
         var animator=instance.GetComponentInChildren<Animator>();
         if(animator==null) animator=instance.AddComponent<Animator>();
