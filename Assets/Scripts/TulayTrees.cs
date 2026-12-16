@@ -41,13 +41,12 @@ internal static class TulayTrees
                 var leaves = new TulayDetailMesh();
                 int variantSeed=random.Next();
                 var shape=new System.Random(variantSeed);
-                if (kind==Species.Mango) Mango(wood,leaves,shape);
+                var distant = new TulayDetailMesh();
+                if (kind==Species.Mango) Mango(wood,leaves,distant,shape);
                 else Palm(wood,leaves,shape,kind==Species.Papaya);
                 wood.Build(model,"Trunk and limbs",Vector3.zero,bark);
                 leaves.Build(model,"Crown",Vector3.zero,foliage);
-                var distant = new TulayDetailMesh();
-                if (kind==Species.Mango) Mango(distant,distant,new System.Random(variantSeed),true);
-                else Palm(distant,distant,new System.Random(variantSeed),kind==Species.Papaya,true);
+                if (kind!=Species.Mango) Palm(distant,distant,new System.Random(variantSeed),kind==Species.Papaya,true);
                 distant.Build(model,"Distant tree",Vector3.zero,foliage);
                 variants.Add(key,model);
             }
@@ -72,7 +71,7 @@ internal static class TulayTrees
             model.localScale = new Vector3(width/TulayWorld.MapSpread,trunk.localScale.y/reference,width/TulayWorld.MapSpread);
             var lod = model.gameObject.AddComponent<LODGroup>();
             lod.SetLODs(new[] {
-                new LOD(.13f,new Renderer[]{model.GetChild(0).GetComponent<Renderer>(),model.GetChild(1).GetComponent<Renderer>()}),
+                new LOD(.10f,new Renderer[]{model.GetChild(0).GetComponent<Renderer>(),model.GetChild(1).GetComponent<Renderer>()}),
                 new LOD(0,new Renderer[]{model.GetChild(2).GetComponent<Renderer>()})
             });
             lod.RecalculateBounds();
@@ -101,6 +100,7 @@ internal static class TulayTrees
         kept.RemoveRange(palms,grass-palms);
         var ground = Object.Instantiate(source);
         ground.SetTriangles(kept,0);
+        ground.UploadMeshData(true);
         filter.sharedMesh = ground;
         filter.gameObject.AddComponent<TulayOwnedMesh>().Mesh = ground;
         return true;
@@ -142,6 +142,11 @@ internal static class TulayTrees
         for (int i=0;i<rings;i++)
         {
             float a=(float)i/rings,b=(i+1f)/rings;
+            if (far)
+            {
+                Limb(wood,i==0 ? Up*-.26f : Axis(a),Axis(b),Width(a),Width(b),papaya?0x73764a:0x79654f,6);
+                continue;
+            }
             Limb(wood,i==0 ? Up*-.26f : Axis(a),Axis(b-.006f),Width(a),Width(b),papaya?0x73764a:0x79654f);
             Limb(wood,Axis(b-.006f),Axis(b),Width(b)*1.08f,Width(b),papaya?0x555b34:0x514335);
         }
@@ -159,12 +164,12 @@ internal static class TulayTrees
             {
                 var start=crown-Up*i*.045f;
                 var end=start+d*(.76f+i*.052f)+Up*(.72f-i*.087f);
-                Limb(wood,start,end,.028f,.012f,0x819043,5);
                 if (far)
                 {
                     Blade(leaves,start,end+d*.4f,.31f,0x5b7939);
                     continue;
                 }
+                Limb(wood,start,end,.028f,.012f,0x819043,5);
                 for (int j=-4;j<=4;j++)
                     Blade(leaves,end,end+Radial(angle+j*.49f)*(.59f-Mathf.Abs(j)*.062f)-Up*.092f,
                         .101f,i<5?0x779441:0x47682e);
@@ -200,10 +205,11 @@ internal static class TulayTrees
         }
     }
 
-    static void Mango(TulayDetailMesh wood,TulayDetailMesh leaves,System.Random rng,bool far=false)
+    static void Mango(TulayDetailMesh wood,TulayDetailMesh leaves,TulayDetailMesh distant,System.Random rng)
     {
         float R() => (float)rng.NextDouble();
         var fork = new Vector3(.28f,2.3f,-.14f);
+        Limb(distant,Up*-.23f,fork,.37f,.19f,0x5a4532,6);
         Limb(wood,Up*-.23f,Up*.64f,.47f,.27f,0x594630);
         Limb(wood,Up*.64f,fork,.27f,.2f,0x65503a);
         for (int i=0;i<7;i++)
@@ -211,6 +217,10 @@ internal static class TulayTrees
             Vector3 d=Radial(i*2.4f);
             Limb(wood,Up*.49f,d*(.71f+R()*.56f)-Up*.09f,.19f,.035f,0x51432d,6);
             var elbow=fork+d*(.65f+R()*.57f)+Up*(.45f+R()*.76f);
+            var center=i==6 ? fork+Up*2.68f : elbow+d*.65f+Up*.57f;
+            Limb(distant,fork,center,.13f,.04f,0x55402c,4);
+            int shade=i==6 ? 0x617d38 : i%2==0 ? 0x466831 : 0x38572c;
+            distant.Round(center.x,center.y,center.z,1.64f,1.15f,1.62f,shade,-1,7);
             Limb(wood,fork,elbow,.157f,.086f,0x594532);
             for (int j=-1;j<=1;j++)
             {
@@ -220,23 +230,24 @@ internal static class TulayTrees
                 float radius=.67f+R()*.51f;
                 // A shaded interior under irregular sprays keeps the crown dense at distance.
                 var spray = new System.Random(rng.Next());
-                if (far)
-                {
-                    leaves.Round(end.x,end.y,end.z,radius+.27f,.78f*radius,radius+.27f,
-                        j==0?0x496432:0x405c30,-1,6);
-                    continue;
-                }
                 leaves.Round(end.x,end.y,end.z,radius,.72f*radius,radius,0x304929,-1,7);
-                for (int k=0;k<23;k++)
+                for (int k=0;k<17;k++)
                 {
-                    float angle=k*2.4f;
+                    float angle=k*2.4f+j*.57f+i*.31f;
                     float y=(float)spray.NextDouble()*1.8f-.76f;
                     var outward=Radial(angle)*Mathf.Sqrt(Mathf.Max(0,1-y*y));
                     var basePoint=end+(outward*.81f+Up*y*.6f)*radius;
                     var shoot=basePoint+Radial(angle)*.36f+Up*(.25f+y*.19f);
                     int tint=y>.46f?0x688436:y<-.22f?0x38592e:0x506e31;
+                    if (i==6 && y>0) tint+=0x101006;
+                    if (k==0 && j==0 && i<5)
+                    {
+                        var fruit=end-Up*radius*.72f;
+                        wood.Round(fruit.x,fruit.y,fruit.z,.058f,.096f,.057f,0xb19737,-1,6);
+                        wood.Round(fruit.x+.08f,fruit.y+.04f,fruit.z,.053f,.091f,.054f,0x929532,-1,6);
+                    }
                     for (int n=-1;n<=1;n++)
-                        Blade(leaves,basePoint,shoot+Radial(angle+n*.98f)*.31f-Up*(.15f+(float)spray.NextDouble()*.29f),.127f,tint);
+                        Blade(leaves,basePoint,shoot+Radial(angle+n*.98f)*.31f-Up*(.15f+(float)spray.NextDouble()*.29f),.15f,tint);
                 }
             }
         }

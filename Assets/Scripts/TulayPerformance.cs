@@ -10,6 +10,12 @@ public sealed class TulayPerformance : MonoBehaviour
     GameObject rice;
     Transform observer;
     float nextUpdate;
+    readonly System.Collections.Generic.List<GameObject> residents = new();
+
+    public void TrackResident(GameObject resident)
+    {
+        residents.Add(resident);
+    }
 
     public void Initialize(GameObject environment, Transform cameraTransform)
     {
@@ -73,12 +79,20 @@ public sealed class TulayPerformance : MonoBehaviour
     {
         if (details == null || observer == null) return;
         Vector3 position = observer.position;
+        // Only stationary background residents are registered. Leave their
+        // independent interaction targets and all story actors alone.
+        foreach (var resident in residents)
+        {
+            float range = (LowPower ? 36 : 65) + (resident.activeSelf ? 5 : 0);
+            bool visible = (resident.transform.position-position).sqrMagnitude < range*range;
+            if (visible != resident.activeSelf) resident.SetActive(visible);
+        }
         for (int i = 0; i < details.Length; i++)
         {
             var r = details[i];
             if (r == null) continue;
-            r.forceRenderingOff = LowPower &&
-                (r.bounds.center - position).sqrMagnitude > distances[i] * distances[i];
+            bool hide = LowPower && (r.bounds.center-position).sqrMagnitude > distances[i]*distances[i];
+            if (r.forceRenderingOff != hide) r.forceRenderingOff = hide;
         }
     }
 }

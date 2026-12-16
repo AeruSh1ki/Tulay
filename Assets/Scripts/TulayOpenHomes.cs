@@ -101,6 +101,7 @@ public partial class TulayGame
             Solid(hinge,new Vector3(.57f,0,0),new Vector3(1.14f,2.13f,.13f));
             doors.Add(hinge.GetComponent<BoxCollider>(),new SwingDoor { hinge=hinge });
             FurnishHome(home, floor, number);
+            FinishHouse(home,type,floor,number);
         }
         var netnet = homes.Find("Netnet house");
         if (netnet) FurnishHome(netnet,.16f,32);

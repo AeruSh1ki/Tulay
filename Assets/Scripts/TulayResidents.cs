@@ -64,6 +64,7 @@ public partial class TulayGame
         var actor = TulayCharacters.Spawn(model,position,rotation,wardrobe,look:TulayResidentLook.Catalog[label]);
         actor.name = label;
         RegisterConversation(label,actor);
+        performance.TrackResident(actor);
         residentLines.Add(label,line);
     }
 }
