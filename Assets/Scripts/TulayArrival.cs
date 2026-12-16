@@ -10,7 +10,7 @@ public partial class TulayGame
     float locationOpacity;
     bool arriving;
 
-    Transform ProvincialBus()
+    Transform ProvincialBus(Transform[] wheels, out Transform door)
     {
         var m = new TulayDetailMesh();
         var root=new GameObject("Tiwi bus").transform;
@@ -24,30 +24,59 @@ public partial class TulayGame
         m.Box(0,2.23f,-4.44f,2.28f,1.27f,.15f,glass);
         m.Box(0,2.22f,-4.53f,.055f,1.28f,.04f,cream);
         for (int i=0;i<5;i++) m.Box(0,.85f+i*.09f,-4.52f,1.23f,.05f,.04f,glass);
+        const int steel=0xbcb6a6, seal=0x222529;
+        m.Box(0,.56f,-4.54f,2.44f,.18f,.17f,steel);
+        m.Box(0,2.73f,-4.56f,1.32f,.34f,.06f,seal);
+        PaintedSign(root,new Vector3(0,2.73f,-4.602f),"TIWI",.72f);
+        m.Box(0,2.18f,4.52f,2.12f,.91f,.05f,glass);
+        m.Box(0,.55f,4.54f,2.43f,.16f,.15f,steel);
+        m.Box(0,3.11f,.6f,1.93f,.08f,5,seal);
+        m.Box(-.39f,3.36f,.6f,.83f,.42f,1.34f,0x6c4935);
+        m.Box(.43f,3.31f,.45f,.69f,.32f,1.04f,0x536559);
+        int wheelIndex=0;
         foreach (int side in new[]{-1,1})
         {
             float x=side*1.17f;
+            m.Box(side*.95f,3.38f,.6f,.05f,.05f,5,steel);
+            for(int j=0;j<=4;j++) m.Box(side*.95f,3.25f,-1.9f+j*1.25f,.05f,.29f,.05f,steel);
+            m.Box(-.39f,3.36f,.6f+side*.38f,.84f,.44f,.06f,seal);
+            m.Box(.43f,3.31f,.45f+side*.31f,.7f,.34f,.06f,seal);
+            m.Box(side*1.34f,2.53f,-4.33f,.39f,.05f,.05f,steel);
+            m.Box(side*1.51f,2.33f,-4.33f,.18f,.41f,.1f,seal);
+            m.Beam(new Vector3(side*.15f,1.77f,-4.56f),new Vector3(side*.94f,1.98f,-4.56f),.035f,seal);
+            m.Box(side*1.06f,.97f,4.53f,.17f,.34f,.08f,0xba2819,0,120);
             for (int i=0;i<9;i++)
             {
                 if (side<0 && i==1) continue;
                 float z=i-4;
                 m.Box(x,1.77f,z,.1f,2.2f,1,cream);
-                m.Box(x,2.21f,z,.13f,1.06f,.91f,glass);
+                m.Box(x,2.21f,z,.13f,1.06f,.93f,seal);
+                m.Box(x,2.21f,z,.14f,.98f,.85f,glass);
+                m.Box(x,2.47f,z,.15f,.035f,.91f,steel);
+                m.Box(x,.84f,z,.15f,.048f,1,steel);
                 m.Box(x,1.13f,z,.14f,.48f,1,paint);
                 m.Box(x,1.49f,z,.14f,.08f,1,0xd69a32);
             }
             m.Box(side*.91f,1,-4.54f,.38f,.24f,.06f,0xffedb7,0,144);
             foreach (float z in new[]{-1.92f,3.01f})
             {
-                var tire=new TulayDetailMesh();
-                tire.Round(0,0,0,.48f,.15f,.48f,0x242325,1,16);
-                tire.Round(0,0,0,.26f,.16f,.26f,0xa6a295,1,12);
+                var tire=TulayCoachwork.Wheel(.48f,.15f,side,true);
                 var wheel=tire.Build(root,"Bus wheel",Vector3.zero,wardrobe.Paint);
+                wheels[wheelIndex++]=wheel;
                 wheel.localRotation=Quaternion.Euler(0,0,90);
                 wheel.localPosition=new Vector3(x,.48f,z);
             }
         }
         m.Box(-1.36f,.4f,-3,.38f,.12f,.98f,0x555047);
+        m.Box(-1.55f,.46f,-3,.045f,.025f,.97f,0xefaf39);
+        m.Box(-1.16f,1.58f,-3.46f,.05f,1.74f,.05f,steel);
+        var slider=new TulayDetailMesh();
+        slider.Box(0,1.76f,0,.052f,2.18f,.99f,cream);
+        slider.Box(0,2.21f,0,.063f,1.06f,.84f,glass);
+        slider.Box(0,1.13f,0,.063f,.48f,.99f,paint);
+        slider.Box(0,1.49f,0,.063f,.08f,.99f,0xd69a32);
+        slider.Box(-.045f,1.54f,-.37f,.04f,.32f,.04f,steel);
+        door=slider.Build(root,"Sliding door",new Vector3(-1.29f,0,-4),wardrobe.Paint);
         m.Build(root,"Bus • Tiwi",Vector3.zero,wardrobe.Paint);
         return root;
     }
@@ -55,7 +84,8 @@ public partial class TulayGame
     IEnumerator Arrival()
     {
         arriving=cinematic=true;
-        var bus=ProvincialBus();
+        var wheels=new Transform[4];
+        var bus=ProvincialBus(wheels,out var door);
         var mark=markActor.transform;
         var start=bus.position+new Vector3(-.93f,.71f,-3);
         var curb=bus.position+new Vector3(-2.34f,0,-3);
@@ -92,7 +122,13 @@ public partial class TulayGame
                 Frame(Vector3.Lerp(new Vector3(109,64,114),new Vector3(35,101,96),u),
                     Vector3.Lerp(new Vector3(34,0,26),new Vector3(-24,0,0),u),57);
             }
-            if (t>2.5f) bus.position+=Vector3.back*Mathf.Min(12,(t-2.5f)*2)*Time.deltaTime;
+            door.localPosition=new Vector3(-1.29f,0,Mathf.SmoothStep(-4,-3,(t-1.8f)/.65f));
+            if (t>2.5f)
+            {
+                float travel=Mathf.Min(12,(t-2.5f)*2)*Time.deltaTime;
+                bus.position+=Vector3.back*travel;
+                foreach (var wheel in wheels) wheel.Rotate(Vector3.left,travel/.48f*Mathf.Rad2Deg,Space.World);
+            }
             fade=Mathf.Clamp01(Mathf.Max(1-t*2,1-Mathf.Abs(t-5)*3,(t-12.45f)*2));
             yield return null;
         }

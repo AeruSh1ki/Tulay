@@ -24,31 +24,7 @@ public partial class TulayGame
 
     Vehicle MakeCar(bool pickup, int direction, float start, int paint)
     {
-        const int glass = 0x25383e, rubber = 0x232325, chrome = 0xb7afa1;
-        var mesh = new TulayDetailMesh();
-        mesh.Box(0,.57f,0,1.78f,.52f,4.3f,paint);
-        mesh.Box(0,.84f,1.47f,1.74f,.09f,1.29f,paint);
-        float rear = pickup ? -.54f : -1.22f;
-        mesh.Box(0,1.11f,(rear+.67f)/2,1.56f,.56f,.67f-rear,glass);
-        mesh.Box(0,1.42f,(rear+.67f)/2,1.65f,.09f,.78f-rear,paint);
-        mesh.Box(new Vector3(0,1.11f,.83f),new Vector3(1.55f,.68f,.08f),Quaternion.Euler(-32,0,0),glass);
-        if (pickup) mesh.Box(0,.84f,-1.37f,1.49f,.04f,1.37f,rubber);
-        else mesh.Box(0,.84f,-1.68f,1.73f,.09f,.9f,paint);
-        foreach (int side in new[]{-1,1})
-        {
-            float x = side*.79f;
-            mesh.Box(x,1.12f,rear,.065f,.56f,.11f,paint);
-            mesh.Box(x,1.12f,.03f,.065f,.56f,.075f,rubber);
-            mesh.Beam(new Vector3(x,.84f,1.02f),new Vector3(x,1.39f,.66f),.067f,paint);
-            mesh.Box(side*.91f,.98f,.65f,.24f,.115f,.18f,rubber);
-            mesh.Box(side*.9f,.71f,.04f,.032f,.04f,.19f,chrome);
-            if (pickup) mesh.Box(side*.824f,.93f,-1.36f,.12f,.24f,1.55f,paint);
-            mesh.Box(side*.62f,.69f,2.16f,.39f,.17f,.04f,0xffe8b2,0,228);
-            mesh.Box(side*.65f,.67f,-2.16f,.32f,.21f,.04f,0xdf301c,0,165);
-            mesh.Box(0,.39f,side*2.15f,1.79f,.13f,.12f,chrome);
-            mesh.Box(0,.48f,side*2.22f,.42f,.14f,.02f,0xe3ded0);
-        }
-        mesh.Box(0,.69f,2.16f,.79f,.2f,.04f,rubber);
+        var mesh = TulayCoachwork.Car(pickup,paint,AxleOffset);
         var car = new Vehicle {
             body = mesh.Build(transform,pickup ? "Pickup" : "Sedan",Vector3.zero,wardrobe.Paint),
             direction = direction, cruise = pickup ? 8 : 9.5f
@@ -56,12 +32,9 @@ public partial class TulayGame
         Solid(car.body,new Vector3(0,.77f,0),new Vector3(1.83f,1.33f,4.35f));
         for (int i=0;i<4;i++)
         {
-            var wheel = new TulayDetailMesh();
-            wheel.Round(0,0,0,.33f,.12f,.33f,rubber,1,16);
-            wheel.Round(0,0,0,.205f,.13f,.205f,chrome,1,12);
-            wheel.Box(0,0,0,.32f,.27f,.048f,0x525256);
+            var wheel = TulayCoachwork.Wheel(.33f,.12f,i%2==0 ? -1 : 1,pickup);
             car.wheels[i] = wheel.Build(car.body,"Gulong",
-                new Vector3(i%2==0 ? -.84f : .84f,.33f,i<2 ? AxleOffset : -AxleOffset),wardrobe.Paint);
+                new Vector3(i%2==0 ? -.87f : .87f,.33f,i<2 ? AxleOffset : -AxleOffset),wardrobe.Paint);
             car.wheels[i].localRotation = Quaternion.Euler(0,0,90);
         }
         car.headlights = new GameObject("Low beams").AddComponent<Light>();
