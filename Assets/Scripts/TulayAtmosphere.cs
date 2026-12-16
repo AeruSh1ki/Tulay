@@ -113,6 +113,7 @@ public partial class TulayGame
         if(strangerSkin!=null) Destroy(strangerSkin);
         wardrobe?.Dispose();
         if(canopy!=null) Destroy(canopy);
+        if(treeBark!=null) Destroy(treeBark);
         if(windowGlass!=null) Destroy(windowGlass);
         Time.timeScale=1;AudioListener.pause=false;
         if(stepClip!=null) Destroy(stepClip);

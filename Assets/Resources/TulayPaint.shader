@@ -16,7 +16,7 @@ Shader "Tulay/Painted detail"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_fog
-            #pragma multi_compile_local __ FABRIC PORTRAIT CANOPY WINDOW
+            #pragma multi_compile_local __ FABRIC PORTRAIT CANOPY WINDOW BARK
             #include "UnityCG.cginc"
             sampler2D _MainTex;
             float4 _Tint, _Skin;
@@ -53,9 +53,13 @@ Shader "Tulay/Painted detail"
                 #elif defined(CANOPY)
                     // The baked canopy also contains rocks. Only move high leaves.
                     float motion = saturate((p.y-1.7)*.17) * saturate((v.color.g-v.color.r)*12);
-                    p.x += .12*motion*sin(p.z*.8 + p.x*.23 + _Time.y*1.6);
+                    float breeze = sin(p.z*.56 + p.x*.23 + _Time.y*1.35);
+                    float flutter = sin(dot(p,float3(2.7,3.1,1.8)) + _Time.y*3.7);
+                    p.x += motion*(.096*breeze+.022*flutter);
+                    p.z += motion*.038*sin(p.x*.7 + _Time.y*1.1);
+                    half mottling = .94+.06*sin(p.x*4+p.y*5)*sin(p.z*4-p.y*3);
                     o.color = v.color.rgb * lerp(half3(1.04,.96,.73),half3(.19,.30,.42),_TulayNight)
-                        * (.76+.34*sun);
+                        * (.76+.34*sun)*mottling;
                 #else
                     half warm = localLight(_DinnerLight,p,n) + localLight(_BedroomLight,p,n)
                               + localLight(_YardLight,p,n);
@@ -71,6 +75,9 @@ Shader "Tulay/Painted detail"
                 #endif
                 o.pos = mul(UNITY_MATRIX_VP,float4(p,1));
                 o.uv = v.texcoord.xy;
+                #if defined(BARK)
+                    o.uv = float2((p.x*.87+p.z*.52)*15,p.y*1.8);
+                #endif
                 UNITY_TRANSFER_FOG(o,o.pos);
                 return o;
             }
@@ -88,6 +95,12 @@ Shader "Tulay/Painted detail"
                         tex = lerp(_Skin.rgb,tex*half3(.97,.92,.88),mask);
                     #endif
                     c *= tex;
+                #endif
+                #if defined(BARK)
+                    float grain = i.uv.x + .41*sin(i.uv.y*2.3+i.uv.x*.24);
+                    half ridges = sin(grain*2.1) * sin(grain*.77+i.uv.y);
+                    half furrow = smoothstep(.68,.99,sin(grain*3.6+i.uv.y*.53));
+                    c *= 1.04 + .12*ridges - .22*furrow;
                 #endif
                 UNITY_APPLY_FOG(i.fogCoord,c);
                 return fixed4(c,1);
