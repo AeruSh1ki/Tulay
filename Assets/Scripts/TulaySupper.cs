@@ -15,6 +15,12 @@ public partial class TulayGame
             }
         }
 
+        AddMealFood(m);
+        m.Build(transform,"Salu-salo",Bebe,wardrobe.Paint);
+    }
+
+    static void AddMealFood(TulayDetailMesh m)
+    {
         for(int i=0;i<10;i++)
         {
             float x=(i-4.5f)*.364f;
@@ -60,6 +66,5 @@ public partial class TulayGame
             m.Round(1.78f*s,.945f,1,.111f,.052f,.111f,0xd1c5a2,1.23f);
             m.Round(1.78f*s,.999f,1,.12f,.004f,.12f,0x522912,1);
         }
-        m.Build(transform,"Salu-salo",Bebe,wardrobe.Paint);
     }
 }

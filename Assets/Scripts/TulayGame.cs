@@ -501,7 +501,11 @@ public partial class TulayGame : MonoBehaviour
         forearm.Rotate(dreamMan.transform.right,-13,Space.World);
         void HoldWrist(float elapsed)
         {
-            view.rotation=Quaternion.Euler(-10+Mathf.Sin(elapsed*8)*2,0,Mathf.Sin(elapsed*6)*3);
+            float reveal=Mathf.SmoothStep(0,1,(elapsed-.45f)/1.65f);
+            strangerSkin.SetFloat("_Awake",.25f+.75f*reveal);
+            strangerSkin.SetFloat("_Gape",.16f+.6f*reveal);
+            cam.fieldOfView=74-14*reveal;
+            view.rotation=Quaternion.Euler(-10+Mathf.Sin(elapsed*8)*2,18*(1-reveal),Mathf.Sin(elapsed*6)*2);
             dreamHand.transform.position=wrist.position+new Vector3(.022f,-.076f,-.046f);
             dreamHand.transform.localRotation=Quaternion.Euler(31,0,21+Mathf.Sin(elapsed*11)*5);
         }

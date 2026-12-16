@@ -211,13 +211,13 @@ public partial class TulayGame
 
     void DrawDialogue()
     {
-        Panel(new Rect(154,516,972,165),Ink);
-        Panel(new Rect(154,516,972,1),Rule);
-        Diamond(183,546,4,Brass);
-        GUI.Label(new Rect(200,528,724,36),speaker.ToUpperInvariant(),tagStyle);
-        GUI.Label(new Rect(180,572,907,99),dialogue,bodyStyle);
+        Panel(new Rect(154,540,972,141),new Color(.025f,.032f,.03f,.79f));
+        Panel(new Rect(154,540,972,1),Rule);
+        Diamond(183,562,4,Brass);
+        GUI.Label(new Rect(200,544,724,36),speaker.ToUpperInvariant(),tagStyle);
+        GUI.Label(new Rect(180,580,916,96),dialogue,bodyStyle);
         if(stage!=Stage.Dream && fade<=0)
-            GUI.Label(new Rect(911,528,199,36),"E    Magpatuloy",caption);
+            GUI.Label(new Rect(911,544,199,36),"E    Magpatuloy",caption);
     }
 
     void DrawHud()
@@ -229,16 +229,16 @@ public partial class TulayGame
         string goal=stage==Stage.Visit?"Puntahan sina Lolo at Lola":dinner?"Makisalo sa pamilya":cousin?"Kausapin si Johann":NightTrailGoal;
         if(LeaveRoom) goal="Lumabas ng bahay";
         string place=dinner?"BAHAY NI TITA BEBE":cousin?"SA BAKURAN":"BAHAY NINA LOLO";
-        Panel(new Rect(26,26,386,80),Ink);
+        Panel(new Rect(26,26,460,80),Ink);
         Diamond(64,66,18,Rule);
         Diamond(64,66,16,Ink);
         DrawDirection(Vector3.SignedAngle(player.transform.forward,delta,Vector3.up));
         GUI.Label(new Rect(107,36,300,24),place+"     /     "+metres+" m",tagStyle);
-        GUI.Label(new Rect(107,61,300,32),goal,taskStyle);
+        GUI.Label(new Rect(107,61,370,32),goal,taskStyle);
         if(Time.unscaledTime<itemNoticeUntil)
         {
-            Panel(new Rect(26,115,386,43),Ink);
-            GUI.Label(new Rect(44,115,345,43),itemNotice,taskStyle);
+            Panel(new Rect(26,115,475,43),Ink);
+            GUI.Label(new Rect(44,115,445,43),itemNotice,taskStyle);
         }
         if(Time.unscaledTime<checkpointNoticeUntil)
         {
@@ -263,12 +263,12 @@ public partial class TulayGame
         {
             Panel(new Rect(344,647,676,43),Ink);
             GUI.Label(new Rect(344,647,676,43),
-                "W  Padyak     A/D  Liko     Shift  Bilis     S / Space  Preno     E  Baba     " +
+                (ridingMotorcycle?"W  Gas":"W  Padyak")+"     A/D  Liko     Shift  Bilis     S / Space  Preno     E  Baba     " +
                 Mathf.RoundToInt(bicycleSpeed*3.6f)+" km/h",keyCap);
             return;
         }
-        Diamond(640,360,prompt!=""?6:3,Ink);
-        Diamond(640,360,prompt!=""?4:2,prompt!=""?Brass:Paper);
+        Diamond(640,360,prompt!=""?4:3,Ink);
+        Diamond(640,360,prompt!=""?3:2,prompt!=""?Brass:Paper);
         if(prompt!="")
         {
             float width=Mathf.Max(188,taskStyle.CalcSize(new GUIContent(prompt)).x+84);
@@ -284,7 +284,7 @@ public partial class TulayGame
     {
         if(titleStyle==null) PrepareInterface();
         var previous=GUI.matrix;
-        float scale=Mathf.Min(Screen.width/1280f,Screen.height/720f);
+        float scale=.965f*Mathf.Min(Screen.width/1280f,Screen.height/720f);
         float left=(1280-Screen.width/scale)*.5f, top=(720-Screen.height/scale)*.5f;
         canvas=new Rect(left,top,1280-2*left,720-2*top);
         GUI.matrix=Matrix4x4.TRS(new Vector3(-left*scale,-top*scale,0),Quaternion.identity,new Vector3(scale,scale,1));

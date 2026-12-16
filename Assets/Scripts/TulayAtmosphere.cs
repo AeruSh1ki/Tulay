@@ -109,6 +109,7 @@ public partial class TulayGame
         wardrobe?.Dispose();
         if(foliageGrain!=null) Destroy(foliageGrain);
         if(highlands) Destroy(highlands);
+        if(shopInk) Destroy(shopInk);
         if(canopy!=null) Destroy(canopy);
         if(treeBark!=null) Destroy(treeBark);
         if(windowGlass!=null) Destroy(windowGlass);

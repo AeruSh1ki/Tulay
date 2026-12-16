@@ -68,14 +68,49 @@ public partial class TulayGame
         mesh.Box(0,1.05f,-depth/2+.09f,1.1f,2.1f,.1f,wood);
         mesh.Round(.38f,1.02f,-depth/2+.2f,.07f,.07f,.075f,0xd9a457);
         mesh.Box(0,2.68f,0,.64f,.09f,.26f,0xffdf9d,0,215);
+        Shader.SetGlobalVector("_DinnerLight",RoomOrigin+new Vector3(0,2.24f,.15f));
+        // Timber floor, skirting and curtained side windows.
+        for(int i=1;i<width*4;i++)
+            mesh.Box(i*.25f-width/2,.002f,0,.008f,.004f,depth,0x402c22);
+        foreach(int s in new[]{-1,1})
+        {
+            float x=s*(width/2-.11f);
+            mesh.Box(x,.103f,0,.075f,.2f,depth,wood);
+            mesh.Box(0,.103f,s*(depth/2-.11f),width,.2f,.075f,wood);
+            mesh.Box(x,1.75f,0,.06f,1.28f,1.9f,0x283c46);
+            for(int k=-2;k<=2;k++)
+                mesh.Box(x-s*.042f,1.75f,k*.47f,.055f,1.3f,.045f,wood);
+            for(int k=-1;k<=1;k++)
+                mesh.Box(x-s*.06f,1.75f+k*.63f,0,.09f,.055f,2.1f,wood);
+            for(int k=0;k<8;k++)
+                mesh.Box(x-s*(.11f+k%2*.05f),1.76f,(k<4?-1:1)*(.73f+k%4*.092f),
+                    .064f,1.57f,.105f,k%2==0?0x50736b:0x354e49);
+            mesh.Box(0,2.74f,s*1.65f,width,.12f,.15f,wood);
+        }
+        void Bedding(float x,float top,float z,float w,float d)
+        {
+            mesh.Box(x,top+.035f,z,w,.07f,d,0xd9bf91);
+            mesh.Round(x,top+.145f,z+d*.33f,w*.41f,.106f,d*.14f,0xf5dfb4);
+            mesh.Box(x,top+.09f,z-d*.2f,w+.02f,.04f,d*.6f,0x913f33);
+            for(int k=-3;k<=3;k++)
+                mesh.Box(x+w*k*.133f,top+.114f,z-d*.2f,.023f,.009f,d*.6f,0xd39d58);
+        }
         if(bebe)
         {
+            Bedding(3.74f,.58f,3.5f,1.05f,1.37f);
+            Bedding(3.74f,.58f,1.43f,1.05f,1.45f);
             Block(0,.76f,.15f,2.7f,.12f,1.25f,wood);
             foreach(int x in new[]{-1,1})
             foreach(int z in new[]{-1,1})
                 mesh.Box(x*1.18f,.35f,.15f+z*.48f,.11f,.7f,.11f,wood);
             for(int side=-1;side<=1;side+=2)
-                Block(0,.37f,side*.97f+.15f,2.65f,.54f,.33f,wood);
+                {
+                    Block(0,.414f,side*.97f+.15f,2.75f,.072f,.36f,wood);
+                    foreach(int end in new[]{-1,1})
+                        mesh.Box(end*1.22f,.19f,side*.97f+.15f,.11f,.38f,.28f,wood);
+                    mesh.Round(side*1.69f,.414f,.15f,.26f,.036f,.26f,wood,1);
+                    mesh.Box(side*1.69f,.19f,.15f,.16f,.38f,.16f,wood);
+                }
             Block(-2.8f,.49f,3.8f,2.5f,.98f,.75f,wood);
             // Full-height doorway openings to both sleeping areas.
             Block(2.3f,1.4f,2.06f,.14f,2.8f,1.36f,wall);
@@ -84,13 +119,26 @@ public partial class TulayGame
             Block(3.74f,.29f,3.5f,1.05f,.58f,1.37f,0x78816b);
             Block(3.74f,.29f,1.43f,1.05f,.58f,1.45f,0x81745e);
             Block(-3.47f,.44f,-2.1f,1.25f,.88f,.68f,0x526057);
-            for(int i=0;i<5;i++)
-                mesh.Round(-1+i*.5f,.84f,.04f,.16f,.025f,.16f,0xc0b9a0,1,10);
+            if(!chapterTwo)
+            {
+                var spread=new TulayDetailMesh();
+                AddMealFood(spread);
+                spread.Build(interiorRoot.transform,"Handaan",new Vector3(0,-.063f,-.61f),wardrobe.Paint)
+                    .localScale=new Vector3(.68f,1,.76f);
+            }
+            else for(int i=-2;i<=2;i++)
+                mesh.Round(i*.5f,.84f,.04f,.16f,.025f,.16f,0xc0b9a0,1,10);
+            for(int i=0;i<6;i++)
+                mesh.Round(-3.36f,1.01f+i*.045f,3.76f,.23f,.029f,.23f,0xf0deb4,1.18f);
+            mesh.Round(-2.44f,1.14f,3.76f,.24f,.16f,.24f,0x385354);
+            mesh.Round(-2.44f,1.31f,3.76f,.26f,.04f,.26f,0xb5aa90);
             if(cabin)
                 mesh.Box(-1.8f,1.44f,depth/2-.085f,2.1f,1.04f,.04f,0x253f4b);
         }
         else
         {
+            Bedding(-2.04f,.6f,.86f,1.48f,2.45f);
+            Bedding(-2.03f,.54f,-1.83f,1.22f,1.75f);
             Block(-2.04f,.3f,.86f,1.48f,.6f,2.45f,0x717450);
             Block(-2.03f,.27f,-1.83f,1.22f,.54f,1.75f,0x8b7463);
             Block(1.86f,.7f,1.06f,1.42f,.12f,1.1f,wood);
@@ -152,6 +200,7 @@ public partial class TulayGame
     {
         if(!interiorScene.IsValid()) return;
         if(!chapterTwo) RestoreFamilyRoom();
+        Shader.SetGlobalVector("_DinnerLight",Bebe+new Vector3(0,2.39f,1));
         room=Interior.Outside;
         interiorRoot.SetActive(false);
         SceneManager.UnloadSceneAsync(interiorScene);

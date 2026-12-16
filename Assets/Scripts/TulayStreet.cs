@@ -47,7 +47,14 @@ public partial class TulayGame
                 if (part == leaf || seam || (part.name == "Door handle" && Mathf.Abs(local.z) < .15f))
                     part.SetParent(pivot, true);
             }
-            if(separateRoom) pivot.localRotation=Quaternion.identity;
+            if(separateRoom)
+            {
+                pivot.localRotation=Quaternion.identity;
+                bool single=house.name=="Bebe house";
+                pivot.localPosition=new Vector3(single?-3.28f:-direction*1.13f,
+                    pivot.localPosition.y,-2.8f);
+                pivot.localScale=new Vector3((single?1.36f:1.13f)/1.1f,1,1);
+            }
         }
         // Keep jumps through the open window frames from bypassing the load.
         foreach(string name in new[]{"Grandparents house","Bebe house"})
@@ -294,12 +301,18 @@ public partial class TulayGame
         talking = false;
     }
 
-    static void PaintedSign(Transform root, Vector3 at, string text, float width)
+    Material shopInk;
+    void PaintedSign(Transform root, Vector3 at, string text, float width)
     {
         var sign = new GameObject("Painted sign").AddComponent<TextMesh>();
         sign.transform.SetParent(root,false);
         sign.transform.localPosition = at;
         sign.anchor = TextAnchor.MiddleCenter;
+        sign.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        var face=sign.GetComponent<Renderer>();
+        if(!shopInk) shopInk=new Material(Resources.Load<Shader>("TulayShopInk"));
+        shopInk.mainTexture=sign.font.material.mainTexture;
+        face.sharedMaterial=shopInk;
         sign.fontSize = 64;
         sign.text = text;
         sign.color = new Color(1,.88f,.59f);

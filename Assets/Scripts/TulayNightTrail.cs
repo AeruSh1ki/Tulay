@@ -33,10 +33,27 @@ public partial class TulayGame
             var marker=new GameObject(signs[i]).transform;
             marker.SetParent(target.transform,false);
             var mesh=new TulayDetailMesh();
-            mesh.Box(0,-.48f,0,.11f,1.14f,.11f,0x654e39);
-            mesh.Box(0,0,0,.83f,.31f,.095f,0x443931);
-            mesh.Build(marker,"Sign board",Vector3.zero,wardrobe.Paint);
-            PaintedSign(marker,new Vector3(0,0,-.054f),signs[i],.74f);
+            if(i==1)
+            {
+                // A torn drying mat, scattered grain and a trail of footprints.
+                marker.localPosition=Vector3.down*.405f;
+                mesh.Box(0,0,0,1.34f,.025f,1.02f,0x886338);
+                for(int k=0;k<43;k++)
+                    mesh.Round(.51f*Mathf.Sin(k*2.4f),.025f,.42f*Mathf.Cos(k*1.7f),
+                        .053f,.019f,.023f,k%2==0?0xe3be68:0xc29446,1,6);
+                for(int k=-1;k<=1;k++)
+                    mesh.Round(k%2==0?.11f:-.11f,.05f,k*.34f,.075f,.012f,.139f,0x412e24);
+            }
+            else
+            {
+                // Pinned paper with ink strokes on a wooden support.
+                mesh.Box(0,-.55f,.063f,.095f,1.4f,.09f,0x745239);
+                mesh.Box(0,0,0,.31f,.395f,.009f,0xf1d7a0);
+                for(int k=0;k<7;k++)
+                    mesh.Box(-.02f,.102f-k*.032f,-.006f,.15f+.05f*Mathf.Sin(k),.007f,.003f,0x624936);
+                mesh.Round(0,.164f,-.012f,.016f,.016f,.012f,0xa53021);
+            }
+            mesh.Build(marker,"Bakas",Vector3.zero,wardrobe.Paint);
             marker.gameObject.SetActive(false);
         }
     }

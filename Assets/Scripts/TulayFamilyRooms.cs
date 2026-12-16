@@ -42,8 +42,16 @@ public partial class TulayGame
                 if(person.Id=="Bebe") at=new Vector3(-2.76f,0,2.6f);
                 else
                 {
-                    at.x*=.72f;
-                    at.z=at.z<1 ? -.82f : 1.12f;
+                    if(Mathf.Abs(at.x)>2)
+                    {
+                        at.x=Mathf.Sign(at.x)*1.69f;
+                        at.z=.15f;
+                    }
+                    else
+                    {
+                        at.x*=.72f;
+                        at.z=at.z<1 ? -.82f : 1.12f;
+                    }
                     at.y-=.15f;
                 }
                 BringInside(actor,at);
@@ -58,7 +66,9 @@ public partial class TulayGame
         BringInside(screen,tv);
         BringInside(television.transform,tv);
         var lamp=new Vector3(-1.88f,1.27f,2.65f);
-        mesh.Box(lamp.x,lamp.y,lamp.z,.32f,.26f,.2f,0xc89860);
+        mesh.Box(lamp.x,1.06f,2.78f,.43f,.055f,.26f,0x895638);
+        mesh.Round(lamp.x,1.17f,lamp.z,.064f,.095f,.064f,0xb48240);
+        mesh.Round(lamp.x,1.34f,lamp.z,.18f,.12f,.18f,0xffcf86,.62f,12);
         BringInside(lampSwitch.transform,lamp);
         BringInside(bedsideLamp.transform,lamp+Vector3.back*.26f);
         Shader.SetGlobalVector("_BedroomLight",bedsideLamp.enabled ? bedsideLamp.transform.position : Vector3.down*1000);

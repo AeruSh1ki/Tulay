@@ -69,6 +69,7 @@ Shader "Tulay/Painted detail"
                               + localLight(_YardLight,p,n);
                     half3 diffuse = lerp(half3(.62,.55,.49)+sun*half3(.50,.43,.32),
                                         half3(.19,.27,.36)+sun*half3(.13,.20,.27),_TulayNight);
+                    if(p.z < -900) diffuse += half3(.28,.205,.14);
                     diffuse += half3(1,.78,.54) * warm * lerp(.54,1.13,_TulayNight);
                     #if defined(FABRIC) || defined(PORTRAIT)
                         half edge = 1-saturate(dot(n,normalize(_WorldSpaceCameraPos-p)));
