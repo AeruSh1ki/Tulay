@@ -36,6 +36,7 @@ public partial class TulayGame
             Place(Grandparents+new Vector3(0,.2f,-7),0);
         }
         else stage=Stage.Meal;
+        LoadInventory(resume);
         SaveCheckpoint(Mathf.Max(1,checkpoint));
         Lock(true);
     }

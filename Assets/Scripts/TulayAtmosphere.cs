@@ -89,6 +89,8 @@ public partial class TulayGame
     }
     void OnDestroy()
     {
+        DisposeInventory();
+        if(hullMesh!=null) Destroy(hullMesh);
         Time.timeScale=1;AudioListener.pause=false;
         if(stepClip!=null) Destroy(stepClip);
         if(cueClip!=null) Destroy(cueClip);

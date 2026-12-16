@@ -80,6 +80,7 @@ public partial class TulayGame : MonoBehaviour
         {
             var mark=Instantiate(markModel,player.transform,false);
             mark.name="Mark character rig";
+            TulayBackpack.Attach(mark.transform);
             foreach(var renderer in mark.GetComponentsInChildren<Renderer>(true)) renderer.enabled=false;
         }
         performance=gameObject.AddComponent<TulayPerformance>();
@@ -98,6 +99,7 @@ public partial class TulayGame : MonoBehaviour
         BuildLanterns();
         BuildDream(); SetupAudio(); titleArt=Resources.Load<Texture2D>("Title");
         SetupAtmosphere();
+        SetupItems();
         stage=Stage.Title; Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
     }
     void BuildFamilyMeal()
@@ -204,6 +206,7 @@ public partial class TulayGame : MonoBehaviour
     {
         controller.enabled=false;player.transform.position=p;controller.enabled=true;
         yaw=angle;pitch=0;player.transform.rotation=Quaternion.Euler(0,yaw,0);
+        view.localPosition=new Vector3(0,1.62f,0);
         view.localRotation=Quaternion.identity;
     }
     void SetupAudio()
@@ -246,7 +249,7 @@ public partial class TulayGame : MonoBehaviour
     void Cue() { if(effects!=null && cueClip!=null) effects.PlayOneShot(cueClip,.5f); }
     void OnApplicationFocus(bool focused)
     {
-        if(!focused && stage!=Stage.Title && stage!=Stage.End && !cinematic && !talking)
+        if(!focused && stage!=Stage.Title && stage!=Stage.End && !cinematic && !talking && !inventoryOpen)
         { SetPaused(true); }
     }
     void BuildDream()
@@ -286,24 +289,21 @@ public partial class TulayGame : MonoBehaviour
         dreamHand.SetActive(false);
         world.Box(new Vector3(300,-.25f,27),new Vector3(65,.3f,42),"344c51");
         world.Box(new Vector3(300,-.06f,10),new Vector3(10,.2f,20),"635c4e");
-        boat=new GameObject("Golden boat");
-        var hull=world.Shape(PrimitiveType.Sphere,new Vector3(300,.3f,28),new Vector3(4,1.5f,12),world.Mat("gold",new Color(.65f,.38f,.09f)));
-        hull.transform.SetParent(boat.transform);
-        for(int i=0;i<5;i++)
-        {
-            var lamp=world.Shape(PrimitiveType.Sphere,new Vector3(298.5f,1.2f,24+i*2),Vector3.one*.35f,world.Mat("gold",new Color(.65f,.38f,.09f)));
-            lamp.transform.SetParent(boat.transform);
-        }
-        var mast=world.Box(new Vector3(300,3,28),new Vector3(.2f,6,.2f),"82602e");mast.transform.SetParent(boat.transform);
-        var glow=new GameObject("Boat lantern").AddComponent<Light>(); boatGlow=glow;glow.type=LightType.Point;
-        glow.transform.position=new Vector3(298,2,26);glow.color=new Color(1,.55f,.15f);glow.range=16;glow.intensity=3;
-        glow.transform.SetParent(boat.transform);
-        glow.enabled = performance == null || !performance.LowPower;
+        BuildGoldenBoat();
     }
     void Lock(bool locked) { Cursor.lockState=locked?CursorLockMode.Locked:CursorLockMode.None;Cursor.visible=!locked; }
     void Update()
     {
         if(stage==Stage.Title || stage==Stage.End) return;
+        if(inventoryOpen)
+        {
+            if(Input.GetKeyDown(KeyCode.Tab)||Input.GetKeyDown(KeyCode.I)||Input.GetKeyDown(KeyCode.Escape))
+                SetInventoryOpen(false);
+            return;
+        }
+        if(!paused && !cinematic && !talking &&
+            (Input.GetKeyDown(KeyCode.Tab)||Input.GetKeyDown(KeyCode.I)))
+        { SetInventoryOpen(true);return; }
         if(Input.GetKeyDown(KeyCode.Escape) && !cinematic && !talking)
         {
             SetPaused(!paused);
@@ -329,16 +329,19 @@ public partial class TulayGame : MonoBehaviour
         }
         prompt="";
         var person=FindConversation();
+        int pickup=person==null?FindItem():-1;
         if(person!=null) prompt="E / Click  Kausapin si "+person.Display;
-        if(person==null && stage==Stage.Meal && LookingAt(mealTarget,3.5f)) prompt="E / Click  Makisalo";
-        if(person==null && stage==Stage.Home && LookingAt(bedTarget,3.5f)) prompt="E / Click  Matulog";
+        if(pickup>=0) prompt="E / Click  Pulutin: "+itemNames[pickup];
+        if(person==null && pickup<0 && stage==Stage.Meal && LookingAt(mealTarget,3.5f)) prompt="E / Click  Makisalo";
+        if(person==null && pickup<0 && stage==Stage.Home && LookingAt(bedTarget,3.5f)) prompt="E / Click  Matulog";
         if((Input.GetKeyDown(KeyCode.E)||Input.GetMouseButtonDown(0)) && prompt!="")
         {
             Cue();
             prompt="";
-            if(person!=null)
+            if(pickup>=0) CollectItem(pickup);
+            else if(person!=null)
                 StartCoroutine(CharacterScene(person));
-            else if(stage==Stage.Meal) { line=0; talking=true; Lock(false); SetLine(); }
+            else if(stage==Stage.Meal) StartCoroutine(DinnerScene());
             else if(stage==Stage.Home) StartCoroutine(Nightmare());
         }
     }
@@ -353,7 +356,7 @@ public partial class TulayGame : MonoBehaviour
         line++;
         if(line<4) { SetLine();return; }
         talking=false;Lock(true);
-        if(stage==Stage.Meal) { stage=Stage.Johann;SetNight();Place(Bebe+new Vector3(4,.2f,-3),55);SaveCheckpoint(2); }
+        if(stage==Stage.Meal) { stage=Stage.Johann;SetNight();Place(Bebe+new Vector3(4,.2f,-3),55);SaveCheckpoint(2);RefreshItems(); }
         else if(stage==Stage.Johann) StartCoroutine(BridgeShot());
     }
     IEnumerator Fade(float target,float duration)
@@ -367,15 +370,21 @@ public partial class TulayGame : MonoBehaviour
         stage=Stage.Bridge;cinematic=true;Lock(false);
         yield return Fade(1,.5f);
         controller.enabled=false;player.transform.position=Johann;
-        view.rotation=Quaternion.LookRotation(TulayWorld.MapPosition(new Vector3(58,1.4f,49))-view.position);
-        cam.fieldOfView=48;
+        Vector3 bridge=TulayWorld.MapPosition(new Vector3(58,1.4f,49));
+        view.rotation=Quaternion.LookRotation(bridge-view.position);
+        cam.fieldOfView=58;
         yield return Fade(0,1);
-        yield return new WaitForSeconds(3);
-        yield return Fade(1,1);
+        for(float t=0;t<3.5f;t+=Time.deltaTime)
+        {
+            cam.fieldOfView=Mathf.Lerp(58,43,Mathf.SmoothStep(0,1,t/3.5f));
+            yield return null;
+        }
+        yield return Fade(1,.8f);
         cam.fieldOfView=68;
         controller.enabled=true; Place(Grandparents+new Vector3(0,.2f,-7),0);
-        stage=Stage.Home;cinematic=false;Lock(true);SaveCheckpoint(3);
+        stage=Stage.Home;SaveCheckpoint(3);RefreshItems();
         yield return Fade(0,1);
+        cinematic=false;Lock(true);
     }
     IEnumerator Nightmare()
     {
@@ -389,6 +398,8 @@ public partial class TulayGame : MonoBehaviour
         RenderSettings.fogDensity=.035f;ambience.volume=.65f;
         yield return Fade(0,1);yield return new WaitForSeconds(.7f);
         view.rotation=Quaternion.LookRotation(dreamMan.transform.position+Vector3.up*1.5f-view.position);
+        if(knockClip!=null) effects.PlayOneShot(knockClip,.85f);
+        yield return new WaitForSeconds(.3f);
         var startPlayer=player.transform.position;
         var startMan=dreamMan.transform.position;
         for(float elapsed=0;elapsed<2.6f;elapsed+=Time.deltaTime)
@@ -404,10 +415,12 @@ public partial class TulayGame : MonoBehaviour
         dreamHand.SetActive(false);
         player.transform.position=new Vector3(300,0,17);view.rotation=Quaternion.LookRotation(new Vector3(0,-.02f,1));
         yield return Fade(0,.7f);
-        float t=0; Vector3 from=player.transform.position;
-        while(t<3.5f) { t+=Time.deltaTime;player.transform.position=Vector3.Lerp(from,new Vector3(300,0,22),t/3.5f);yield return null; }
+        yield return Dolly(view.position,view.position+new Vector3(0,-.08f,3.5f),
+            new Vector3(300,1.2f,28),58,3.5f);
+        yield return new WaitForSeconds(.8f);
         yield return Fade(1,.35f);yield return new WaitForSeconds(.7f);
         controller.enabled=true;Place(Grandparents+new Vector3(0,.2f,0),180);
+        cam.fieldOfView=68;
         sun.intensity=.24f;fill.intensity=1.2f;
         RenderSettings.fogColor=new Color(.16f,.20f,.26f);RenderSettings.fogDensity=.009f;
         ambience.volume=.32f;
@@ -449,7 +462,7 @@ public partial class TulayGame : MonoBehaviour
             }
             else if(GUI.Button(new Rect(w/2-100,h*.71f,200,46),"Simulan",button)) BeginChapter(false);
             if(GUI.Button(new Rect(w/2-120,h*.80f,240,36),performance.LowPower?"Grapika: Mababà":"Grapika: Balanse",button)) TogglePerformance();
-            GUI.Label(new Rect(0,h*.89f,w,35),"WASD lakad  |  Mouse tingin  |  E / Click gamit  |  Shift takbo  |  F ilaw  |  Esc pahinga",center);
+            GUI.Label(new Rect(0,h*.89f,w,35),"WASD lakad  |  Mouse tingin  |  E gamit  |  Tab bag  |  F ilaw  |  Esc pahinga",center);
         }
         else if(stage==Stage.End && talking)
         {
@@ -463,6 +476,7 @@ public partial class TulayGame : MonoBehaviour
             GUI.Label(new Rect(0,h*.28f,w,65),"TAPOS ANG KABANATA 1",heading);
             if(GUI.Button(new Rect(w/2-90,h*.55f,180,42),"Ulitin",button)) UnityEngine.SceneManagement.SceneManager.LoadScene("Chapter1");
         }
+        else if(inventoryOpen) DrawInventory(w,h);
         else if(paused)
         {
             Panel(new Rect(0,0,w,h),new Color(0,0,0,.75f));
@@ -505,6 +519,9 @@ public partial class TulayGame : MonoBehaviour
             GUI.Label(new Rect(30,44,330,23),direction+"  /  "+Mathf.CeilToInt(delta.magnitude)+" m",small);
             DrawDirection(angle);
             if(night) GUI.Label(new Rect(22,665,360,28),flashlightOn?"F  Patayin ang ilaw":"F  Buksan ang ilaw",small);
+            GUI.Label(new Rect(570,665,200,28),"Tab  Bag",center);
+            if(Time.unscaledTime<itemNoticeUntil)
+                GUI.Label(new Rect(20,80,400,28),itemNotice,small);
             if(Time.unscaledTime<checkpointNoticeUntil)
                 GUI.Label(new Rect(950,665,300,28),"Na-save ang checkpoint",small);
             GUI.Label(new Rect(w/2-10,h/2-12,20,24),"·",center);

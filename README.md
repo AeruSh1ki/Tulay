@@ -65,6 +65,13 @@ Advance the dialogue with E, Space, or click.
 Press F at night to toggle Mark's flashlight. Chapter 1 saves progress at
 story checkpoints. Use **Ituloy ang laro** on the title screen to resume.
 The pause menu can return to the title screen and freezes the scene and audio.
+Press Tab or I to open Mark's backpack. Select an item to inspect it.
+The flashlight can also be toggled from the bag at night. Look at the
+photograph on Bebe's porch and the folded letter near the bed to collect them.
+Collected items are saved with the chapter and reset when starting a new game.
+
+The dinner and Johann scenes use directed camera shots. Advance dialogue
+with E, Space, or click. The dream leads to the golden boat reveal.
 Pause to adjust mouse sensitivity, volume, or graphics quality.
 
 ## Windows build

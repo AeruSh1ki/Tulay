@@ -74,6 +74,11 @@ public partial class TulayGame
     }
     IEnumerator CharacterScene(Conversation person)
     {
+        if(person.Id=="Johann" && stage==Stage.Johann)
+        {
+            yield return JohannScene(person);
+            yield break;
+        }
         cinematic=true;Lock(false);
         Vector3 localPosition=view.localPosition;
         Quaternion localRotation=view.localRotation;

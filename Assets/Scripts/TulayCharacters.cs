@@ -14,6 +14,7 @@ public static class TulayCharacters
         }
         var instance=Object.Instantiate(model,position,rotation);
         instance.name=character;
+        if(character=="Mark") TulayBackpack.Attach(instance.transform);
         var head=FindBone(instance.transform,"Head");
         if(head!=null) instance.AddComponent<TulayGaze>().Initialize(head);
         var animator=instance.GetComponentInChildren<Animator>();
