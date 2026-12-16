@@ -46,8 +46,10 @@ See the [village entrance](Documentation/VillageEntrance.png),
 [Bebe's gray house](Documentation/BebeGray.png),
 [Netnet's house](Documentation/NetnetHouse.png), and
 [Lolo Santor and Lola Puring's house](Documentation/LolaHouse.png).
-Family house doors have one panel open for walking inside. Door interaction
-is not yet implemented.
+In Chapter 1, aim at a wooden family-house door and press E or click to swing it.
+Step back if you are in its way. Look at the sari-sari store counter along the
+main road and press E to read the sign. The power poles and streetlights follow
+the road toward the raised bridge.
 
 ![Neighborhood house types](Documentation/HouseGallery.png)
 

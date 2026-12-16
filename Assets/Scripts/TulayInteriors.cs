@@ -53,6 +53,9 @@ public partial class TulayGame
         AddSpillwayVegetation();
         LaySupper();
         DressVillage();
+        FitDoors();
+        RaiseBridge();
+        DressStreet();
     }
 
     static void Solid(Transform root,Vector3 center,Vector3 size)

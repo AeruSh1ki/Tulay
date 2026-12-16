@@ -171,6 +171,7 @@ public partial class TulayGame : MonoBehaviour
     {
         if(night) return;
         night=true;
+        foreach (var lamp in streetLights) lamp.enabled = true;
         Shader.SetGlobalFloat("_TulayNight",1);
         if(villageLife!=null) villageLife.SetNight(true);
         sun.intensity=.24f;sun.color=new Color(.58f,.69f,1f);
@@ -328,6 +329,17 @@ public partial class TulayGame : MonoBehaviour
             nextStep=Time.time+(speed>3?.33f:.50f);
         }
         prompt="";
+        if (HandleDoors()) return;
+        if (LookingAt(storeCounter, 3.2f))
+        {
+            offerMeal = false;
+            prompt = night ? "Sarado na ang tindahan" : "Tingnan ang karatula";
+            if (Input.GetKeyDown(KeyCode.E) || Input.GetMouseButtonDown(0))
+            {
+                StartCoroutine(ReadStoreSign());
+            }
+            return;
+        }
         var person=FindConversation();
         int pickup=person==null?FindItem():-1;
         if(person!=null) prompt="Kausapin si "+person.Display;
