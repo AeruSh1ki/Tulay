@@ -12,6 +12,77 @@ public static class TulayEnvironmentBaker
     const string ScenePath="Assets/SpillwayEnvironment.unity";
     const string DataPath=DataFolder+"/EnvironmentData.asset";
 
+    [MenuItem("TULAY/Rebuild Spillway Environment")]
+    public static void Rebuild()
+    {
+        if(!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        var data=AssetDatabase.LoadAssetAtPath<Material>(DataPath);
+        if(data==null || !File.Exists(PrefabPath))
+            throw new System.InvalidOperationException("Build the initial environment first.");
+        var oldAssets=AssetDatabase.LoadAllAssetsAtPath(DataPath);
+        var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        var root=new GameObject("Spillway Environment");
+        var world=root.AddComponent<TulayWorld>();
+        world.Build();
+        var saved=new HashSet<UnityEngine.Object>();
+        void SaveObject(UnityEngine.Object obj)
+        {
+            if(obj==null || saved.Contains(obj) || !string.IsNullOrEmpty(AssetDatabase.GetAssetPath(obj))) return;
+            obj.hideFlags=HideFlags.None;
+            AssetDatabase.AddObjectToAsset(obj,DataPath);
+            saved.Add(obj);
+        }
+        foreach(var renderer in root.GetComponentsInChildren<Renderer>(true))
+            foreach(var material in renderer.sharedMaterials)
+            {
+                if(material==null) continue;
+                SaveObject(material);
+                if(material.HasProperty("_MainTex")) SaveObject(material.mainTexture);
+                if(material.HasProperty("_BumpMap")) SaveObject(material.GetTexture("_BumpMap"));
+            }
+        foreach(var filter in root.GetComponentsInChildren<MeshFilter>(true)) SaveObject(filter.sharedMesh);
+        SaveObject(world.skyMaterial);
+        AssetDatabase.SaveAssets();
+        if(PrefabUtility.SaveAsPrefabAsset(root,PrefabPath)==null)
+            throw new System.Exception("Could not save rebuilt environment.");
+        Object.DestroyImmediate(root);
+        scene=EditorSceneManager.OpenScene(ScenePath,OpenSceneMode.Single);
+        RenderSettings.skybox=worldSky();
+        Material worldSky() => AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath).GetComponent<TulayWorld>().skyMaterial;
+        foreach(var camera in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None))
+            if(camera.orthographic)
+            {
+                camera.transform.position=TulayWorld.MapPosition(new Vector3(-8,180,8));
+                camera.orthographicSize=85;
+            }
+        foreach(var marker in Object.FindObjectsByType<TulayMapMarker>(FindObjectsSortMode.None))
+        {
+            Vector3? position=marker.label switch
+            {
+                "Bebe house"=>TulayWorld.BebeHome+Vector3.up*4.5f,
+                "Netnet house"=>TulayWorld.NetnetHome+Vector3.up*4.5f,
+                "Lolo Santor / Lola Puring"=>TulayWorld.GrandparentsHome+Vector3.up*4.5f,
+                "Nagas Bridge"=>new Vector3(58,2,49),
+                "Village road"=>new Vector3(-5,1,31),
+                "Riprap"=>new Vector3(-28,1,35),
+                "River"=>new Vector3(-20,1,49),
+                "Dirt basketball court"=>TulayWorld.CourtCenter+Vector3.up*3.5f,
+                _=>null
+            };
+            if(position.HasValue) marker.transform.position=TulayWorld.MapPosition(position.Value);
+        }
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene,ScenePath);
+        // The prefab and preview scene now refer to the new generated objects.
+        foreach(var obj in oldAssets)
+            if(obj!=null && obj!=data && !saved.Contains(obj))
+                Object.DestroyImmediate(obj,true);
+        EditorUtility.SetDirty(data);
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        Debug.Log("TULAY rebuilt the expanded Spillway environment.");
+    }
+
     [MenuItem("TULAY/Open Spillway Environment")]
     public static void OpenEnvironment()
     {

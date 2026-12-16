@@ -30,6 +30,9 @@ The family house positions follow the marked reference approximately.
 The road curves through the village along the latest blue-line reference.
 The village has gently rolling ground and a dirt basketball court with a
 wooden post, plank backboard, and steel rim.
+The expanded layout keeps the houses at their original size while spreading
+the village and surrounding landscape. Windows, water drums, laundry, yard
+plants, foraging hens and butterflies add detail around the neighborhood.
 
 ![Dirt basketball court](Documentation/DirtCourt.png)
 
@@ -55,6 +58,18 @@ The family locations remain in their marked positions.
 - Left Shift to run
 - Escape to pause
 
+Look at the meal, Johann, or the bed and press E or click when the interaction
+prompt appears. The objective display gives a direction and distance.
+Look at a family member or a neighbor to start a short character scene.
+Advance the dialogue with E, Space, or click.
+Pause to adjust mouse sensitivity, volume, or graphics quality.
+
+## Windows build
+
+Choose **TULAY > Build Windows Chapter 1** in Unity to create
+`Builds/Windows/Tulay.exe`. Keep the accompanying data folder beside the
+executable. The Windows build requires the Unity Windows build support module.
+
 ## Prototype notes
 
 The environment is an editable 3D prefab built from procedural geometry.
@@ -62,7 +77,7 @@ Surfaces use generated color and normal maps. The village includes foot
 lanes, broadleaf and papaya trees, coconut palms, fences, potted plants,
 banana plants and grass.
 Its layout approximates the supplied references and is not a surveyed map.
-Character models, dialogue, lighting, and the nightmare remain first-pass
-placeholders. Unity 6 successfully compiled the project and loaded the baked
-environment in a Play Mode smoke test. The full chapter still needs a manual
-playthrough.
+Character animation and the nightmare remain first-pass prototypes. A headless
+Windows build smoke test checks interaction sightlines and the cutscene flow.
+Visual quality, controls, and performance on low-end hardware still need
+manual playtesting.

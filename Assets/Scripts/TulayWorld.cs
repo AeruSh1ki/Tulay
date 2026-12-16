@@ -8,6 +8,8 @@ public partial class TulayWorld : MonoBehaviour
     public static readonly Vector3 NetnetHome=new Vector3(15,0,7);
     public static readonly Vector3 GrandparentsHome=new Vector3(-46,0,11);
     public static readonly Vector3 CourtCenter=new Vector3(-20,0,0);
+    public const float MapSpread=1.55f;
+    public static Vector3 MapPosition(Vector3 p) => new Vector3(p.x*MapSpread,p.y,p.z*MapSpread);
     public Material skyMaterial;
     readonly Dictionary<string, Material> materials = new Dictionary<string, Material>();
     System.Random rng = new System.Random(42);
@@ -32,7 +34,10 @@ public partial class TulayWorld : MonoBehaviour
     public GameObject Shape(PrimitiveType t, Vector3 p, Vector3 size, Material m, bool solid=false)
     {
         var o = GameObject.CreatePrimitive(t); o.transform.SetParent(transform);
-        o.transform.position=p; o.transform.localScale=size;
+        o.transform.position=p;
+        // Runtime props use world dimensions even when the baked village is spread out.
+        var scale=transform.lossyScale;
+        o.transform.localScale=new Vector3(size.x/scale.x,size.y/scale.y,size.z/scale.z);
         o.GetComponent<Renderer>().sharedMaterial=m;
         if (!solid)
         {

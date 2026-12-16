@@ -109,10 +109,30 @@ public partial class TulayWorld
             foreach(float y in new[]{floor+.88f,floor+1.88f})
                 B(new Vector3(x,y,-2.4f),new Vector3(1.4f,.09f,.19f),trim[type]);
             B(new Vector3(x,floor+1.38f,-2.4f),new Vector3(.065f,1f,.16f),trim[type]);
+            // Recessed panes and a projecting sill make the opening readable at a distance.
+            B(new Vector3(x,floor+1.38f,-2.31f),new Vector3(1.27f,.91f,.035f),"425854");
+            B(new Vector3(x,floor+.84f,-2.47f),new Vector3(1.52f,.10f,.34f),trim[type]);
+            for(int bar=-2;bar<=2;bar++)
+                B(new Vector3(x+bar*.24f,floor+1.38f,-2.51f),
+                    new Vector3(.034f,.96f,.06f),trim[type]);
             if(type%2==0)
                 B(new Vector3(x-.47f,floor+1.38f,-2.5f),new Vector3(.42f,.9f,.10f),trim[type],
                     Quaternion.Euler(0,18,0));
         }
+        foreach(float side in new[]{-1f,1f})
+        {
+            float x=side*2.84f;
+            foreach(float z in new[]{-.9f,1.65f})
+            {
+                B(new Vector3(x,floor+1.4f,z),new Vector3(.07f,1.05f,1.20f),trim[type]);
+                B(new Vector3(x+side*.05f,floor+1.4f,z),new Vector3(.04f,.85f,1f),"425854");
+                B(new Vector3(x+side*.08f,floor+1.4f,z),new Vector3(.06f,.9f,.065f),trim[type]);
+                B(new Vector3(x+side*.09f,floor+.88f,z),new Vector3(.28f,.09f,1.32f),trim[type]);
+            }
+        }
+        B(new Vector3(0,floor+1.4f,3.24f),new Vector3(1.5f,1.1f,.10f),trim[type]);
+        B(new Vector3(0,floor+1.4f,3.30f),new Vector3(1.28f,.88f,.06f),"425854");
+        B(new Vector3(0,floor+1.4f,3.34f),new Vector3(.065f,.92f,.07f),trim[type]);
         B(new Vector3(0,floor+2.28f,-2.35f),new Vector3(1.3f,.24f,.16f),trim[type]);
         B(new Vector3(0,floor+1.07f,-2.35f),new Vector3(1.14f,2.14f,.12f),trim[type]);
         B(new Vector3(.4f,floor+1,-2.44f),new Vector3(.12f,.10f,.12f),"a58b53");

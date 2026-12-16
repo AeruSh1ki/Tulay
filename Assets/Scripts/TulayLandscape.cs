@@ -28,6 +28,7 @@ public partial class TulayWorld
                 B(new Vector3(x,1.85f,(section.x+section.y)/2),new Vector3(.2f,1.2f,section.y-section.x),wall,true);
             foreach(float z in new[]{-2.3f,2.3f})
             {
+                B(new Vector3(x,1.85f,z),new Vector3(.045f,1.10f,1.48f),"425854");
                 foreach(float edge in new[]{- .8f,.8f})
                     B(new Vector3(x,1.85f,z+edge),new Vector3(.28f,1.3f,.10f),"65503b");
                 foreach(float y in new[]{1.25f,2.45f})
@@ -41,9 +42,11 @@ public partial class TulayWorld
             B(new Vector3(x,1.65f,-2.8f),new Vector3(.22f,3.2f,.22f),"65503b",true);
         foreach(float x in new[]{-2.85f,2.85f})
         {
+            B(new Vector3(x,1.85f,-2.77f),new Vector3(2.85f,1.25f,.045f),"425854");
             B(new Vector3(x,.62f,-2.8f),new Vector3(3.1f,1.05f,.18f),wall,true);
             B(new Vector3(x,2.98f,-2.8f),new Vector3(3.1f,.45f,.18f),wall,true);
             B(new Vector3(x,1.85f,-2.8f),new Vector3(.09f,1.35f,.12f),"8d7656");
+            B(new Vector3(x,1.85f,-2.9f),new Vector3(3.0f,.075f,.12f),"8d7656");
             B(new Vector3(x,1.24f,-2.88f),new Vector3(3.2f,.12f,.28f),"80694b");
         }
         foreach(float x in new[]{-4.6f,4.6f})
@@ -384,6 +387,32 @@ public partial class TulayWorld
         }
     }
 
+    // Spread the landscape in plan while retaining human-sized buildings.
+    void SpreadVillage()
+    {
+        void KeepSize(Transform group,Vector3 pivot)
+        {
+            foreach(Transform child in group) child.localPosition-=pivot;
+            group.localPosition=pivot;
+            group.localScale=new Vector3(1/MapSpread,1,1/MapSpread);
+        }
+        var homes=transform.Find("Purok homes");
+        KeepSize(homes.Find("Bebe house"),BebeHome);
+        KeepSize(homes.Find("Netnet house"),NetnetHome);
+        KeepSize(homes.Find("Grandparents house"),GrandparentsHome);
+        foreach(Transform child in homes)
+        {
+            if(!child.name.EndsWith(" house") && child.name.Contains(" house "))
+                child.localScale=Vector3.Scale(child.localScale,new Vector3(1/MapSpread,1,1/MapSpread));
+        }
+        KeepSize(transform.Find("Village basketball court"),CourtCenter);
+        var yards=transform.Find("Household details");
+        if(yards!=null)
+            foreach(Transform child in yards)
+                child.localScale=Vector3.Scale(child.localScale,new Vector3(1/MapSpread,1,1/MapSpread));
+        transform.localScale=new Vector3(MapSpread,1,MapSpread);
+    }
+
     public void Build()
     {
         var sky=Shader.Find("Skybox/Procedural");
@@ -410,17 +439,22 @@ public partial class TulayWorld
         });
         Group("Village basketball court",BasketballCourt);
         Group("Purok homes",()=>{
-            Group("Bebe house",BebeHouse);
-            Group("Grandparents house",()=>Cottage(GrandparentsHome,"76644e","675344",false));
+            Group("Bebe house",()=>{
+                BebeHouse();
+                Box(BebeHome+new Vector3(0,.78f,1),new Vector3(4,.15f,1.6f),"6c4c32",true);
+                Box(BebeHome+new Vector3(0,.87f,1),new Vector3(3.8f,.025f,1.5f),"526531");
+                for(int i=0;i<12;i++)
+                    Shape(PrimitiveType.Sphere,BebeHome+new Vector3(R(-1.7f,1.7f),.98f,R(.4f,1.6f)),new Vector3(.22f,.13f,.23f),M("b49a64"));
+            });
+            Group("Grandparents house",()=>{
+                Cottage(GrandparentsHome,"76644e","675344",false);
+                Box(GrandparentsHome+new Vector3(-2,.48f,1),new Vector3(2.3f,.6f,3.1f),"574436",true);
+                Box(GrandparentsHome+new Vector3(-2,.82f,1),new Vector3(2.2f,.22f,3),"8e8572",true);
+            });
             Group("Netnet house",()=>Cottage(NetnetHome,"6e604d","665344",false));
             VillageHomes();
-            Box(BebeHome+new Vector3(0,.78f,1),new Vector3(4,.15f,1.6f),"6c4c32",true);
-            Box(BebeHome+new Vector3(0,.87f,1),new Vector3(3.8f,.025f,1.5f),"526531");
-            for(int i=0;i<12;i++)
-                Shape(PrimitiveType.Sphere,BebeHome+new Vector3(R(-1.7f,1.7f),.98f,R(.4f,1.6f)),new Vector3(.22f,.13f,.23f),M("b49a64"));
-            Box(GrandparentsHome+new Vector3(-2,.48f,1),new Vector3(2.3f,.6f,3.1f),"574436",true);
-            Box(GrandparentsHome+new Vector3(-2,.82f,1),new Vector3(2.2f,.22f,3),"8e8572",true);
         });
+        Group("Household details",HouseholdDetails);
         Group("Coconut trees",()=>{
             for(int i=0;i<42;i++) Coconut(new Vector3(R(-120,105),-.1f,R(65,110)));
             for(int i=0;i<16;i++) Coconut(new Vector3(R(-85,-48),-.1f,R(-43,34)));
@@ -444,5 +478,6 @@ public partial class TulayWorld
             Mountains();
         });
         Group("Rice fields",Rice);
+        SpreadVillage();
     }
 }

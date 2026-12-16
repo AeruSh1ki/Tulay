@@ -13,7 +13,24 @@ public partial class TulayWorld
         B(new Vector3(0,.06f,0),new Vector3(10,.2f,10),stone,true);
         B(new Vector3(0,1.75f,4.8f),new Vector3(10,3.25f,.2f),wall,true);
         foreach(float x in new[]{-4.9f,4.9f})
-            B(new Vector3(x,1.75f,1),new Vector3(.2f,3.25f,7.6f),wall,true);
+        {
+            B(new Vector3(x,.66f,1),new Vector3(.2f,1.02f,7.6f),wall,true);
+            B(new Vector3(x,2.97f,1),new Vector3(.2f,.76f,7.6f),wall,true);
+            foreach(var span in new[]{new Vector2(-2.8f,-1.65f),new Vector2(-.15f,1.15f),new Vector2(2.65f,4.8f)})
+                B(new Vector3(x,1.82f,(span.x+span.y)/2),new Vector3(.2f,1.3f,span.y-span.x),wall,true);
+            float side=Mathf.Sign(x);
+            foreach(float z in new[]{-.9f,1.9f})
+            {
+                B(new Vector3(x,1.82f,z),new Vector3(.045f,1.25f,1.46f),"435456");
+                foreach(float dz in new[]{-.76f,.76f})
+                    B(new Vector3(x+side*.10f,1.82f,z+dz),new Vector3(.16f,1.4f,.10f),trim);
+                foreach(float y in new[]{1.17f,2.48f})
+                    B(new Vector3(x+side*.10f,y,z),new Vector3(.20f,.11f,1.62f),trim);
+                for(int j=-2;j<=2;j++)
+                    B(new Vector3(x+side*.15f,1.82f,z+j*.24f),new Vector3(.06f,1.25f,.045f),"78908d");
+                B(new Vector3(x+side*.15f,1.82f,z),new Vector3(.06f,.055f,1.5f),"78908d");
+            }
+        }
         void Front(float left,float right,float bottom,float top)
         { B(new Vector3((left+right)/2,(bottom+top)/2,-2.8f),new Vector3(right-left,top-bottom,.2f),wall,true); }
         Front(-4.9f,-3.28f,.15f,3.35f);
