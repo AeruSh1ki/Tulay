@@ -14,8 +14,9 @@ public partial class TulayGame
     void InitializeSaves()
     {
         saves=new SaveSystem(Application.persistentDataPath,nightTrail.Length,Debug.LogWarning);
-        savedState=saves.LoadState(ReadLegacyProgress, PlayerPrefs.GetInt("Tulay.Chapter1.Items", InventorySystem.InitialItems), PlayerPrefs.GetInt("Tulay.Chapter2.Unlocked",0)==1);
+        savedState=saves.LoadState(ReadLegacyProgress, ReadLegacyInventoryState);
         savedProgress=savedState.Progress;
+        chapterTwoUnlocked=savedState.ChapterTwoUnlocked;
     }
 
     Progress ReadLegacyProgress()
@@ -23,6 +24,16 @@ public partial class TulayGame
         int checkpoint=Mathf.Clamp(PlayerPrefs.GetInt(LegacyCheckpointKey,0),0,(int)CheckpointId.Invited);
         int clue=Mathf.Clamp(PlayerPrefs.GetInt(LegacyTrailKey,0),0,nightTrail.Length);
         return new Progress((CheckpointId)checkpoint,clue);
+    }
+
+    (int inventoryMask, bool chapterTwoUnlocked) ReadLegacyInventoryState() =>
+        (PlayerPrefs.GetInt("Tulay.Chapter1.Items", InventorySystem.InitialItems),
+         PlayerPrefs.GetInt("Tulay.Chapter2.Unlocked",0)==1);
+
+    void PersistState()
+    {
+        var state=new SaveState(savedProgress,itemMask,chapterTwoUnlocked);
+        if(saves.TrySave(state)) savedState=state;
     }
 
     void SaveNightTrail() => SaveCheckpoint(CheckpointId.Home);

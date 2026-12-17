@@ -108,6 +108,14 @@ public sealed class SaveSystem
     public SaveState LoadState(Func<Progress> legacy)
         => LoadState(legacy, 0, false);
 
+    public SaveState LoadState(Func<Progress> legacy, Func<(int inventoryMask, bool chapterTwoUnlocked)> legacyExtras)
+    {
+        return LoadState(legacy, legacyExtras());
+    }
+
+    SaveState LoadState(Func<Progress> legacy, (int inventoryMask, bool chapterTwoUnlocked) extras)
+        => LoadState(legacy, extras.inventoryMask, extras.chapterTwoUnlocked);
+
     public SaveState LoadState(Func<Progress> legacy, int legacyInventoryMask, bool legacyChapterTwoUnlocked)
     {
         primaryValid = false;
