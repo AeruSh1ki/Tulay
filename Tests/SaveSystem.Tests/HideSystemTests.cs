@@ -2,6 +2,8 @@ using NUnit.Framework;
 
 public class HideSystemTests
 {
+    [Test] public void NullSpotAllowsMenus() { HideState? none=null; Assert.That(HideGuards.IsHiding(none),Is.False); Assert.That(HideGuards.AllowsMenus(none),Is.True); Assert.That(HideGuards.AllowsMenus(HideState.NotHiding),Is.True); }
+    [Test] public void ActiveStatesBlockMenus() { Assert.That(HideGuards.IsHiding(HideState.Entering),Is.True); Assert.That(HideGuards.IsHiding(HideState.HiddenListening),Is.True); Assert.That(HideGuards.IsHiding(HideState.Exiting),Is.True); Assert.That(HideGuards.AllowsMenus(HideState.HiddenListening),Is.False); }
     static InteractionContext Context(bool cinematic=false, bool paused=false, bool talking=false, bool riding=false, bool bag=false, bool map=false)
         => new(cinematic:cinematic, paused:paused, talking:talking, riding:riding, bagOpen:bag, mapOpen:map);
 
