@@ -106,6 +106,9 @@ public sealed class SaveSystem
     }
 
     public SaveState LoadState(Func<Progress> legacy)
+        => LoadState(legacy, 0, false);
+
+    public SaveState LoadState(Func<Progress> legacy, int legacyInventoryMask, bool legacyChapterTwoUnlocked)
     {
         primaryValid = false;
         bool found = false;
@@ -136,7 +139,7 @@ public sealed class SaveSystem
         if (found) return default;
         var imported = legacy();
         if (imported.Checkpoint != CheckpointId.Cleared) TrySave(imported);
-        return new SaveState(imported, 0, false);
+        return new SaveState(imported, legacyInventoryMask & 31, legacyChapterTwoUnlocked);
     }
 
     public Progress Load(Func<Progress> legacy) => LoadState(legacy).Progress;
