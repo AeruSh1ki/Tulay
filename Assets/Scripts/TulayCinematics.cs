@@ -68,7 +68,7 @@ public partial class TulayGame
         Theme(Sound.Bulong);
         SetNight();
         PlaceByJohann();
-        SaveCheckpoint(2); RefreshItems();
+        SaveCheckpoint(CheckpointId.Johann); RefreshItems();
         yield return Fade(0,.8f);
         cinematic=false;
     }
@@ -129,12 +129,11 @@ public partial class TulayGame
         yield return Fade(1,.65f);
         markActor.SetActive(false);
         cam.fieldOfView=68;
-        Place(Grandparents+new Vector3(.49f,.2f,-7),0);
+        Place(Grandparents+HomeResumeOffset,0);
         stage=Stage.Home;
         nightTrailStep=0;
-        SaveNightTrail();
         RefreshNightTrail();
-        SaveCheckpoint(3); RefreshItems();
+        SaveCheckpoint(CheckpointId.Home); RefreshItems();
         Theme(Sound.Anino,2.15f);
         yield return Fade(0,1);
         cinematic=false; Lock(true);

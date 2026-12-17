@@ -82,6 +82,7 @@ public partial class TulayGame : MonoBehaviour
         wardrobe=new TulayWardrobe();
         DressSpillway();
         BuildNightTrail();
+        InitializeSaves();
         markActor=TulayCharacters.Spawn("Mark",Vector3.zero,Quaternion.identity,wardrobe);
         markActor.name="Mark character rig";
         TulayBackpack.Attach(markActor.transform);
@@ -547,7 +548,7 @@ public partial class TulayGame : MonoBehaviour
         windTarget=.32f;
         Accent(Sound.Gising);
         dialogue="Putangina... anong klaseng panaginip 'yon?";speaker="Mark";
-        talking=true;stage=Stage.End;cinematic=false;Lock(false);SaveCheckpoint(0);
+        talking=true;stage=Stage.End;cinematic=false;Lock(false);SaveCheckpoint(CheckpointId.Cleared);
         yield return Fade(0,1);
     }
 }

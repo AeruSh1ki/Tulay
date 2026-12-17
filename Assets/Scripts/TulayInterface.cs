@@ -113,7 +113,7 @@ public partial class TulayGame
         }
         else
         {
-            bool resume=Checkpoint>0;
+            bool resume=HasCheckpoint;
             if(ActionButton(436,resume?"ITULOY ANG LARO":"SIMULAN",true)) BeginChapter(resume);
             if(resume && ActionButton(490,"Bagong laro")) confirmNew=true;
             if(ActionButton(resume?544:490,ModeName)) TogglePerformance();

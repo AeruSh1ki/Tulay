@@ -13,3 +13,6 @@ Builds/
 # Generated distribution snapshots
 /TULAY-Chapter1.zip
 /TULAY-Character-Models.zip
+
+Tests/**/bin/
+Tests/**/obj/
