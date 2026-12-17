@@ -71,7 +71,7 @@ public partial class TulayGame
     int FindItem()
     {
         foreach(var pair in itemTargets)
-            if(pair.Value.gameObject.activeInHierarchy && LookingAt(pair.Value,2.6f)) return pair.Key;
+            if(pair.Value.gameObject.activeInHierarchy && LookingAt(pair.Value,InteractionValues.PickupRange)) return pair.Key;
         return -1;
     }
     void CollectItem(int id)
