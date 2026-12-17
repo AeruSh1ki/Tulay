@@ -39,7 +39,8 @@ public readonly struct SaveState
 
 public sealed class SaveSystem
 {
-    const int SchemaVersion = 3;
+    const int SchemaVersion = 4;
+    const int InventoryMaskLimit = (1 << 12) - 1;
     const string FileName = "chapter1.json";
     readonly string path;
     readonly int trailLength;
@@ -108,6 +109,11 @@ public sealed class SaveSystem
                 if (!Valid(latest.checkpoint, latest.nightTrailStep) || latest.inventoryMask < 0 || (latest.inventoryMask & ~31) != 0)
                     throw new SerializationException("Invalid checkpoint or inventory mask");
                 return new SaveState(new Progress((CheckpointId)latest.checkpoint, latest.nightTrailStep), latest.inventoryMask, latest.chapterTwoUnlocked, latest.chapterTwoCompleted);
+            case 4:
+                var v4 = Decode<Snapshot>(bytes);
+                if (!Valid(v4.checkpoint, v4.nightTrailStep) || v4.inventoryMask < 0 || (v4.inventoryMask & ~InventoryMaskLimit) != 0)
+                    throw new SerializationException("Invalid checkpoint or inventory mask");
+                return new SaveState(new Progress((CheckpointId)v4.checkpoint, v4.nightTrailStep), v4.inventoryMask, v4.chapterTwoUnlocked, v4.chapterTwoCompleted);
             default:
                 throw new SerializationException("Unknown checkpoint schema");
         }
@@ -155,18 +161,18 @@ public sealed class SaveSystem
         if (found) return default;
         var imported = legacy();
         if (imported.Checkpoint != CheckpointId.Cleared) TrySave(imported);
-        return new SaveState(imported, legacyInventoryMask & 31, legacyChapterTwoUnlocked);
+        return new SaveState(imported, legacyInventoryMask & InventoryMaskLimit, legacyChapterTwoUnlocked);
     }
 
     public Progress Load(Func<Progress> legacy) => LoadState(legacy).Progress;
 
     public bool TrySave(Progress progress)
-        => TrySave(new SaveState(progress, 0, false));
+        => TrySave(new SaveState(progress, 0, false, false));
 
     public bool TrySave(SaveState state)
     {
         var progress = state.Progress;
-        if (readOnly || !Valid((int)progress.Checkpoint, progress.NightTrailStep) || state.InventoryMask < 0 || (state.InventoryMask & ~31) != 0) return false;
+        if (readOnly || !Valid((int)progress.Checkpoint, progress.NightTrailStep) || state.InventoryMask < 0 || (state.InventoryMask & ~InventoryMaskLimit) != 0) return false;
         string temp = path + ".tmp";
         try
         {
