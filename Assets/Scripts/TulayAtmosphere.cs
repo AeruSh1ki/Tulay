@@ -22,6 +22,7 @@ public partial class TulayGame
         flashlight.renderMode=LightRenderMode.ForcePixel;
         flashlight.enabled=false;
         riverClip=AtmosphereClip(false);
+        BuildCulvert();
         knockClip=AtmosphereClip(true);
         var river=new GameObject("River sound");
         river.transform.position=TulayWorld.MapPosition(new Vector3(48,0,42));
@@ -93,6 +94,7 @@ public partial class TulayGame
         if(cinematic && (arriving || conversationPartner || stage==Stage.Bridge || stage==Stage.Johann))
             MoveNeighbors();
         UpdateScore();
+        UpdateDrainage();
         if(!interiorScene.IsValid()) UpdateTraffic();
         if(stage==Stage.Dream) Drift();
         if(flashlight!=null)
@@ -101,6 +103,7 @@ public partial class TulayGame
     }
     void OnDestroy()
     {
+        if(runoff) Destroy(runoff);
         if (rainMaterial) Destroy(rainMaterial);
         Shader.SetGlobalFloat("_TulayRain",0);
         DisposeInventory();
