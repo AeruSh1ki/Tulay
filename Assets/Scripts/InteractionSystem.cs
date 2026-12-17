@@ -2,6 +2,12 @@ using System;
 using System.Collections.Generic;
 
 public enum InteractionPriority { HouseReturn, Bicycle, Doors, WelcomeConversation, NightTrail, Furniture, Conversation, Store, Pickup, Meal, Bed }
+public static class InteractionValues
+{
+    public const float DoorRange=2.5f, PickupRange=2.6f;
+    public const string DoorOpenPrompt="Buksan ang pinto", DoorClosePrompt="Isara ang pinto";
+    public static string PickupPrompt(string item)=>"Kunin ang "+item.ToLowerInvariant();
+}
 
 public readonly struct InteractionContext
 {

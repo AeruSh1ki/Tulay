@@ -86,11 +86,11 @@ public partial class TulayGame
 
     bool HandleDoors()
     {
-        if (!Physics.Raycast(view.position, view.forward, out var hit, 2.5f,
+        if (!Physics.Raycast(view.position, view.forward, out var hit, InteractionValues.DoorRange,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
             || !doors.TryGetValue(hit.collider, out var selected)) return false;
         offerMeal = false;
-        prompt = selected.open ? "Isara ang pinto" : "Buksan ang pinto";
+        prompt = selected.open ? InteractionValues.DoorClosePrompt : InteractionValues.DoorOpenPrompt;
         if (Input.GetKeyDown(KeyCode.E) || Input.GetMouseButtonDown(0))
         {
             selected.open = !selected.open;
