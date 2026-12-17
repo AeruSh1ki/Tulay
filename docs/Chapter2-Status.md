@@ -16,7 +16,7 @@ Audited from `feature/chapter2-complete` at main commit `6f4453c`.
 | 7 | Lolo sends Mark home to tell Lola about the coffee | Built |
 | 8 | Enter Bebe's house and approach the table | Built |
 | 9 | Time-slip dialogue: Atan, younger Mark, and “Kaninang umaga lang kita sinundo” | Built |
-| 10 | Lolo asks for Mark's full name; fade and end state | Stubbed: no Chapter 3 hook or resume checkpoint |
+| 10 | Lolo asks for Mark's full name; fade to the existing ending screen | Built |
 
 ## Objective order
 
@@ -33,14 +33,13 @@ Audited from `feature/chapter2-complete` at main commit `6f4453c`.
 
 ## Checkpoints
 
-Currently only the Chapter 2 unlock flag is persisted when `StartChapterTwo()` begins. `chapterTwoStep` is not written to `SaveSystem`, so Chapter 2 cannot resume at an objective. Chapter 1's checkpoint is intentionally left unchanged.
+The v3 save persists one Chapter 2 completion flag. Chapter 2 starts from the beginning every time; Chapter 1's checkpoint is intentionally left unchanged. Mid-chapter resume is deliberately not implemented.
 
 ## Current ending
 
-Step 10 sets `chapterTwoEnded=true`, unlocks movement, and clears the fade. There is no Chapter 3 hook, completion marker, or title-screen state transition.
+Step 10 sets `chapterTwoEnded=true`, persists `chapterTwoCompleted=true`, unlocks movement, and clears the fade. The existing `Wakas ng Kabanata II` screen and `BUMALIK SA PAMAGAT` button remain the ending flow.
 
 ## Missing work
 
-- Persist and restore Chapter 2 step/objective state without changing the Chapter 1 checkpoint.
-- Add schema migration/tests for the Chapter 2 progress fields.
-- Add a consistent final beat that hands off to Chapter 3 using the existing ending state, without inventing new story rules.
+- A full mid-chapter resume would require per-step player position, interior/exterior scene, props, actors, and objective target for all 10 steps; it is intentionally deferred.
+- Optional Chapter 3 hook wording remains a design choice and is not committed.
