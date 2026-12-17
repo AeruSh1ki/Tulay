@@ -398,7 +398,7 @@ public partial class TulayGame : MonoBehaviour
         }
         int pickup=person==null?FindItem():-1;
         if(person!=null) prompt="Kausapin si "+person.Display;
-        if(pickup>=0) prompt="Kunin ang "+itemNames[pickup].ToLowerInvariant();
+        if(pickup>=0) prompt=InteractionValues.PickupPrompt(itemNames[pickup]);
         bool aimingAtMeal=room==Interior.Bebe && stage==Stage.Meal && LookingAt(mealTarget,3.5f);
         if(person==null && pickup<0 && aimingAtMeal) prompt="Makisalo";
         // A seated relative can intercept the ray to the table. Keep both choices available.
