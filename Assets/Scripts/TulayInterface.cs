@@ -365,6 +365,7 @@ public partial class TulayGame
         else if(Event.current.type==EventType.Repaint)
             displayedFade=Mathf.MoveTowards(displayedFade,fade,Time.unscaledDeltaTime*2);
         if(displayedFade>0) Panel(canvas,new Color(0,0,0,displayedFade));
+        if(metricsVisible) DrawMetrics();
         GUI.matrix=previous;
     }
 }
