@@ -86,6 +86,7 @@ public partial class TulayGame : MonoBehaviour
         wardrobe=new TulayWardrobe();
         DressSpillway();
         BuildNightTrail();
+        LoadOptions();
         InitializeSaves();
         markActor=TulayCharacters.Spawn("Mark",Vector3.zero,Quaternion.identity,wardrobe);
         markActor.name="Mark character rig";
@@ -348,6 +349,11 @@ public partial class TulayGame : MonoBehaviour
 
     void Update()
     {
+        if(optionsOpen)
+        {
+            if(Input.GetKeyDown(KeyCode.Escape)) optionsOpen=false;
+            return;
+        }
         if(stage==Stage.Third) { UpdateThird(); return; }
         if(activeHideSpot!=null)
         {
@@ -553,7 +559,7 @@ public partial class TulayGame : MonoBehaviour
             strangerSkin.SetFloat("_Awake",.25f+.75f*reveal);
             strangerSkin.SetFloat("_Gape",.16f+.6f*reveal);
             cam.fieldOfView=74-14*reveal;
-            view.rotation=Quaternion.Euler(-10+Mathf.Sin(elapsed*8)*2,18*(1-reveal),Mathf.Sin(elapsed*6)*2);
+            view.rotation=reduceMotion ? Quaternion.Euler(-10,18*(1-reveal),0) : Quaternion.Euler(-10+Mathf.Sin(elapsed*8)*2,18*(1-reveal),Mathf.Sin(elapsed*6)*2);
             dreamHand.transform.position=wrist.position+new Vector3(.022f,-.076f,-.046f);
             dreamHand.transform.localRotation=Quaternion.Euler(31,0,21+Mathf.Sin(elapsed*11)*5);
         }

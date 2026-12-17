@@ -227,7 +227,10 @@ public partial class TulayGame
         Panel(new Rect(154,540,972,1),Rule);
         Diamond(183,562,4,Brass);
         GUI.Label(new Rect(200,544,724,36),speaker.ToUpperInvariant(),tagStyle);
+        int normal=bodyStyle.fontSize;
+        bodyStyle.fontSize=subtitleSize==0?20:subtitleSize==2?28:normal;
         GUI.Label(new Rect(180,580,916,96),dialogue,bodyStyle);
+        bodyStyle.fontSize=normal;
         if(stage!=Stage.Dream && fade<=0)
             GUI.Label(new Rect(911,544,199,36),"E    Magpatuloy",caption);
     }
@@ -300,7 +303,12 @@ public partial class TulayGame
         float left=(1280-Screen.width/scale)*.5f, top=(720-Screen.height/scale)*.5f;
         canvas=new Rect(left,top,1280-2*left,720-2*top);
         GUI.matrix=Matrix4x4.TRS(new Vector3(-left*scale,-top*scale,0),Quaternion.identity,new Vector3(scale,scale,1));
-        if(stage==Stage.Title && !chapterTwo) DrawTitle();
+        if(!warningAccepted || optionsOpen) DrawOptions();
+        else if(stage==Stage.Title && !chapterTwo)
+        {
+            DrawTitle();
+            if(!confirmNew) DrawOptionLink();
+        }
         else if(chapterTwoEnded || thirdEnded)
         {
             Panel(canvas,Color.black);
@@ -321,7 +329,7 @@ public partial class TulayGame
         }
         else if(mapOpen) DrawVillageMap();
         else if(inventoryOpen) DrawInventory();
-        else if(paused) DrawPause();
+        else if(paused) { DrawPause(); if(showSettings) DrawOptionLink(); }
         else
         {
             if(!performance.LowPower) GUI.DrawTexture(canvas,vignette);
@@ -353,7 +361,10 @@ public partial class TulayGame
             }
             else DrawHud();
         }
-        if(fade>0) Panel(canvas,new Color(0,0,0,fade));
+        if(!reduceFlash) displayedFade=fade;
+        else if(Event.current.type==EventType.Repaint)
+            displayedFade=Mathf.MoveTowards(displayedFade,fade,Time.unscaledDeltaTime*2);
+        if(displayedFade>0) Panel(canvas,new Color(0,0,0,displayedFade));
         GUI.matrix=previous;
     }
 }
