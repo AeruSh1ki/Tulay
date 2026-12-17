@@ -15,6 +15,7 @@ public partial class TulayGame
     {
         warningAccepted=PlayerPrefs.GetInt(PrefRoot+"Warning")==1;
         subtitleSize=Mathf.Clamp(PlayerPrefs.GetInt(PrefRoot+"Size",1),0,2);
+        areaSound=Option("Ambience");
         reduceMotion=Option("Motion");
         reduceFlash=Option("Flash");
     }
