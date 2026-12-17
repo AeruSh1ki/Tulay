@@ -150,6 +150,7 @@ public partial class TulayGame
         actor.name = label;
         RegisterConversation(label,actor);
         performance.TrackResident(actor);
+        TrackOutfit(label,actor.transform,TulayResidentLook.Catalog[label]);
         residentLines.Add(label,line);
         return actor;
     }
