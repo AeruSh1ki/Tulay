@@ -117,7 +117,7 @@ public partial class TulayGame
             if(ActionButton(436,resume?"ITULOY ANG LARO":"SIMULAN",true)) BeginChapter(resume);
             if(resume && ActionButton(490,"Bagong laro")) confirmNew=true;
             if(ActionButton(resume?544:490,ModeName)) TogglePerformance();
-            if(PlayerPrefs.GetInt(ChapterTwoUnlocked,0)==1 &&
+            if(chapterTwoUnlocked &&
                 ActionButton(599,"KABANATA II")) StartCoroutine(StartChapterTwo());
         }
         Panel(new Rect(0,644,1280,76),new Color(.018f,.032f,.035f,.76f));

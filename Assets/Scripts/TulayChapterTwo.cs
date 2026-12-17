@@ -6,6 +6,7 @@ using UnityEngine.SceneManagement;
 public partial class TulayGame
 {
     const string ChapterTwoUnlocked="Tulay.Chapter2.Unlocked";
+    bool chapterTwoUnlocked;
     bool chapterTwo, chapterTwoEnded;
     readonly List<GameObject> chapterTwoActors=new();
     int chapterTwoStep;
@@ -221,8 +222,8 @@ public partial class TulayGame
     IEnumerator StartChapterTwo()
     {
         chapterTwo=true;
-        PlayerPrefs.SetInt(ChapterTwoUnlocked,1);
-        PlayerPrefs.Save();
+        chapterTwoUnlocked=true;
+        PersistState();
         cinematic=true;
         Lock(true);
         yield return Fade(1,.45f);

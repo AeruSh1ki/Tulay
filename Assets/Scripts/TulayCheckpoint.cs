@@ -8,12 +8,15 @@ public partial class TulayGame
     static readonly Vector3 InvitationOffset=new Vector3(0,.2f,-4);
     SaveSystem saves;
     Progress savedProgress;
+    SaveState savedState;
     bool HasCheckpoint => savedProgress.Checkpoint!=CheckpointId.Cleared;
 
     void InitializeSaves()
     {
         saves=new SaveSystem(Application.persistentDataPath,nightTrail.Length,Debug.LogWarning);
-        savedProgress=saves.Load(ReadLegacyProgress);
+        savedState=saves.LoadState(ReadLegacyProgress, ReadLegacyInventoryState);
+        savedProgress=savedState.Progress;
+        chapterTwoUnlocked=savedState.ChapterTwoUnlocked;
     }
 
     Progress ReadLegacyProgress()
@@ -21,6 +24,16 @@ public partial class TulayGame
         int checkpoint=Mathf.Clamp(PlayerPrefs.GetInt(LegacyCheckpointKey,0),0,(int)CheckpointId.Invited);
         int clue=Mathf.Clamp(PlayerPrefs.GetInt(LegacyTrailKey,0),0,nightTrail.Length);
         return new Progress((CheckpointId)checkpoint,clue);
+    }
+
+    (int inventoryMask, bool chapterTwoUnlocked) ReadLegacyInventoryState() =>
+        (PlayerPrefs.GetInt("Tulay.Chapter1.Items", InventorySystem.InitialItems),
+         PlayerPrefs.GetInt("Tulay.Chapter2.Unlocked",0)==1);
+
+    void PersistState()
+    {
+        var state=new SaveState(savedProgress,itemMask,chapterTwoUnlocked);
+        if(saves.TrySave(state)) savedState=state;
     }
 
     void SaveNightTrail() => SaveCheckpoint(CheckpointId.Home);
@@ -39,7 +52,8 @@ public partial class TulayGame
     void SaveCheckpoint(CheckpointId value)
     {
         var progress=new Progress(value,nightTrailStep);
-        if(!saves.TrySave(progress))
+        var state=new SaveState(progress,itemMask,chapterTwoUnlocked);
+        if(!saves.TrySave(state))
         {
             checkpointNoticeUntil=0;
             itemNotice="Hindi na-save ang laro";
@@ -47,6 +61,7 @@ public partial class TulayGame
             return;
         }
         savedProgress=progress;
+        savedState=state;
         if(HasCheckpoint) checkpointNoticeUntil=Time.unscaledTime+3;
     }
 

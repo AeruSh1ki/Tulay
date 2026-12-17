@@ -22,9 +22,22 @@ public readonly struct Progress
     }
 }
 
+public readonly struct SaveState
+{
+    public Progress Progress { get; }
+    public int InventoryMask { get; }
+    public bool ChapterTwoUnlocked { get; }
+    public SaveState(Progress progress, int inventoryMask, bool chapterTwoUnlocked)
+    {
+        Progress = progress;
+        InventoryMask = inventoryMask;
+        ChapterTwoUnlocked = chapterTwoUnlocked;
+    }
+}
+
 public sealed class SaveSystem
 {
-    const int SchemaVersion = 1;
+    const int SchemaVersion = 2;
     const string FileName = "chapter1.json";
     readonly string path;
     readonly int trailLength;
@@ -44,6 +57,8 @@ public sealed class SaveSystem
         [DataMember(IsRequired=true)] public int schemaVersion;
         [DataMember(IsRequired=true)] public int checkpoint;
         [DataMember(IsRequired=true)] public int nightTrailStep;
+        [DataMember] public int inventoryMask;
+        [DataMember] public bool chapterTwoUnlocked;
     }
 
     public SaveSystem(string directory, int trailLength, Action<string> warn)
@@ -65,7 +80,7 @@ public sealed class SaveSystem
             ? value : throw new SerializationException("Empty checkpoint");
     }
 
-    Progress Migrate(byte[] bytes)
+    SaveState Migrate(byte[] bytes)
     {
         int version = Decode<Header>(bytes).schemaVersion;
         if (version > SchemaVersion)
@@ -79,13 +94,29 @@ public sealed class SaveSystem
                 var data = Decode<Snapshot>(bytes);
                 if (!Valid(data.checkpoint, data.nightTrailStep))
                     throw new SerializationException("Invalid checkpoint or clue index");
-                return new Progress((CheckpointId)data.checkpoint, data.nightTrailStep);
+                return new SaveState(new Progress((CheckpointId)data.checkpoint, data.nightTrailStep), 0, false);
+            case 2:
+                var current = Decode<Snapshot>(bytes);
+                if (!Valid(current.checkpoint, current.nightTrailStep) || current.inventoryMask < 0 || (current.inventoryMask & ~31) != 0)
+                    throw new SerializationException("Invalid checkpoint, clue index, or inventory mask");
+                return new SaveState(new Progress((CheckpointId)current.checkpoint, current.nightTrailStep), current.inventoryMask, current.chapterTwoUnlocked);
             default:
                 throw new SerializationException("Unknown checkpoint schema");
         }
     }
 
-    public Progress Load(Func<Progress> legacy)
+    public SaveState LoadState(Func<Progress> legacy)
+        => LoadState(legacy, 0, false);
+
+    public SaveState LoadState(Func<Progress> legacy, Func<(int inventoryMask, bool chapterTwoUnlocked)> legacyExtras)
+    {
+        return LoadState(legacy, legacyExtras());
+    }
+
+    SaveState LoadState(Func<Progress> legacy, (int inventoryMask, bool chapterTwoUnlocked) extras)
+        => LoadState(legacy, extras.inventoryMask, extras.chapterTwoUnlocked);
+
+    public SaveState LoadState(Func<Progress> legacy, int legacyInventoryMask, bool legacyChapterTwoUnlocked)
     {
         primaryValid = false;
         bool found = false;
@@ -116,12 +147,18 @@ public sealed class SaveSystem
         if (found) return default;
         var imported = legacy();
         if (imported.Checkpoint != CheckpointId.Cleared) TrySave(imported);
-        return imported;
+        return new SaveState(imported, legacyInventoryMask & 31, legacyChapterTwoUnlocked);
     }
 
+    public Progress Load(Func<Progress> legacy) => LoadState(legacy).Progress;
+
     public bool TrySave(Progress progress)
+        => TrySave(new SaveState(progress, 0, false));
+
+    public bool TrySave(SaveState state)
     {
-        if (readOnly || !Valid((int)progress.Checkpoint, progress.NightTrailStep)) return false;
+        var progress = state.Progress;
+        if (readOnly || !Valid((int)progress.Checkpoint, progress.NightTrailStep) || state.InventoryMask < 0 || (state.InventoryMask & ~31) != 0) return false;
         string temp = path + ".tmp";
         try
         {
@@ -129,7 +166,9 @@ public sealed class SaveSystem
             var data = new Snapshot {
                 schemaVersion = SchemaVersion,
                 checkpoint = (int)progress.Checkpoint,
-                nightTrailStep = progress.NightTrailStep
+                nightTrailStep = progress.NightTrailStep,
+                inventoryMask = state.InventoryMask,
+                chapterTwoUnlocked = state.ChapterTwoUnlocked
             };
             using (var stream = File.Create(temp))
             {
