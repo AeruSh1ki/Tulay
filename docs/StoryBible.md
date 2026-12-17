@@ -170,41 +170,31 @@ The project uses a real place reference and a missing-children theme. Names/like
 - Add an on-screen content warning covering missing children, river/drowning peril, grief, and frightening imagery.
 - Do not change any names in code or this bible until the permission/fictionalization decision is recorded.
 
-## 11. Chapter 3 build brief — **APPROVED**
+## 11. Chapter 3 build brief (APPROVED once I confirm)
 
-This brief is approved for implementation planning. It describes the intended Chapter 3 work; it does not imply that every required system already exists.
+This is a concrete handoff, still pending the user's confirmation; it does not authorize implementation yet.
 
 ### Objectives
 
-1. Leave Bebe's house after the time-slip and follow the younger Mark's wet footprints to the grandparents' yard.
-2. Ask Lolo why he requested Mark's full name, then use the map to locate the same three-knock sound beyond the rice-drying slabs.
-3. Reach the slabs and hide-and-listen through the three-knock sequence without answering.
-4. Photograph the newly revealed mark and compare it with the existing note and ledger clue.
-5. Return to the grandparents' house by bicycle and report what the mark changed.
-6. Follow the flashlight route to the bridge underside and inspect the boundary mark.
+1. Inspect the erased posting at Boby's sari-sari store.
+2. Use the map to reach the rice-drying slabs.
+3. Hide and listen through the three-knock sequence without answering.
+4. Photograph the matching mark and compare it with the existing note.
+5. Return to the grandparents' house by bicycle and report the finding.
+6. Follow the flashlight route to the bridge underside.
 7. Reach the chapter-end marker and leave the called name unspoken.
 
 ### Locations and interactions
 
-- Grandparents' yard and house: conversation with Lolo, note/ledger inspection, and the opening wet-footprint clue.
+- Boby's store sign: inspect interaction and objective update.
 - Village paths and rice slabs: map navigation, flashlight inspection, hide-and-listen trigger.
 - Riprap/bridge underside: pickup/photo interaction, three-knock audio event, conversation with the available family witness.
+- Grandparents' house: door, note/photo inventory checks, objective hand-in.
 - Bicycle route: mount, ride, dismount; no new vehicle system.
 
 ### Inventory, checkpoints, and tests
 
-- Inventory items: existing photograph and folded note, plus the **APPROVED** wet ledger fragment as a read-only clue item.
+- Inventory items: existing photograph and folded note; **PROPOSED** wet ledger fragment as a read-only clue item.
 - Checkpoints: before the posting objective, after the three-knock listening beat, before the bridge route, and at the chapter-end marker. Chapter 1 checkpoint semantics remain untouched.
 - Pure NUnit tests: objective order rejects out-of-order completion; hide-and-listen requires the correct three knocks; photo/note possession gates the bridge clue; bicycle route completion persists; reload returns to each checkpoint; inventory-only saves do not change the checkpoint; leaving the called name unspoken selects the earned branch.
 - Unity manual tests: load Chapter 3 from its entry point, perform every objective in order, quit/reload at each checkpoint, verify prompts and flashlight/map behavior, and confirm no Chapter 1 save or Chapter 2 completion flag is overwritten.
-
-### New systems required
-
-The following are required but do **not** exist in the current codebase and must be built before the approved flow can be implemented:
-
-- **HideSystem:** enter and exit a hiding spot, plus a hidden-and-listening state. While hidden, movement is locked, the flashlight is off, and Esc/pause remain available.
-- **Photograph interaction:** an interactable that aims at the mark, captures the appropriate photo, and persists the taken-photo flag.
-- **Inventory expansion:** the current inventory is capped at five items; SaveSystem validation rejects mask bits above 31. Chapter 3 needs room for at least twelve items and the wet ledger fragment.
-- **Chapter 4 pursuer:** design only for now; no pursuer AI, chase controller, or NavMesh exists yet. It is not part of Chapter 3 implementation.
-
-The current code also has no photograph interaction and no hide state, so those steps cannot be playtested until their dedicated systems are delivered. The existing interaction, objective, bicycle, flashlight, map, and save infrastructure is the reusable foundation.

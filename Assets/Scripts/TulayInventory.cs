@@ -8,13 +8,15 @@ public partial class TulayGame
     InventorySystem inventory;
     int itemMask=InitialItems, selectedItem;
     bool inventoryOpen;
-    readonly string[] itemNames={"Flashlight","Telepono","Pitaka","Lumang larawan","Nakatuping sulat"};
+    const int WetLedgerFragmentId=5;
+    readonly string[] itemNames={"Flashlight","Telepono","Pitaka","Lumang larawan","Nakatuping sulat","Basang piraso ng ledger"};
     readonly string[] itemDescriptions={
         "Ilaw na dala ni Mark. Pindutin ang F sa gabi para buksan o patayin.",
         "Telepono ni Mark. Wala pang bagong mensahe.",
         "Pitaka ni Mark, kasama ang pamasahe niya pauwi.",
         "Isang lumang larawan ng magkakaibigan sa tabi ng tulay.",
-        "May nakasulat: ‘Huwag kang tatawid kapag tinawag ka ng ilog.’"
+        "May nakasulat: ‘Huwag kang tatawid kapag tinawag ka ng ilog.’",
+        "Basang pahina ng ledger na may bahagyang naburang pangalan."
     };
     readonly Dictionary<int,GameObject> itemObjects=new Dictionary<int,GameObject>();
     readonly Dictionary<int,BoxCollider> itemTargets=new Dictionary<int,BoxCollider>();
@@ -40,10 +42,11 @@ public partial class TulayGame
             var part=world.Box(p,size,color);
             part.transform.SetParent(root,true);
         }
-        for(int id=3;id<=4;id++)
+        for(int id=3;id<=WetLedgerFragmentId;id++)
         {
             Vector3 pos=id==3?Bebe+new Vector3(-4.05f,.65f,-3.65f):
-                Grandparents+new Vector3(-1.2f,.96f,1.8f);
+                id==4?Grandparents+new Vector3(-1.2f,.96f,1.8f):
+                Grandparents+new Vector3(1.15f,.96f,1.8f);
             var root=new GameObject(itemNames[id]);root.transform.position=pos;
             if(id==3)
             {
@@ -51,10 +54,15 @@ public partial class TulayGame
                 Piece(root.transform,pos+Vector3.up*.012f,new Vector3(.21f,.012f,.14f),"52645b");
                 Piece(root.transform,pos+new Vector3(.045f,.02f,.02f),new Vector3(.07f,.009f,.065f),"9a845c");
             }
-            else
+            else if(id==4)
             {
                 Piece(root.transform,pos,new Vector3(.24f,.024f,.16f),"c7b58d");
                 Piece(root.transform,pos+Vector3.up*.015f,new Vector3(.11f,.012f,.16f),"ae986f");
+            }
+            else
+            {
+                Piece(root.transform,pos,new Vector3(.26f,.018f,.19f),"75644f");
+                Piece(root.transform,pos+Vector3.up*.012f,new Vector3(.21f,.012f,.14f),"b9a57c");
             }
             var target=InteractionTarget(itemNames[id],pos+Vector3.up*.04f,new Vector3(.48f,.18f,.42f));
             target.transform.SetParent(root.transform,true);
@@ -87,7 +95,7 @@ public partial class TulayGame
     int FindItem() => QueryPickup().Id;
     void CollectItem(int id)
     {
-        if(id<3 || id>4 || Owns(id)) return;
+        if(id<3 || id>WetLedgerFragmentId || Owns(id)) return;
         if(inventory==null || !inventory.Collect(id)) return;
         itemMask=inventory.ItemMask;selectedItem=id;PersistState();RefreshItems();Cue();
         itemNoticeUntil=Time.unscaledTime+3;
