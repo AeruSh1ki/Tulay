@@ -87,6 +87,7 @@ public partial class TulayGame : MonoBehaviour
         DressSpillway();
         BuildNightTrail();
         LoadOptions();
+        ConfigureGrade();
         InitializeSaves();
         markActor=TulayCharacters.Spawn("Mark",Vector3.zero,Quaternion.identity,wardrobe);
         markActor.name="Mark character rig";
@@ -234,6 +235,7 @@ public partial class TulayGame : MonoBehaviour
     {
         if (performance == null) return;
         performance.Toggle();
+        ConfigureGrade();
         ApplyLightingProfile();
     }
     void Place(Vector3 p,float angle)

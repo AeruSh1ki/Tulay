@@ -38,17 +38,25 @@ public partial class TulayGame
         tagStyle=Face(15,Brass,TextAnchor.MiddleLeft,false,true);
         keyCap=Face(15,Paper,TextAnchor.MiddleCenter,false,true);
 
-        const int n=64;
-        vignette=new Texture2D(n,n,TextureFormat.RGBA32,false) {wrapMode=TextureWrapMode.Clamp};
+        vignette=BuildVignette(false);
+    }
+
+    static Texture2D BuildVignette(bool grain)
+    {
+        int n=grain?768:64;
+        var noise=grain?new System.Random(331):null;
+        var vignette=new Texture2D(n,n,TextureFormat.RGBA32,false) {wrapMode=TextureWrapMode.Clamp};
         var pixels=new Color32[n*n];
         for(int y=0;y<n;y++) for(int x=0;x<n;x++)
         {
-            float dx=(x-31.5f)/32,dy=(y-31.5f)/32;
+            float half=n*.5f;
+            float dx=(x-(half-.5f))/half,dy=(y-(half-.5f))/half;
             float falloff=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.17f,1.8f,dx*dx+dy*dy));
-            pixels[y*n+x]=new Color(0,.012f,.015f,falloff*.71f);
+            pixels[y*n+x]=grain ? new Color(.006f,.014f,.024f,falloff*.74f+(float)noise.NextDouble()*.018f) : new Color(0,.012f,.015f,falloff*.71f);
         }
         vignette.SetPixels32(pixels);
         vignette.Apply(false,true);
+        return vignette;
     }
 
     static void Panel(Rect r, Color c)
@@ -332,7 +340,7 @@ public partial class TulayGame
         else if(paused) { DrawPause(); if(showSettings) DrawOptionLink(); }
         else
         {
-            if(!performance.LowPower) GUI.DrawTexture(canvas,vignette);
+            if(!performance.LowPower) GUI.DrawTexture(canvas,grainVignette?grainVignette:vignette);
             if(cinematic || talking)
             {
                 Panel(new Rect(canvas.x,canvas.y,canvas.width,33-canvas.y),Color.black);

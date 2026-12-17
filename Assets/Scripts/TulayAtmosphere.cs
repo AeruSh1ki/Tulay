@@ -122,6 +122,7 @@ public partial class TulayGame
         if(cueClip!=null) Destroy(cueClip);
         if(ambience!=null && ambience.clip!=null) Destroy(ambience.clip);
         if(runtimeSky!=null) Destroy(runtimeSky);
+        ReleaseGrade();
         if(vignette!=null) Destroy(vignette);
         if(serif!=null) Destroy(serif);
         if(arrow!=null) Destroy(arrow);
