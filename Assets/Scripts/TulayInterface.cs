@@ -119,7 +119,8 @@ public partial class TulayGame
             if(resume && ActionButton(490,"Bagong laro")) confirmNew=true;
             if(ActionButton(resume?544:490,ModeName)) TogglePerformance();
             if(chapterTwoUnlocked &&
-                ActionButton(599,"KABANATA II")) StartCoroutine(StartChapterTwo());
+                ActionButton(599,"KABANATA II",false,chapterTwoCompleted?310:480)) StartCoroutine(StartChapterTwo());
+            if(chapterTwoCompleted && ActionButton(599,"KABANATA III",false,650)) StartCoroutine(StartThird());
         }
         Panel(new Rect(0,644,1280,76),new Color(.018f,.032f,.035f,.76f));
         GUI.Label(new Rect(0,651,1280,50),
@@ -137,7 +138,7 @@ public partial class TulayGame
     void DrawPause()
     {
         Panel(canvas,Overlay);
-        ChapterLabel(72,"KABANATA   I");
+        ChapterLabel(72,stage==Stage.Third?"KABANATA   III":"KABANATA   I");
         GUI.Label(new Rect(0,105,1280,76),"Pahinga",titleStyle);
         if(ActionButton(213,"ITULOY",true)) SetPaused(false);
         if(ActionButton(269,ModeName)) TogglePerformance();
@@ -200,13 +201,13 @@ public partial class TulayGame
                 GUI.Label(new Rect(x,y+(compact?68:106),w,36),"Hindi pa nakita",caption);
                 continue;
             }
-            int iconIndex=i==TulayInventory.WetLedgerFragmentId?TulayInventory.WetLedgerIconIndex:i;
+            int iconIndex=i==WetLedgerFragmentId?WetLedgerIconIndex:i;
             GUI.DrawTexture(new Rect(x+(w-100)/2,y+7,100,100),itemIcons[iconIndex],ScaleMode.ScaleToFit);
             GUI.Label(new Rect(x+2,y+h-48,w-4,36),itemNames[i],keyCap);
             if(GUI.Button(slot,GUIContent.none,GUIStyle.none)) { selectedItem=i; MenuClick(); }
         }
         GUI.Label(new Rect(678,174,512,48),itemNames[selectedItem],itemStyle);
-        int selectedIcon=selectedItem==TulayInventory.WetLedgerFragmentId?TulayInventory.WetLedgerIconIndex:selectedItem;
+        int selectedIcon=selectedItem==WetLedgerFragmentId?WetLedgerIconIndex:selectedItem;
         GUI.DrawTexture(new Rect(849,232,170,170),itemIcons[selectedIcon],ScaleMode.ScaleToFit);
         GUI.Label(new Rect(722,405,444,106),itemDescriptions[selectedItem],taskStyle);
         if(selectedItem==0)
@@ -300,10 +301,10 @@ public partial class TulayGame
         canvas=new Rect(left,top,1280-2*left,720-2*top);
         GUI.matrix=Matrix4x4.TRS(new Vector3(-left*scale,-top*scale,0),Quaternion.identity,new Vector3(scale,scale,1));
         if(stage==Stage.Title && !chapterTwo) DrawTitle();
-        else if(chapterTwoEnded)
+        else if(chapterTwoEnded || thirdEnded)
         {
             Panel(canvas,Color.black);
-            GUI.Label(new Rect(0,277,1280,80),"Wakas ng Kabanata II",titleStyle);
+            GUI.Label(new Rect(0,277,1280,80),thirdEnded?"Wakas ng Kabanata III":"Wakas ng Kabanata II",titleStyle);
             if(ActionButton(431,"BUMALIK SA PAMAGAT",true))
             {
                 CloseChapterInterior();
@@ -338,15 +339,15 @@ public partial class TulayGame
                 }
                 if(dialogue!="") DrawDialogue();
             }
-            else if(chapterTwo)
+            else if(chapterTwo || stage==Stage.Third)
             {
-                var delta=TravelTarget-player.transform.position;
+                var delta=(stage==Stage.Third?chapterTwoTarget:TravelTarget)-player.transform.position;
                 string objective=room==Interior.Grandparents && chapterTwoStep>=2 ? "Lumabas ng bahay" :
                     room==Interior.Outside && chapterTwoStep>=9 ? "Bumalik kina Tita Bebe" : chapterTwoGoal;
                 delta.y=0;
                 Panel(new Rect(26,26,425,80),Ink);
                 DrawDirection(Vector3.SignedAngle(player.transform.forward,delta,Vector3.up));
-                GUI.Label(new Rect(107,36,332,24),"KABANATA II   /   "+Mathf.RoundToInt(delta.magnitude)+" m",tagStyle);
+                GUI.Label(new Rect(107,36,332,24),(stage==Stage.Third?"KABANATA III   /   ":"KABANATA II   /   ")+Mathf.RoundToInt(delta.magnitude)+" m",tagStyle);
                 GUI.Label(new Rect(107,61,332,32),objective,taskStyle);
                 if(prompt!="") GUI.Label(new Rect(350,398,580,45),"E   "+prompt,caption);
             }

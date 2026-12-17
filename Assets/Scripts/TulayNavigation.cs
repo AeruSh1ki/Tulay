@@ -63,7 +63,7 @@ public partial class TulayGame
         var location=room==Interior.Bebe ? BebePorch :
             room==Interior.Grandparents ? GrandparentsPorch : player.transform.position;
         var position = location / TulayWorld.MapSpread;
-        var destination = VillageGoal / TulayWorld.MapSpread;
+        var destination = (stage==Stage.Third?chapterTwoTarget:VillageGoal) / TulayWorld.MapSpread;
         // North is +Z. Expand the map for players exploring beyond the village.
         float scale = Mathf.Min(4.25f, 490 / (Mathf.Abs(position.x + 7) + 6),
             218 / (Mathf.Abs(position.z - 16) + 4));
@@ -132,7 +132,7 @@ public partial class TulayGame
         Diamond(111,638,6,blue);
         GUI.Label(new Rect(132,618,220,40),"Ikaw",taskStyle);
         Diamond(332,638,7,Brass);
-        string goalName = stage == Stage.Visit ? "Lolo at Lola" : stage == Stage.Meal ? "Salu-salo" : stage == Stage.Johann ? "Johann" : NightTrailGoal;
+        string goalName = stage==Stage.Third ? chapterTwoGoal : stage == Stage.Visit ? "Lolo at Lola" : stage == Stage.Meal ? "Salu-salo" : stage == Stage.Johann ? "Johann" : NightTrailGoal;
         int metres = Mathf.RoundToInt(Vector2.Distance(goal,here) / scale * TulayWorld.MapSpread);
         GUI.Label(new Rect(355,618,490,40),goalName + "   /   " + metres + " m",taskStyle);
         GUI.Label(new Rect(910,618,280,40),"M  /  Esc     Bumalik",caption);

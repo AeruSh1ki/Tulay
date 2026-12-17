@@ -3,7 +3,7 @@ using System.Collections;
 
 public partial class TulayGame : MonoBehaviour
 {
-    enum Stage { Title, Visit, Meal, Johann, Bridge, Home, Dream, End }
+    enum Stage { Title, Visit, Meal, Johann, Bridge, Home, Dream, End, Third }
     Stage stage;
     TulayWorld world;
     TulayWardrobe wardrobe;
@@ -348,6 +348,7 @@ public partial class TulayGame : MonoBehaviour
 
     void Update()
     {
+        if(stage==Stage.Third) { UpdateThird(); return; }
         if(activeHideSpot!=null)
         {
             activeHideSpot.Tick(Time.deltaTime);

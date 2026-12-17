@@ -29,16 +29,35 @@ public static class Photograph
         id.HasValue && id.Value >= 0 && id.Value < 16 && (mask & (1 << id.Value)) == 0;
 }
 
+public static class ChapterThree
+{
+    public static bool Valid(int point) => point==0 || point==3 || point==5 || point==7;
+    public static bool CanAdvance(int step,int objective,int knocks,int items,int photos,bool rode,bool light,bool silent)
+    {
+        if(step!=objective || step<0 || step>=7) return false;
+        if(step==2) return knocks==3 && silent;
+        if(step==3 || step==5)
+            return (photos&1)!=0 && (items&56)==56 && (step!=5 || light);
+        if(step==4) return rode;
+        return step!=6 || silent;
+    }
+}
+
 public readonly struct SaveState
 {
     public Progress Progress { get; }
     public int InventoryMask { get; }
     public bool ChapterTwoUnlocked { get; }
     public bool ChapterTwoCompleted { get; }
+    public int ThirdCheckpoint { get; }
+    public bool ChapterThreeCompleted { get; }
+    public SaveState RestartThird() => new SaveState(Progress,InventoryMask,ChapterTwoUnlocked,ChapterTwoCompleted,0,0,ChapterThreeCompleted);
     public int PhotoMask { get; }
-    public SaveState(Progress progress, int inventoryMask, bool chapterTwoUnlocked, bool chapterTwoCompleted=false, int photoMask=0)
+    public SaveState(Progress progress, int inventoryMask, bool chapterTwoUnlocked, bool chapterTwoCompleted=false, int photoMask=0, int thirdCheckpoint=0, bool chapterThreeCompleted=false)
     {
         Progress = progress;
+        ThirdCheckpoint = thirdCheckpoint;
+        ChapterThreeCompleted = chapterThreeCompleted;
         PhotoMask = photoMask;
         InventoryMask = inventoryMask;
         ChapterTwoUnlocked = chapterTwoUnlocked;
@@ -48,7 +67,7 @@ public readonly struct SaveState
 
 public sealed class SaveSystem
 {
-    const int SchemaVersion = 5;
+    const int SchemaVersion = 6;
     const int InventoryMaskLimit = (1 << 12) - 1;
     const string FileName = "chapter1.json";
     readonly string path;
@@ -73,6 +92,8 @@ public sealed class SaveSystem
         [DataMember] public bool chapterTwoUnlocked;
         [DataMember] public bool chapterTwoCompleted;
         [DataMember] public int photoMask;
+        [DataMember] public int thirdCheckpoint;
+        [DataMember] public bool chapterThreeCompleted;
     }
 
     public SaveSystem(string directory, int trailLength, Action<string> warn)
@@ -119,13 +140,16 @@ public sealed class SaveSystem
                 if (!Valid(latest.checkpoint, latest.nightTrailStep) || latest.inventoryMask < 0 || (latest.inventoryMask & ~31) != 0)
                     throw new SerializationException("Invalid checkpoint or inventory mask");
                 return new SaveState(new Progress((CheckpointId)latest.checkpoint, latest.nightTrailStep), latest.inventoryMask, latest.chapterTwoUnlocked, latest.chapterTwoCompleted);
+            case 6:
             case 5:
             case 4:
                 var v4 = Decode<Snapshot>(bytes);
+                if (version == 6 && !ChapterThree.Valid(v4.thirdCheckpoint)) throw new SerializationException("Invalid Chapter III checkpoint");
                 if (version >= 5 && (v4.photoMask & ~Photograph.Limit) != 0) throw new SerializationException("Invalid photo flags");
                 if (!Valid(v4.checkpoint, v4.nightTrailStep) || v4.inventoryMask < 0 || (v4.inventoryMask & ~InventoryMaskLimit) != 0)
                     throw new SerializationException("Invalid checkpoint or inventory mask");
-                return new SaveState(new Progress((CheckpointId)v4.checkpoint, v4.nightTrailStep), v4.inventoryMask, v4.chapterTwoUnlocked, v4.chapterTwoCompleted, version >= 5 ? v4.photoMask : 0);
+                return new SaveState(new Progress((CheckpointId)v4.checkpoint, v4.nightTrailStep), v4.inventoryMask, v4.chapterTwoUnlocked, v4.chapterTwoCompleted, version >= 5 ? v4.photoMask : 0,
+                    version == 6 ? v4.thirdCheckpoint : 0, version == 6 && v4.chapterThreeCompleted);
             default:
                 throw new SerializationException("Unknown checkpoint schema");
         }
@@ -182,13 +206,13 @@ public sealed class SaveSystem
     public bool TrySave(Progress progress)
     {
         var prior = LoadState(() => default);
-        return TrySave(new SaveState(progress, prior.InventoryMask, prior.ChapterTwoUnlocked, prior.ChapterTwoCompleted, prior.PhotoMask));
+        return TrySave(new SaveState(progress, prior.InventoryMask, prior.ChapterTwoUnlocked, prior.ChapterTwoCompleted, prior.PhotoMask, prior.ThirdCheckpoint, prior.ChapterThreeCompleted));
     }
 
     public bool TrySave(SaveState state)
     {
         var progress = state.Progress;
-        if ((state.PhotoMask & ~Photograph.Limit) != 0 || readOnly || !Valid((int)progress.Checkpoint, progress.NightTrailStep) || state.InventoryMask < 0 || (state.InventoryMask & ~InventoryMaskLimit) != 0) return false;
+        if (!ChapterThree.Valid(state.ThirdCheckpoint) || (state.PhotoMask & ~Photograph.Limit) != 0 || readOnly || !Valid((int)progress.Checkpoint, progress.NightTrailStep) || state.InventoryMask < 0 || (state.InventoryMask & ~InventoryMaskLimit) != 0) return false;
         string temp = path + ".tmp";
         try
         {
@@ -199,6 +223,8 @@ public sealed class SaveSystem
                 nightTrailStep = progress.NightTrailStep,
                 inventoryMask = state.InventoryMask,
                 chapterTwoUnlocked = state.ChapterTwoUnlocked,
+                thirdCheckpoint = state.ThirdCheckpoint,
+                chapterThreeCompleted = state.ChapterThreeCompleted,
                 photoMask = state.PhotoMask,
                 chapterTwoCompleted = state.ChapterTwoCompleted
             };
