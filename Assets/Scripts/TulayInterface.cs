@@ -176,13 +176,15 @@ public partial class TulayGame
         Panel(new Rect(90,151,1100,1),Rule);
         Panel(new Rect(650,191,1,383),Rule);
         GUI.Label(new Rect(96,169,460,32),"MGA GAMIT",tagStyle);
-        GUI.Label(new Rect(96,386,460,32),"MGA PAHIWATIG",tagStyle);
-        var ownedIds=new List<int>();
-        for(int i=0;i<itemNames.Length;i++) if(Owns(i)) ownedIds.Add(i);
-        bool compact=ownedIds.Count>5;
-        for(int slotIndex=0;slotIndex<ownedIds.Count;slotIndex++)
+        bool compact=false;
+        for(int i=5;i<itemNames.Length;i++) compact|=Owns(i);
+        GUI.Label(new Rect(96,compact?568:386,460,32),"MGA PAHIWATIG",tagStyle);
+        var visibleIds=new List<int>();
+        if(compact) for(int i=0;i<itemNames.Length;i++) visibleIds.Add(i);
+        else for(int i=0;i<5;i++) visibleIds.Add(i);
+        for(int slotIndex=0;slotIndex<visibleIds.Count;slotIndex++)
         {
-            int i=ownedIds[slotIndex];
+            int i=visibleIds[slotIndex];
             bool owned=Owns(i), selected=selectedItem==i;
             float x=compact?96+slotIndex%4*136:96+i%3*178;
             float y=compact?208+slotIndex/4*118:(i<3?208:425);
@@ -191,6 +193,13 @@ public partial class TulayGame
             bool hover=owned && slot.Contains(Event.current.mousePosition);
             Panel(slot,selected?new Color(.245f,.20f,.14f):hover?new Color(.16f,.18f,.16f):Ink);
             Panel(new Rect(x,y+h-2,w,selected?3:1),selected?Brass:Rule);
+            if(!owned)
+            {
+                Diamond(x+w/2,y+(compact?45:65),11,Rule);
+                Diamond(x+w/2,y+(compact?45:65),8,Ink);
+                GUI.Label(new Rect(x,y+(compact?68:106),w,36),"Hindi pa nakita",caption);
+                continue;
+            }
             int iconIndex=i==TulayInventory.WetLedgerFragmentId?TulayInventory.WetLedgerIconIndex:i;
             GUI.DrawTexture(new Rect(x+(w-100)/2,y+7,100,100),itemIcons[iconIndex],ScaleMode.ScaleToFit);
             GUI.Label(new Rect(x+2,y+h-48,w-4,36),itemNames[i],keyCap);
