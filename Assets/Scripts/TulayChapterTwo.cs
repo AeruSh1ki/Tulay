@@ -222,8 +222,8 @@ public partial class TulayGame
     IEnumerator StartChapterTwo()
     {
         chapterTwo=true;
-        chapterTwoEnded=savedState.ChapterTwoEnded;
-        chapterTwoStep=Mathf.Clamp(savedState.ChapterTwoStep,0,10);
+        chapterTwoStep=0;
+        chapterTwoEnded=false;
         chapterTwoUnlocked=true;
         PersistState();
         cinematic=true;
