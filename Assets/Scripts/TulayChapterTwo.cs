@@ -8,6 +8,7 @@ public partial class TulayGame
     const string ChapterTwoUnlocked="Tulay.Chapter2.Unlocked";
     bool chapterTwoUnlocked;
     bool chapterTwo, chapterTwoEnded;
+    bool chapterTwoCompleted;
     readonly List<GameObject> chapterTwoActors=new();
     int chapterTwoStep;
     Vector3 chapterTwoTarget;
@@ -331,8 +332,6 @@ public partial class TulayGame
         cinematic=true;
         prompt="";
         int beat=chapterTwoStep++;
-        if(chapterTwoStep>10) chapterTwoStep=10;
-        PersistState();
         switch(beat)
         {
             case 0:
@@ -422,8 +421,8 @@ public partial class TulayGame
                 if(knockClip) effects.PlayOneShot(knockClip,1);
                 yield return Fade(1,.45f);
                 chapterTwoEnded=true;
+                chapterTwoCompleted=true;
                 PersistState();
-                yield return SpokenLine("Mark","Hindi pa tapos ang tulay.");
                 Lock(false);
                 fade=0;
                 break;
