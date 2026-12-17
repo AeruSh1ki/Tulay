@@ -9,6 +9,7 @@ public partial class TulayGame
     SaveSystem saves;
     Progress savedProgress;
     SaveState savedState;
+    int photoMask;
     bool HasCheckpoint => savedProgress.Checkpoint!=CheckpointId.Cleared;
 
     void InitializeSaves()
@@ -17,6 +18,7 @@ public partial class TulayGame
         savedState=saves.LoadState(ReadLegacyProgress, ReadLegacyInventoryState);
         savedProgress=savedState.Progress;
         chapterTwoUnlocked=savedState.ChapterTwoUnlocked;
+        photoMask=savedState.PhotoMask;
         chapterTwoCompleted=savedState.ChapterTwoCompleted;
     }
 
@@ -33,7 +35,7 @@ public partial class TulayGame
 
     void PersistState()
     {
-        var state=new SaveState(savedProgress,itemMask,chapterTwoUnlocked,chapterTwoCompleted);
+        var state=new SaveState(savedProgress,itemMask,chapterTwoUnlocked,chapterTwoCompleted,photoMask);
         if(saves.TrySave(state)) savedState=state;
     }
 
@@ -53,7 +55,7 @@ public partial class TulayGame
     void SaveCheckpoint(CheckpointId value)
     {
         var progress=new Progress(value,nightTrailStep);
-        var state=new SaveState(progress,itemMask,chapterTwoUnlocked,chapterTwoCompleted);
+        var state=new SaveState(progress,itemMask,chapterTwoUnlocked,chapterTwoCompleted,photoMask);
         if(!saves.TrySave(state))
         {
             checkpointNoticeUntil=0;

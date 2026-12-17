@@ -440,6 +440,7 @@ public partial class TulayGame : MonoBehaviour
             }
             return;
         }
+        if(person==null && HandlePhotograph()) return;
         var pickupQuery=person==null?QueryPickup():new PickupQuery(-1);
         int pickup=pickupQuery.Id;
         if(person!=null) prompt="Kausapin si "+person.Display;
