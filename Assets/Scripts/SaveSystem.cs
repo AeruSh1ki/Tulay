@@ -27,17 +27,21 @@ public readonly struct SaveState
     public Progress Progress { get; }
     public int InventoryMask { get; }
     public bool ChapterTwoUnlocked { get; }
-    public SaveState(Progress progress, int inventoryMask, bool chapterTwoUnlocked)
+    public int ChapterTwoStep { get; }
+    public bool ChapterTwoEnded { get; }
+    public SaveState(Progress progress, int inventoryMask, bool chapterTwoUnlocked, int chapterTwoStep=0, bool chapterTwoEnded=false)
     {
         Progress = progress;
         InventoryMask = inventoryMask;
         ChapterTwoUnlocked = chapterTwoUnlocked;
+        ChapterTwoStep = chapterTwoStep;
+        ChapterTwoEnded = chapterTwoEnded;
     }
 }
 
 public sealed class SaveSystem
 {
-    const int SchemaVersion = 2;
+    const int SchemaVersion = 3;
     const string FileName = "chapter1.json";
     readonly string path;
     readonly int trailLength;
@@ -59,6 +63,8 @@ public sealed class SaveSystem
         [DataMember(IsRequired=true)] public int nightTrailStep;
         [DataMember] public int inventoryMask;
         [DataMember] public bool chapterTwoUnlocked;
+        [DataMember] public int chapterTwoStep;
+        [DataMember] public bool chapterTwoEnded;
     }
 
     public SaveSystem(string directory, int trailLength, Action<string> warn)
@@ -100,6 +106,11 @@ public sealed class SaveSystem
                 if (!Valid(current.checkpoint, current.nightTrailStep) || current.inventoryMask < 0 || (current.inventoryMask & ~31) != 0)
                     throw new SerializationException("Invalid checkpoint, clue index, or inventory mask");
                 return new SaveState(new Progress((CheckpointId)current.checkpoint, current.nightTrailStep), current.inventoryMask, current.chapterTwoUnlocked);
+            case 3:
+                var latest = Decode<Snapshot>(bytes);
+                if (!Valid(latest.checkpoint, latest.nightTrailStep) || latest.inventoryMask < 0 || (latest.inventoryMask & ~31) != 0 || latest.chapterTwoStep < 0 || latest.chapterTwoStep > 10)
+                    throw new SerializationException("Invalid checkpoint, inventory, or Chapter 2 progress");
+                return new SaveState(new Progress((CheckpointId)latest.checkpoint, latest.nightTrailStep), latest.inventoryMask, latest.chapterTwoUnlocked, latest.chapterTwoStep, latest.chapterTwoEnded);
             default:
                 throw new SerializationException("Unknown checkpoint schema");
         }
@@ -168,7 +179,9 @@ public sealed class SaveSystem
                 checkpoint = (int)progress.Checkpoint,
                 nightTrailStep = progress.NightTrailStep,
                 inventoryMask = state.InventoryMask,
-                chapterTwoUnlocked = state.ChapterTwoUnlocked
+                chapterTwoUnlocked = state.ChapterTwoUnlocked,
+                chapterTwoStep = state.ChapterTwoStep,
+                chapterTwoEnded = state.ChapterTwoEnded
             };
             using (var stream = File.Create(temp))
             {
