@@ -94,6 +94,7 @@ public partial class TulayGame
         if(cinematic && (arriving || conversationPartner || stage==Stage.Bridge || stage==Stage.Johann))
             MoveNeighbors();
         UpdateScore();
+        if(areaSound || areaLoops!=null) UpdateAreaLoops();
         UpdateDrainage();
         if(!interiorScene.IsValid()) UpdateTraffic();
         if(stage==Stage.Dream) Drift();
