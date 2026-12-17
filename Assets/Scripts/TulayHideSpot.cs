@@ -42,4 +42,5 @@ public sealed class TulayHideSpot : MonoBehaviour, IInteractable
     public bool MovementLocked => System.State != HideState.NotHiding;
     public bool LookAroundAllowed => true;
     public bool FlashlightShouldBeOff => System.State != HideState.NotHiding;
+    public void Reset() => System.Reset();
 }

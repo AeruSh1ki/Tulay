@@ -7,6 +7,7 @@ public sealed class HideSystem
 {
     public const float TransitionSeconds = .20f;
     public HideState State { get; private set; } = HideState.NotHiding;
+    public float Elapsed { get; private set; }
     public event Action? ListeningStarted;
 
     public bool CanInteract(InteractionContext context)
@@ -20,6 +21,7 @@ public sealed class HideSystem
     {
         if (State != HideState.NotHiding || !CanEnter(context)) return false;
         State = HideState.Entering;
+        Elapsed = 0;
         return true;
     }
 
@@ -27,20 +29,29 @@ public sealed class HideSystem
     {
         if (State != HideState.HiddenListening || !CanExit(context)) return false;
         State = HideState.Exiting;
+        Elapsed = 0;
         return true;
     }
 
     public void Tick(float deltaSeconds)
     {
         if (deltaSeconds < 0) throw new ArgumentOutOfRangeException(nameof(deltaSeconds));
-        if (State == HideState.Entering && deltaSeconds >= TransitionSeconds)
+        if (State != HideState.Entering && State != HideState.Exiting) return;
+        Elapsed += deltaSeconds;
+        if (Elapsed >= TransitionSeconds && State == HideState.Entering)
         {
             State = HideState.HiddenListening;
+            Elapsed = 0;
             ListeningStarted?.Invoke();
         }
-        else if (State == HideState.Exiting && deltaSeconds >= TransitionSeconds)
+        else if (Elapsed >= TransitionSeconds && State == HideState.Exiting)
+        {
             State = HideState.NotHiding;
+            Elapsed = 0;
+        }
     }
+
+    public void Reset() { State = HideState.NotHiding; Elapsed = 0; }
 
     static bool CanEnter(InteractionContext c) => !c.Cinematic && !c.Paused && !c.Talking && !c.Riding && !c.BagOpen && !c.MapOpen && !c.TitleScreen && !c.ConfirmScreen;
     static bool CanExit(InteractionContext c) => !c.Cinematic && !c.Paused && !c.Talking && !c.Riding && !c.BagOpen && !c.MapOpen && !c.TitleScreen && !c.ConfirmScreen;

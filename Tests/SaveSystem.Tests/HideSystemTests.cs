@@ -9,11 +9,13 @@ public class HideSystemTests
     {
         var h = new HideSystem(); var heard = 0; h.ListeningStarted += () => heard++;
         Assert.That(h.State, Is.EqualTo(HideState.NotHiding)); Assert.That(h.RequestEnter(Context()), Is.True);
-        Assert.That(h.State, Is.EqualTo(HideState.Entering)); h.Tick(.2f);
+        Assert.That(h.State, Is.EqualTo(HideState.Entering)); for(int i=0;i<60;i++) h.Tick(1f/60f);
         Assert.That(h.State, Is.EqualTo(HideState.HiddenListening)); Assert.That(heard, Is.EqualTo(1));
     }
-    [Test] public void ExitsAfterTick() { var h=new HideSystem(); h.RequestEnter(Context()); h.Tick(.2f); Assert.That(h.RequestExit(Context()),Is.True); h.Tick(.2f); Assert.That(h.State,Is.EqualTo(HideState.NotHiding)); }
-    [Test] public void InvalidTransitionsAreRejected() { var h=new HideSystem(); Assert.That(h.RequestExit(Context()),Is.False); h.RequestEnter(Context()); Assert.That(h.RequestEnter(Context()),Is.False); h.Tick(.2f); Assert.That(h.RequestExit(Context()),Is.True); Assert.That(h.RequestExit(Context()),Is.False); }
+    [Test] public void ExitsAfterManySmallTicks() { var h=new HideSystem(); h.RequestEnter(Context()); for(int i=0;i<13;i++) h.Tick(.016f); Assert.That(h.State,Is.EqualTo(HideState.HiddenListening)); Assert.That(h.RequestExit(Context()),Is.True); for(int i=0;i<13;i++) h.Tick(.016f); Assert.That(h.State,Is.EqualTo(HideState.NotHiding)); }
+    [Test] public void InvalidTransitionsAreRejected() { var h=new HideSystem(); Assert.That(h.RequestExit(Context()),Is.False); h.RequestEnter(Context()); Assert.That(h.RequestEnter(Context()),Is.False); for(int i=0;i<13;i++) h.Tick(.016f); Assert.That(h.RequestExit(Context()),Is.True); Assert.That(h.RequestExit(Context()),Is.False); }
+    [Test] public void HideAndExitCycleAlwaysReturnsOutside() { var h=new HideSystem(); h.RequestEnter(Context()); for(int i=0;i<20;i++) h.Tick(.016f); h.RequestExit(Context()); for(int i=0;i<20;i++) h.Tick(.016f); Assert.That(h.State,Is.EqualTo(HideState.NotHiding)); Assert.That(h.Elapsed,Is.Zero); }
+    [Test] public void ResetReturnsOutsideWithoutListeningEvent() { var h=new HideSystem(); var heard=0; h.ListeningStarted+=()=>heard++; h.RequestEnter(Context()); h.Tick(.1f); h.Reset(); Assert.That(h.State,Is.EqualTo(HideState.NotHiding)); Assert.That(h.Elapsed,Is.Zero); Assert.That(heard,Is.Zero); }
     [TestCase(true,false,false,false,false,false, TestName="Cinematic blocks enter")]
     [TestCase(false,true,false,false,false,false, TestName="Pause blocks enter")]
     [TestCase(false,false,true,false,false,false, TestName="Talking blocks enter")]
