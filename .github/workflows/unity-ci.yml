@@ -8,7 +8,6 @@ on:
 jobs:
   unity-tests:
     name: Unity EditMode and PlayMode tests
-    if: ${{ vars.UNITY_CI_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -35,7 +34,6 @@ jobs:
 
   unity-build:
     name: StandaloneWindows64 build
-    if: ${{ vars.UNITY_CI_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     needs: unity-tests
     steps:

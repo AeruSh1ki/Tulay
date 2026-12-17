@@ -24,7 +24,3 @@ GameCI documents `.ulf` activation for Personal, but Unity Hub UI and license av
 The workflow uses `UNITY_LICENSE`, `UNITY_EMAIL`, and `UNITY_PASSWORD` for both GameCI jobs. It does not require `UNITY_SERIAL` for Personal. GitHub Actions secrets are added at **Settings > Secrets and variables > Actions > New repository secret**.
 
 References: [GameCI activation](https://game.ci/docs/github/activation/), [GameCI getting started](https://game.ci/docs/github/getting-started/), and [game-ci/unity-builder](https://github.com/game-ci/unity-builder).
-
-## Enabling hosted Unity jobs
-
-The Unity jobs are gated behind the repository variable `UNITY_CI_ENABLED`. Add it at **Settings > Secrets and variables > Actions > Variables** with the value `true` only after the license secrets are ready. Leave it unset (or set to any other value) to run the Unity-free NUnit job without red CI from unavailable Unity licensing.
