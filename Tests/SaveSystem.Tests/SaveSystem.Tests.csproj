@@ -13,5 +13,6 @@
     <Compile Include="../../Assets/Scripts/SaveSystem.cs" Link="SaveSystem.cs" />
     <Compile Include="../../Assets/Scripts/InventorySystem.cs" Link="InventorySystem.cs" />
     <Compile Include="../../Assets/Scripts/InteractionSystem.cs" Link="InteractionSystem.cs" />
+    <Compile Include="../../Assets/Scripts/HideSystem.cs" Link="HideSystem.cs" />
   </ItemGroup>
 </Project>

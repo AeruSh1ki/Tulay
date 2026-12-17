@@ -26,7 +26,6 @@ public partial class TulayGame : MonoBehaviour
     TulayHideSpot activeHideSpot;
     bool hideFlashlightBefore;
     HideState lastHideState=HideState.NotHiding;
-    bool HidingActive => HideGuards.IsHiding(activeHideSpot==null?(HideState?)null:activeHideSpot.System.State);
     float verticalSpeed;
     Light sun, fill;
     Material runtimeSky;
@@ -113,7 +112,7 @@ public partial class TulayGame : MonoBehaviour
         ResetHideSystem();
     }
     public void RegisterHideSpot(TulayHideSpot spot) { activeHideSpot=spot; lastHideState=spot==null?HideState.NotHiding:spot.System.State; }
-    void ResetHideSystem() { if(HidingActive || lastHideState!=HideState.NotHiding) { flashlightOn=hideFlashlightBefore; ApplyLightingProfile(); } if(activeHideSpot!=null) activeHideSpot.Reset(); lastHideState=HideState.NotHiding; }
+    void ResetHideSystem() { if(activeHideSpot!=null) activeHideSpot.Reset(); lastHideState=HideState.NotHiding; }
     InteractionContext HideContext(bool interact=false) => new(cinematic,paused,talking,riding,inventoryOpen,mapOpen,stage==Stage.Title,stage==Stage.End,night,chapterTwo,chapterTwoUnlocked,interact);
     void UpdateHidePresentation()
     {
@@ -362,14 +361,16 @@ public partial class TulayGame : MonoBehaviour
             Theme(Sound.Tulay,2.6f);
         }
         if(stage==Stage.Title || stage==Stage.End) return;
+        if(activeHideSpot!=null && activeHideSpot.System.State!=HideState.NotHiding && Input.GetKeyDown(KeyCode.Escape) && !cinematic && !talking)
+            SetPaused(!paused);
         if(mapOpen)
         {
             if(Input.GetKeyDown(KeyCode.M) || Input.GetKeyDown(KeyCode.Escape)) SetMapOpen(false);
             return;
         }
-        if(HidingActive && paused) return;
-        if(HidingActive) { inventoryOpen=false; mapOpen=false; }
-        if(!inventoryOpen && !paused && !cinematic && !talking && HideGuards.AllowsMenus(activeHideSpot==null?(HideState?)null:activeHideSpot.System.State) && Input.GetKeyDown(KeyCode.M))
+        if(activeHideSpot!=null && activeHideSpot.System.State!=HideState.NotHiding && paused) return;
+        if(activeHideSpot!=null && activeHideSpot.System.State!=HideState.NotHiding) { inventoryOpen=false; mapOpen=false; }
+        if(!inventoryOpen && !paused && !cinematic && !talking && activeHideSpot?.System.State==HideState.NotHiding && Input.GetKeyDown(KeyCode.M))
         {
             SetMapOpen(true);
             return;
@@ -380,7 +381,7 @@ public partial class TulayGame : MonoBehaviour
                 SetInventoryOpen(false);
             return;
         }
-        if(!paused && !cinematic && !talking && !HidingActive &&
+        if(!paused && !cinematic && !talking && activeHideSpot?.System.State==HideState.NotHiding &&
             (Input.GetKeyDown(KeyCode.Tab)||Input.GetKeyDown(KeyCode.I)))
         { SetInventoryOpen(true);return; }
         if(Input.GetKeyDown(KeyCode.Escape) && !cinematic && !talking)
@@ -407,7 +408,7 @@ public partial class TulayGame : MonoBehaviour
         // Reserve Space for supper while the dinner prompt is available.
         bool space=Input.GetKeyDown(KeyCode.Space);
         bool joinMeal=space && stage==Stage.Meal && (LookingAt(mealTarget,3.5f) || NearSupper());
-        MoveMark(Vector3.ClampMagnitude(move,1)*speed*Time.deltaTime,!HidingActive && space && !joinMeal);
+        MoveMark(Vector3.ClampMagnitude(move,1)*speed*Time.deltaTime,space && !joinMeal);
         if(move.sqrMagnitude>.1f && controller.isGrounded && Time.time>=nextStep)
         {
             effects.PlayOneShot(stepClip,.55f);

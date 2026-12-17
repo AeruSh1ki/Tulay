@@ -1,11 +1,6 @@
 using System;
 
 public enum HideState { NotHiding, Entering, HiddenListening, Exiting }
-public static class HideGuards
-{
-    public static bool IsHiding(HideState? state) => state.HasValue && state.Value != HideState.NotHiding;
-    public static bool AllowsMenus(HideState? state) => !IsHiding(state);
-}
 
 // Pure state machine. It owns no Unity objects, input, saves, prompts, or story content.
 public sealed class HideSystem
