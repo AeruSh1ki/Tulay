@@ -2,14 +2,28 @@ using UnityEngine;
 
 public partial class TulayGame
 {
-    const string CheckpointKey="Tulay.Chapter1.Checkpoint";
-    int Checkpoint => Mathf.Clamp(PlayerPrefs.GetInt(CheckpointKey,0),0,InvitationSave);
-    const string NightTrailKey="Tulay.Chapter1.NightTrail";
-    void SaveNightTrail()
+    const string LegacyCheckpointKey="Tulay.Chapter1.Checkpoint";
+    const string LegacyTrailKey="Tulay.Chapter1.NightTrail";
+    static readonly Vector3 HomeResumeOffset=new Vector3(.49f,.2f,-7);
+    static readonly Vector3 InvitationOffset=new Vector3(0,.2f,-4);
+    SaveSystem saves;
+    Progress savedProgress;
+    bool HasCheckpoint => savedProgress.Checkpoint!=CheckpointId.Cleared;
+
+    void InitializeSaves()
     {
-        PlayerPrefs.SetInt(NightTrailKey,nightTrailStep);
-        PlayerPrefs.Save();
+        saves=new SaveSystem(Application.persistentDataPath,nightTrail.Length,Debug.LogWarning);
+        savedProgress=saves.Load(ReadLegacyProgress);
     }
+
+    Progress ReadLegacyProgress()
+    {
+        int checkpoint=Mathf.Clamp(PlayerPrefs.GetInt(LegacyCheckpointKey,0),0,(int)CheckpointId.Invited);
+        int clue=Mathf.Clamp(PlayerPrefs.GetInt(LegacyTrailKey,0),0,nightTrail.Length);
+        return new Progress((CheckpointId)checkpoint,clue);
+    }
+
+    void SaveNightTrail() => SaveCheckpoint(CheckpointId.Home);
 
     bool confirmNew;
     float checkpointNoticeUntil;
@@ -22,27 +36,35 @@ public partial class TulayGame
         Lock(!value);
     }
 
-    void SaveCheckpoint(int value)
+    void SaveCheckpoint(CheckpointId value)
     {
-        PlayerPrefs.SetInt(CheckpointKey,value);
-        PlayerPrefs.Save();
-        if(value>0) checkpointNoticeUntil=Time.unscaledTime+3;
+        var progress=new Progress(value,nightTrailStep);
+        if(!saves.TrySave(progress))
+        {
+            checkpointNoticeUntil=0;
+            itemNotice="Hindi na-save ang laro";
+            itemNoticeUntil=Time.unscaledTime+4;
+            return;
+        }
+        savedProgress=progress;
+        if(HasCheckpoint) checkpointNoticeUntil=Time.unscaledTime+3;
     }
+
     void BeginChapter(bool resume)
     {
         confirmNew=false;
-        int checkpoint=resume?Checkpoint:ArrivalSave;
-        if(checkpoint==2)
+        var checkpoint=resume && HasCheckpoint ? savedProgress.Checkpoint : CheckpointId.Arrival;
+        if(checkpoint==CheckpointId.Johann)
         {
             stage=Stage.Johann;SetNight();
             PlaceByJohann();
         }
-        else if(checkpoint==3)
+        else if(checkpoint==CheckpointId.Home)
         {
             stage=Stage.Home;SetNight();
-            Place(Grandparents+new Vector3(.49f,.2f,-7),0);
+            Place(Grandparents+HomeResumeOffset,0);
         }
-        else if (checkpoint==ArrivalSave)
+        else if (checkpoint==CheckpointId.Arrival)
         {
             stage=Stage.Visit;
             Place(arrivalPoint,-90);
@@ -50,15 +72,14 @@ public partial class TulayGame
         else
         {
             stage=Stage.Meal;
-            if (checkpoint==InvitationSave) Place(Grandparents+new Vector3(0,.2f,-4),180);
+            if (checkpoint==CheckpointId.Invited) Place(Grandparents+InvitationOffset,180);
         }
-        nightTrailStep=checkpoint==3 ? Mathf.Clamp(PlayerPrefs.GetInt(NightTrailKey,0),0,nightTrail.Length) : 0;
-        SaveNightTrail();
+        nightTrailStep=checkpoint==CheckpointId.Home ? savedProgress.NightTrailStep : 0;
         RefreshNightTrail();
         PrepareWelcome();
         Theme(stage==Stage.Home ? Sound.Anino : stage==Stage.Johann ? Sound.Bulong : Sound.PagUwi);
         LoadInventory(resume);
-        SaveCheckpoint(Mathf.Max(1,checkpoint));
+        if(!resume) SaveCheckpoint(checkpoint);
         Lock(true);
         if (!resume) StartCoroutine(Arrival());
     }

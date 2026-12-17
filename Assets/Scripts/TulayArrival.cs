@@ -3,7 +3,6 @@ using UnityEngine;
 
 public partial class TulayGame
 {
-    const int ArrivalSave = 4, InvitationSave = 5;
     readonly Vector3 arrivalPoint = TulayWorld.MapPosition(new Vector3(52,HighwayY+.06f,32));
     readonly GameObject[] hosts = new GameObject[2];
     BoxCollider welcomeTarget;
@@ -252,9 +251,9 @@ public partial class TulayGame
         Destroy(welcomeTarget.gameObject);
         stage=Stage.Meal;
         PrepareWelcome();
-        SaveCheckpoint(InvitationSave);
+        SaveCheckpoint(CheckpointId.Invited);
         cam.fieldOfView=68;
-        Place(Grandparents+new Vector3(0,.2f,-4),180);
+        Place(Grandparents+InvitationOffset,180);
         yield return Fade(0,.4f);
         cinematic=false;
     }
