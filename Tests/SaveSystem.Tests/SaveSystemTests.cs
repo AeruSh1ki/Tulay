@@ -37,5 +37,26 @@ public class SaveSystemTests
     [Test] public void T_V3MigratesItemsAndFlagsWithoutChangingThem() { Write(FilePath,"{\"schemaVersion\":3,\"checkpoint\":3,\"nightTrailStep\":2,\"inventoryMask\":31,\"chapterTwoUnlocked\":true,\"chapterTwoCompleted\":true}"); var state=System().LoadState(() => default); Assert.That(state.InventoryMask,Is.EqualTo(31)); Assert.That(state.ChapterTwoUnlocked,Is.True); Assert.That(state.ChapterTwoCompleted,Is.True); }
     [Test] public void U_V4AcceptsTwelveItemMask() { var s=System(); Assert.That(s.TrySave(new SaveState(new Progress(CheckpointId.Home,1),1<<11,true,true))); var state=s.LoadState(() => default); Assert.That(state.InventoryMask,Is.EqualTo(1<<11)); }
     [Test] public void V_InventoryOnlyV4SavePreservesProgressAndFlags() { var s=System(); var before=new SaveState(new Progress(CheckpointId.Home,3),7,true,true); Assert.That(s.TrySave(before)); Assert.That(s.TrySave(new SaveState(before.Progress,1<<5,before.ChapterTwoUnlocked,before.ChapterTwoCompleted))); var state=s.LoadState(() => default); Assert.That(state.Progress.Checkpoint,Is.EqualTo(CheckpointId.Home)); Assert.That(state.Progress.NightTrailStep,Is.EqualTo(3)); Assert.That(state.ChapterTwoUnlocked,Is.True); Assert.That(state.ChapterTwoCompleted,Is.True); }
+
+    [TestCase(null), TestCase(-1), TestCase(16)]
+    public void NoValidMark(int? id) => Assert.That(Photograph.Available(id,0),Is.False);
+
+    [Test] public void PhotosRoundTrip()
+    {
+        Write(FilePath,Home3.Replace("Version\":1","Version\":4"));
+        var save=System();
+        var old=save.LoadState(()=>default);
+        Assert.That(old.PhotoMask,Is.Zero);
+        Assert.That(Photograph.Available(15,0));
+        Assert.That(save.TrySave(new SaveState(old.Progress,39,true,true,65536)),Is.False);
+        Assert.That(save.TrySave(new SaveState(old.Progress,39,true,true,32769)));
+        Assert.That(save.TrySave(old.Progress));
+        var state=System().LoadState(()=>default);
+        Assert.That(state.Progress.NightTrailStep,Is.EqualTo(3));
+        Assert.That(state.InventoryMask,Is.EqualTo(39));
+        Assert.That(state.ChapterTwoUnlocked && state.ChapterTwoCompleted);
+        Assert.That(state.PhotoMask,Is.EqualTo(32769));
+        Assert.That(Photograph.Available(15,state.PhotoMask),Is.False);
+    }
 }
 
