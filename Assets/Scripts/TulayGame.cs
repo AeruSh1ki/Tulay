@@ -23,6 +23,10 @@ public partial class TulayGame : MonoBehaviour
     string speaker="", dialogue="", prompt="";
     bool talking, cinematic, paused;
     bool offerMeal;
+    TulayHideSpot activeHideSpot;
+    bool hideFlashlightBefore;
+    HideState lastHideState=HideState.NotHiding;
+    bool HidingActive => HideGuards.IsHiding(activeHideSpot==null?(HideState?)null:activeHideSpot.System.State);
     float verticalSpeed;
     Light sun, fill;
     Material runtimeSky;
@@ -106,6 +110,32 @@ public partial class TulayGame : MonoBehaviour
         SetupScore();
         SetupItems();
         stage=Stage.Title; Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
+        ResetHideSystem();
+    }
+    public void RegisterHideSpot(TulayHideSpot spot) { activeHideSpot=spot; lastHideState=spot==null?HideState.NotHiding:spot.System.State; }
+    void ResetHideSystem() { if(HidingActive || lastHideState!=HideState.NotHiding) { flashlightOn=hideFlashlightBefore; ApplyLightingProfile(); } if(activeHideSpot!=null) activeHideSpot.Reset(); lastHideState=HideState.NotHiding; }
+    InteractionContext HideContext(bool interact=false) => new(cinematic,paused,talking,riding,inventoryOpen,mapOpen,stage==Stage.Title,stage==Stage.End,night,chapterTwo,chapterTwoUnlocked,interact);
+    void UpdateHidePresentation()
+    {
+        if(activeHideSpot==null) return;
+        var state=activeHideSpot.System.State;
+        if(state==HideState.Entering && lastHideState==HideState.NotHiding) { hideFlashlightBefore=flashlightOn; flashlightOn=false; ApplyLightingProfile(); StartCoroutine(HideFadeIn()); }
+        if(state==HideState.Exiting && lastHideState==HideState.HiddenListening) StartCoroutine(HideFadeOut());
+        if(state==HideState.HiddenListening) { flashlightOn=false; ApplyLightingProfile(); }
+        if(state==HideState.NotHiding && lastHideState==HideState.Exiting) { flashlightOn=hideFlashlightBefore; ApplyLightingProfile(); StartCoroutine(Fade(0,.2f)); }
+        lastHideState=state;
+    }
+    IEnumerator HideFadeIn() { yield return Fade(1,.2f); yield return Fade(0,.2f); }
+    IEnumerator HideFadeOut() { yield return Fade(1,.2f); }
+    bool HandleHideSpot()
+    {
+        if(activeHideSpot==null || activeHideSpot.GetComponent<Collider>()==null) return false;
+        var context=HideContext(Input.GetKeyDown(KeyCode.E)||Input.GetMouseButtonDown(0));
+        var query=activeHideSpot.QueryHide(context);
+        if(!query.Available || !LookingAt(activeHideSpot.GetComponent<Collider>() as BoxCollider,query.Range)) return false;
+        prompt=query.Prompt;
+        if(context.InteractPressed) activeHideSpot.ExecuteHide(context);
+        return true;
     }
     readonly System.Collections.Generic.List<Transform> dinnerGuests=new();
     void BuildFamilyMeal()
@@ -318,6 +348,12 @@ public partial class TulayGame : MonoBehaviour
 
     void Update()
     {
+        if(activeHideSpot!=null)
+        {
+            activeHideSpot.Tick(Time.deltaTime);
+            if(cinematic || stage==Stage.Title || stage==Stage.End) ResetHideSystem();
+            UpdateHidePresentation();
+        }
         if(chapterTwo) { UpdateChapterTwo();return; }
         if(stage==Stage.End && talking && fade<=0 && AdvancePressed())
         {
@@ -331,7 +367,13 @@ public partial class TulayGame : MonoBehaviour
             if(Input.GetKeyDown(KeyCode.M) || Input.GetKeyDown(KeyCode.Escape)) SetMapOpen(false);
             return;
         }
-        if(!inventoryOpen && !paused && !cinematic && !talking && Input.GetKeyDown(KeyCode.M))
+        if(HidingActive && paused)
+        {
+            if(Input.GetKeyDown(KeyCode.Escape) && !cinematic && !talking) SetPaused(false);
+            return;
+        }
+        if(HidingActive) { inventoryOpen=false; mapOpen=false; }
+        if(!inventoryOpen && !paused && !cinematic && !talking && HideGuards.AllowsMenus(activeHideSpot==null?(HideState?)null:activeHideSpot.System.State) && Input.GetKeyDown(KeyCode.M))
         {
             SetMapOpen(true);
             return;
@@ -342,7 +384,7 @@ public partial class TulayGame : MonoBehaviour
                 SetInventoryOpen(false);
             return;
         }
-        if(!paused && !cinematic && !talking &&
+        if(!paused && !cinematic && !talking && !HidingActive &&
             (Input.GetKeyDown(KeyCode.Tab)||Input.GetKeyDown(KeyCode.I)))
         { SetInventoryOpen(true);return; }
         if(Input.GetKeyDown(KeyCode.Escape) && !cinematic && !talking)
@@ -364,12 +406,12 @@ public partial class TulayGame : MonoBehaviour
         }
         yaw+=mouseTurn;
         player.transform.rotation=Quaternion.Euler(0,yaw,0);view.localRotation=Quaternion.Euler(pitch,0,0);
-        Vector3 move=player.transform.right*Input.GetAxisRaw("Horizontal")+player.transform.forward*Input.GetAxisRaw("Vertical");
+        Vector3 move=activeHideSpot!=null && activeHideSpot.System.State!=HideState.NotHiding ? Vector3.zero : player.transform.right*Input.GetAxisRaw("Horizontal")+player.transform.forward*Input.GetAxisRaw("Vertical");
         float speed=Input.GetKey(KeyCode.LeftShift)?5:3;
         // Reserve Space for supper while the dinner prompt is available.
         bool space=Input.GetKeyDown(KeyCode.Space);
         bool joinMeal=space && stage==Stage.Meal && (LookingAt(mealTarget,3.5f) || NearSupper());
-        MoveMark(Vector3.ClampMagnitude(move,1)*speed*Time.deltaTime,space && !joinMeal);
+        MoveMark(Vector3.ClampMagnitude(move,1)*speed*Time.deltaTime,!HidingActive && space && !joinMeal);
         if(move.sqrMagnitude>.1f && controller.isGrounded && Time.time>=nextStep)
         {
             effects.PlayOneShot(stepClip,.55f);
@@ -384,7 +426,9 @@ public partial class TulayGame : MonoBehaviour
                 StartCoroutine(Invitation());
             return;
         }
-        if (HandleNightTrail() || HandleFurniture()) return;
+        if (HandleNightTrail()) return;
+        if (HandleHideSpot()) return;
+        if (HandleFurniture()) return;
         var person=FindConversation();
         if (person==null && QueryStoreSign())
         {
