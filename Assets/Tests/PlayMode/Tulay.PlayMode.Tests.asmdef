@@ -1,0 +1,6 @@
+{
+  "name": "Tulay.PlayMode.Tests",
+  "references": ["UnityEngine.TestRunner"],
+  "includePlatforms": [],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

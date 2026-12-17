@@ -1,0 +1,6 @@
+{
+  "name": "Tulay.EditMode.Tests",
+  "references": ["UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}
