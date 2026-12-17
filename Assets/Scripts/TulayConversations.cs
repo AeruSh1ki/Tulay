@@ -133,7 +133,7 @@ public partial class TulayGame
         if(!cinematic) Physics.SyncTransforms();
     }
 
-    Conversation FindConversation()
+    Conversation QueryConversation()
     {
         if(stage!=Stage.Visit && stage!=Stage.Meal && stage!=Stage.Johann && stage!=Stage.Home) return null;
         int count=Physics.RaycastNonAlloc(view.position,view.forward,interactionHits,3.3f,
@@ -160,6 +160,7 @@ public partial class TulayGame
         }
         return nearest<blocker?found:null;
     }
+    Conversation FindConversation() => QueryConversation();
     string[] LinesFor(string id)
     {
         if (id=="Boby" && night) return new[]{"Bukas na ulit, Mark. Magsasara na ako. Ingat sa pag-uwi."};
