@@ -396,7 +396,8 @@ public partial class TulayGame : MonoBehaviour
             }
             return;
         }
-        int pickup=person==null?FindItem():-1;
+        var pickupQuery=person==null?QueryPickup():new PickupQuery(-1);
+        int pickup=pickupQuery.Id;
         if(person!=null) prompt="Kausapin si "+person.Display;
         if(pickup>=0) prompt=InteractionValues.PickupPrompt(itemNames[pickup]);
         bool aimingAtMeal=room==Interior.Bebe && stage==Stage.Meal && LookingAt(mealTarget,3.5f);
@@ -415,7 +416,7 @@ public partial class TulayGame : MonoBehaviour
         if((Input.GetKeyDown(KeyCode.E)||Input.GetMouseButtonDown(0)) && prompt!="")
         {
             prompt="";
-            if(pickup>=0) { CollectItem(pickup);return; }
+            if(pickup>=0) { ExecutePickup(pickupQuery);return; }
             Cue();
             if(person!=null)
                 StartCoroutine(CharacterScene(person));
