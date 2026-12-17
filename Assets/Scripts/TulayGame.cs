@@ -349,6 +349,7 @@ public partial class TulayGame : MonoBehaviour
 
     void Update()
     {
+        UpdateMetrics();
         if(optionsOpen)
         {
             if(Input.GetKeyDown(KeyCode.Escape)) optionsOpen=false;
