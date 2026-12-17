@@ -14,11 +14,20 @@ See the [Chapter 1 playtest and screenshots](Documentation/Chapter1/Playtest.md)
 
 ## Get the latest game project
 
-[Download the latest main branch](https://github.com/AeruSh1ki/Tulay/archive/refs/heads/main.zip) and extract it. Open the outer project folder directly. The nested `TULAY-Chapter1.zip` is a separate project snapshot with the Windows launcher. Existing Windows copies need a fresh build to pick up changes.
+Install Git LFS, then clone the project and fetch its assets.
+
+```sh
+git lfs install
+git clone https://github.com/AeruSh1ki/Tulay.git
+cd Tulay
+git lfs pull
+```
+
+Open the repository root in Unity 6000.0.60f1. See [Contributing](CONTRIBUTING.md) for branches, commits and chapter milestones.
 
 ## Build and play on Windows
 
-Extract the full project and double-click `Build-and-Play.cmd`. It uses activated Unity 6000.0.60f1 with Windows build support, builds Chapter 1 in the background and launches `Builds/Windows/Tulay.exe`. Close this project in the editor first. Other installations of the game stay untouched.
+Double-click `Build-and-Play.cmd`. It uses activated Unity 6000.0.60f1 with Windows build support, builds Chapter 1 in the background and launches `Builds/Windows/Tulay.exe`. Close this project in the editor first. Other installations of the game stay untouched.
 
 ## Open in Unity
 
