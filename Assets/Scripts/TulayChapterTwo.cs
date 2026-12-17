@@ -8,6 +8,7 @@ public partial class TulayGame
     const string ChapterTwoUnlocked="Tulay.Chapter2.Unlocked";
     bool chapterTwoUnlocked;
     bool chapterTwo, chapterTwoEnded;
+    bool chapterTwoCompleted;
     readonly List<GameObject> chapterTwoActors=new();
     int chapterTwoStep;
     Vector3 chapterTwoTarget;
@@ -222,6 +223,8 @@ public partial class TulayGame
     IEnumerator StartChapterTwo()
     {
         chapterTwo=true;
+        chapterTwoStep=0;
+        chapterTwoEnded=false;
         chapterTwoUnlocked=true;
         PersistState();
         cinematic=true;
@@ -328,7 +331,8 @@ public partial class TulayGame
     {
         cinematic=true;
         prompt="";
-        switch(chapterTwoStep++)
+        int beat=chapterTwoStep++;
+        switch(beat)
         {
             case 0:
                 yield return SpokenLine("Sulat ni Lolo","2:17 — Sunduin si Atan.");
@@ -417,6 +421,8 @@ public partial class TulayGame
                 if(knockClip) effects.PlayOneShot(knockClip,1);
                 yield return Fade(1,.45f);
                 chapterTwoEnded=true;
+                chapterTwoCompleted=true;
+                PersistState();
                 Lock(false);
                 fade=0;
                 break;
