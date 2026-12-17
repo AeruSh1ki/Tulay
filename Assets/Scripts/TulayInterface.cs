@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using System.Collections.Generic;
 
 public partial class TulayGame
 {
@@ -175,28 +176,38 @@ public partial class TulayGame
         Panel(new Rect(90,151,1100,1),Rule);
         Panel(new Rect(650,191,1,383),Rule);
         GUI.Label(new Rect(96,169,460,32),"MGA GAMIT",tagStyle);
-        GUI.Label(new Rect(96,386,460,32),"MGA PAHIWATIG",tagStyle);
-        for(int i=0;i<itemNames.Length;i++)
+        bool compact=false;
+        for(int i=5;i<itemNames.Length;i++) compact|=Owns(i);
+        GUI.Label(new Rect(96,compact?568:386,460,32),"MGA PAHIWATIG",tagStyle);
+        var visibleIds=new List<int>();
+        if(compact) for(int i=0;i<itemNames.Length;i++) visibleIds.Add(i);
+        else for(int i=0;i<5;i++) visibleIds.Add(i);
+        for(int slotIndex=0;slotIndex<visibleIds.Count;slotIndex++)
         {
+            int i=visibleIds[slotIndex];
             bool owned=Owns(i), selected=selectedItem==i;
-            float x=96+i%3*178,y=i<3?208:425;
-            var slot=new Rect(x,y,164,154);
+            float x=compact?96+slotIndex%4*136:96+i%3*178;
+            float y=compact?208+slotIndex/4*118:(i<3?208:425);
+            float w=compact?126:164, h=compact?108:154;
+            var slot=new Rect(x,y,w,h);
             bool hover=owned && slot.Contains(Event.current.mousePosition);
             Panel(slot,selected?new Color(.245f,.20f,.14f):hover?new Color(.16f,.18f,.16f):Ink);
-            Panel(new Rect(x,y+152,164,selected?3:1),selected?Brass:Rule);
+            Panel(new Rect(x,y+h-2,w,selected?3:1),selected?Brass:Rule);
             if(!owned)
             {
-                Diamond(x+82,y+65,11,Rule);
-                Diamond(x+82,y+65,8,Ink);
-                GUI.Label(new Rect(x,y+106,164,36),"Hindi pa nakita",caption);
+                Diamond(x+w/2,y+(compact?45:65),11,Rule);
+                Diamond(x+w/2,y+(compact?45:65),8,Ink);
+                GUI.Label(new Rect(x,y+(compact?68:106),w,36),"Hindi pa nakita",caption);
                 continue;
             }
-            GUI.DrawTexture(new Rect(x+32,y+7,100,100),itemIcons[i],ScaleMode.ScaleToFit);
-            GUI.Label(new Rect(x+2,y+106,160,36),itemNames[i],keyCap);
+            int iconIndex=i==TulayInventory.WetLedgerFragmentId?TulayInventory.WetLedgerIconIndex:i;
+            GUI.DrawTexture(new Rect(x+(w-100)/2,y+7,100,100),itemIcons[iconIndex],ScaleMode.ScaleToFit);
+            GUI.Label(new Rect(x+2,y+h-48,w-4,36),itemNames[i],keyCap);
             if(GUI.Button(slot,GUIContent.none,GUIStyle.none)) { selectedItem=i; MenuClick(); }
         }
         GUI.Label(new Rect(678,174,512,48),itemNames[selectedItem],itemStyle);
-        GUI.DrawTexture(new Rect(849,232,170,170),itemIcons[selectedItem],ScaleMode.ScaleToFit);
+        int selectedIcon=selectedItem==TulayInventory.WetLedgerFragmentId?TulayInventory.WetLedgerIconIndex:selectedItem;
+        GUI.DrawTexture(new Rect(849,232,170,170),itemIcons[selectedIcon],ScaleMode.ScaleToFit);
         GUI.Label(new Rect(722,405,444,106),itemDescriptions[selectedItem],taskStyle);
         if(selectedItem==0)
         {

@@ -8,13 +8,16 @@ public partial class TulayGame
     InventorySystem inventory;
     int itemMask=InitialItems, selectedItem;
     bool inventoryOpen;
-    readonly string[] itemNames={"Flashlight","Telepono","Pitaka","Lumang larawan","Nakatuping sulat"};
+    internal const int WetLedgerFragmentId=5;
+    internal const int WetLedgerIconIndex=6;
+    readonly string[] itemNames={"Flashlight","Telepono","Pitaka","Lumang larawan","Nakatuping sulat","Basang piraso ng ledger"};
     readonly string[] itemDescriptions={
         "Ilaw na dala ni Mark. Pindutin ang F sa gabi para buksan o patayin.",
         "Telepono ni Mark. Wala pang bagong mensahe.",
         "Pitaka ni Mark, kasama ang pamasahe niya pauwi.",
         "Isang lumang larawan ng magkakaibigan sa tabi ng tulay.",
-        "May nakasulat: ‘Huwag kang tatawid kapag tinawag ka ng ilog.’"
+        "May nakasulat: ‘Huwag kang tatawid kapag tinawag ka ng ilog.’",
+        "Basang pahina ng ledger na may bahagyang naburang pangalan."
     };
     readonly Dictionary<int,GameObject> itemObjects=new Dictionary<int,GameObject>();
     readonly Dictionary<int,BoxCollider> itemTargets=new Dictionary<int,BoxCollider>();
@@ -42,8 +45,7 @@ public partial class TulayGame
         }
         for(int id=3;id<=4;id++)
         {
-            Vector3 pos=id==3?Bebe+new Vector3(-4.05f,.65f,-3.65f):
-                Grandparents+new Vector3(-1.2f,.96f,1.8f);
+            Vector3 pos=id==3?Bebe+new Vector3(-4.05f,.65f,-3.65f):Grandparents+new Vector3(-1.2f,.96f,1.8f);
             var root=new GameObject(itemNames[id]);root.transform.position=pos;
             if(id==3)
             {
@@ -92,6 +94,12 @@ public partial class TulayGame
         itemMask=inventory.ItemMask;selectedItem=id;PersistState();RefreshItems();Cue();
         itemNoticeUntil=Time.unscaledTime+3;
         itemNotice="Nakuha: "+itemNames[id];
+    }
+    // Chapter 3 will call this explicitly; it is intentionally not part of the Chapter 1/2 pickup path.
+    internal bool GrantWetLedgerFragment()
+    {
+        if(inventory==null || inventory.Owns(WetLedgerFragmentId) || !inventory.Collect(WetLedgerFragmentId)) return false;
+        itemMask=inventory.ItemMask; selectedItem=WetLedgerFragmentId; PersistState(); RefreshItems(); return true;
     }
     float itemNoticeUntil;
     string itemNotice="";

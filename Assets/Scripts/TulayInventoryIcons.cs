@@ -4,7 +4,7 @@ public static class TulayInventoryIcons
 {
     public static Texture2D[] Create()
     {
-        var icons=new Texture2D[6];
+        var icons=new Texture2D[7];
         for(int id=0;id<icons.Length;id++)
         {
             const int n=96;
@@ -55,7 +55,7 @@ public static class TulayInventoryIcons
                     for(int k=0;k<4;k++) if(Rect(-.03f,.32f-k*.19f,.34f,.025f,.01f)) c=new Color(.46f,.38f,.26f);
                     if(Rect(.30f,-.40f,.10f,.10f,.09f)) c=new Color(.51f,.20f,.12f);
                 }
-                else
+                else if(id==5)
                 {
                     if(Rect(0,.60f,.25f,.13f,.09f)) c=new Color(.19f,.15f,.09f);
                     if(Rect(0,-.02f,.48f,.62f,.17f)) c=new Color(.31f,.36f,.20f);
@@ -65,6 +65,12 @@ public static class TulayInventoryIcons
                         c=new Color(.24f,.17f,.10f);
                     if(Rect(-.27f,.03f,.07f,.07f,.02f) || Rect(.27f,.03f,.07f,.07f,.02f))
                         c=new Color(.72f,.59f,.33f);
+                }
+                else
+                {
+                    if(Rect(0,0,.49f,.64f,.04f)) c=new Color(.30f,.25f,.16f);
+                    if(Rect(0,.05f,.40f,.48f,.02f)) c=new Color(.39f,.43f,.25f);
+                    for(int k=0;k<3;k++) if(Rect(-.03f,.30f-k*.20f,.28f,.025f,.01f)) c=new Color(.68f,.58f,.37f);
                 }
                 if(c.a>0) { float light=.92f+(1-x)*.06f;c.r*=light;c.g*=light;c.b*=light; }
                 pixels[j*n+i]=c;
