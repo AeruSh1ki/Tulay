@@ -17,6 +17,8 @@ public partial class TulayGame
         savedState=saves.LoadState(ReadLegacyProgress, ReadLegacyInventoryState);
         savedProgress=savedState.Progress;
         chapterTwoUnlocked=savedState.ChapterTwoUnlocked;
+        chapterTwoStep=savedState.ChapterTwoStep;
+        chapterTwoEnded=savedState.ChapterTwoEnded;
     }
 
     Progress ReadLegacyProgress()
@@ -32,7 +34,7 @@ public partial class TulayGame
 
     void PersistState()
     {
-        var state=new SaveState(savedProgress,itemMask,chapterTwoUnlocked);
+        var state=new SaveState(savedProgress,itemMask,chapterTwoUnlocked,chapterTwoStep,chapterTwoEnded);
         if(saves.TrySave(state)) savedState=state;
     }
 

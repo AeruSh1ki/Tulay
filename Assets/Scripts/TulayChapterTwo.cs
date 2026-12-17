@@ -222,6 +222,8 @@ public partial class TulayGame
     IEnumerator StartChapterTwo()
     {
         chapterTwo=true;
+        chapterTwoEnded=savedState.ChapterTwoEnded;
+        chapterTwoStep=Mathf.Clamp(savedState.ChapterTwoStep,0,10);
         chapterTwoUnlocked=true;
         PersistState();
         cinematic=true;
@@ -328,7 +330,10 @@ public partial class TulayGame
     {
         cinematic=true;
         prompt="";
-        switch(chapterTwoStep++)
+        int beat=chapterTwoStep++;
+        if(chapterTwoStep>10) chapterTwoStep=10;
+        PersistState();
+        switch(beat)
         {
             case 0:
                 yield return SpokenLine("Sulat ni Lolo","2:17 — Sunduin si Atan.");
@@ -417,6 +422,8 @@ public partial class TulayGame
                 if(knockClip) effects.PlayOneShot(knockClip,1);
                 yield return Fade(1,.45f);
                 chapterTwoEnded=true;
+                PersistState();
+                yield return SpokenLine("Mark","Hindi pa tapos ang tulay.");
                 Lock(false);
                 fade=0;
                 break;
