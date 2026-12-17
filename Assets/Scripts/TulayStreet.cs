@@ -308,6 +308,8 @@ public partial class TulayGame
     }
 
     BoxCollider storeCounter;
+    bool QueryStoreSign() => storeCounter && LookingAt(storeCounter,3.2f);
+    void ExecuteStoreSign() => StartCoroutine(ReadStoreSign());
 
     System.Collections.IEnumerator ReadStoreSign()
     {

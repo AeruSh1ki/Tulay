@@ -386,13 +386,13 @@ public partial class TulayGame : MonoBehaviour
         }
         if (HandleNightTrail() || HandleFurniture()) return;
         var person=FindConversation();
-        if (person==null && LookingAt(storeCounter, 3.2f))
+        if (person==null && QueryStoreSign())
         {
             offerMeal = false;
             prompt = night ? "Sarado na ang tindahan" : "Tingnan ang karatula";
             if (Input.GetKeyDown(KeyCode.E) || Input.GetMouseButtonDown(0))
             {
-                StartCoroutine(ReadStoreSign());
+                ExecuteStoreSign();
             }
             return;
         }
