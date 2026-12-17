@@ -51,14 +51,17 @@ internal sealed class TulayResidentLook
         ["Baltik"] = new("Daniel",0x643447,0xe2ce86,1.04f,1.13f,1.08f,"jersey")
     };
 
+    internal Material ShirtSurface, FaceSurface;
     internal void Customize(Material material,bool face)
     {
         if (!face)
         {
+            ShirtSurface=material;
             var color = new Color32((byte)(Cloth>>16),(byte)(Cloth>>8),(byte)Cloth,255);
             material.SetColor("_ResidentCloth",color);
             return;
         }
+        FaceSurface=material;
         var model = Resources.Load<GameObject>("Characters/"+Portrait);
         foreach (var renderer in model.GetComponentsInChildren<SkinnedMeshRenderer>())
         foreach (var slot in renderer.sharedMaterials)
