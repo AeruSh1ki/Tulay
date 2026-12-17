@@ -84,19 +84,37 @@ public partial class TulayGame
         }
     }
 
-    bool HandleDoors()
+    readonly struct DoorQuery
+    {
+        public readonly SwingDoor Door;
+        public readonly string Prompt;
+        public bool Available => Door != null;
+        public DoorQuery(SwingDoor door, string prompt) { Door=door; Prompt=prompt; }
+    }
+
+    DoorQuery QueryDoors()
     {
         if (!Physics.Raycast(view.position, view.forward, out var hit, InteractionValues.DoorRange,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
-            || !doors.TryGetValue(hit.collider, out var selected)) return false;
+            || !doors.TryGetValue(hit.collider, out var selected)) return default;
+        return new DoorQuery(selected, selected.open ? InteractionValues.DoorClosePrompt : InteractionValues.DoorOpenPrompt);
+    }
+
+    void ExecuteDoor(DoorQuery query)
+    {
+        query.Door.open = !query.Door.open;
+        Cue();
+        prompt = "";
+    }
+
+    bool HandleDoors()
+    {
+        var query=QueryDoors();
+        if (!query.Available) return false;
         offerMeal = false;
-        prompt = selected.open ? InteractionValues.DoorClosePrompt : InteractionValues.DoorOpenPrompt;
+        prompt = query.Prompt;
         if (Input.GetKeyDown(KeyCode.E) || Input.GetMouseButtonDown(0))
-        {
-            selected.open = !selected.open;
-            Cue();
-            prompt = "";
-        }
+            ExecuteDoor(query);
         return true;
     }
 
