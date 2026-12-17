@@ -367,7 +367,11 @@ public partial class TulayGame : MonoBehaviour
             if(Input.GetKeyDown(KeyCode.M) || Input.GetKeyDown(KeyCode.Escape)) SetMapOpen(false);
             return;
         }
-        if(HidingActive && paused) return;
+        if(HidingActive && paused)
+        {
+            if(Input.GetKeyDown(KeyCode.Escape) && !cinematic && !talking) SetPaused(false);
+            return;
+        }
         if(HidingActive) { inventoryOpen=false; mapOpen=false; }
         if(!inventoryOpen && !paused && !cinematic && !talking && HideGuards.AllowsMenus(activeHideSpot==null?(HideState?)null:activeHideSpot.System.State) && Input.GetKeyDown(KeyCode.M))
         {
