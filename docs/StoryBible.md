@@ -26,49 +26,53 @@ This document separates shipped canon from future ideas. Every item labelled **P
 
 ## 2. Open questions in canon
 
-These are unresolved. The recommendations are **PROPOSED**.
+These are unresolved in the shipped game. The recommendations below are **APPROVED** story decisions for future writing.
 
 ### What is the golden boat?
 
 - **PROPOSED A — A river-bound memory vessel.** Pros: matches the time-slip and passenger ledger; keeps the supernatural intimate. Cons: less literal folklore explanation.
 - **PROPOSED B — A ferryman's vessel that crosses memory and water.** Pros: gives the stranger a clear function. Cons: risks over-explaining the mystery.
-- **Recommended: PROPOSED A.** Keep the boat's rules experiential rather than encyclopedic.
+- **APPROVED — Recommended A.** Keep the boat's rules experiential rather than encyclopedic.
 
 ### What is the bridge?
 
 - **PROPOSED A — A boundary where names can cross.** Pros: pays off the title and repeated bridge gaze. Cons: abstract.
 - **PROPOSED B — A damaged crossing built over an older river path.** Pros: ties the real spillway to history. Cons: makes the supernatural less central.
-- **Recommended: PROPOSED A, with the physical bridge remaining real.**
+- **APPROVED — Recommended A, with the physical bridge remaining real.**
 
 ### What does the ledger do?
 
 - **PROPOSED A — It records whether a person returned or was retained.** Pros: directly matches “Nakauwi/Naiwan.” Cons: requires careful rules.
 - **PROPOSED B — It is only a witness; the names erase themselves when memory rejects them.** Pros: preserves ambiguity. Cons: less mechanically actionable.
-- **Recommended: PROPOSED B until later chapters establish a cost.**
+- **APPROVED — Recommended B until later chapters establish a cost.**
 
 ### Why do names erase?
 
 - **PROPOSED A — The living world forgets those claimed by the river.** Pros: reinforces missing-child horror. Cons: emotionally bleak.
 - **PROPOSED B — The ledger erases names when someone answers the river's call.** Pros: gives players a danger they can understand. Cons: risks implying victim blame.
-- **Recommended: PROPOSED A.**
+- **APPROVED — Recommended A.**
 
 ### Why was Mark “taken first”?
 
 - **PROPOSED A — Mark crossed the boundary as a child and was returned incomplete.** Pros: explains the nightmare and time-slip. Cons: requires reliable flashback rules.
 - **PROPOSED B — Mark was the first name the stranger tried, but someone else interrupted.** Pros: preserves agency and uncertainty. Cons: needs a future reveal.
-- **Recommended: PROPOSED B.**
+- **APPROVED — Recommended B.**
 
 ### What does Mark owe?
 
 - **PROPOSED A — A promise made at the bridge that he no longer remembers.** Pros: connects memory, debt, and the four-note phrase. Cons: can feel retroactive.
 - **PROPOSED B — Nothing supernatural; he owes his family the truth about what he saw.** Pros: grounded and character-led. Cons: less mythic.
-- **Recommended: PROPOSED B first, with A as a later possibility.**
+- **APPROVED — Recommended B first, with A as a later possibility.**
 
 ### What does Lolo know?
 
 - **PROPOSED A — He remembers previous crossings and protects the family by omission.** Pros: explains keys, notes, and caution. Cons: makes him morally compromised.
 - **PROPOSED B — He only knows the local warnings and has never seen the boat.** Pros: keeps him human. Cons: reduces his mystery.
-- **Recommended: PROPOSED A, revealed gradually.**
+- **APPROVED — Recommended A, revealed gradually.**
+
+### Rejected options (for continuity)
+
+The unselected alternatives remain reference-only: a literal ferryman vessel; a bridge whose main meaning is only its older construction; a ledger that mechanically erases names; names erased only after answering; Mark being interrupted as the first attempted victim; a supernatural promise as Mark's sole debt; and Lolo knowing only local warnings. These are not the approved direction unless explicitly revisited.
 
 ## 3. Character arcs
 
@@ -83,43 +87,49 @@ These are unresolved. The recommendations are **PROPOSED**.
 
 ## 4. **PROPOSED** Chapters 3–6 outline
 
+These four chapters are a proposed 3–4 hour continuation. Each has a distinct core beat and a distinct scare language; existing interaction, inventory, objectives, bicycle, flashlight, and map systems are reused rather than replaced.
+
 ### Chapter 3 — The Names Underwater
 - Location: **PROPOSED** spillway banks, bridge underside, rice slabs.
+- Core gameplay beat: **PROPOSED** hide-and-listen investigation.
 - Goal: **PROPOSED** find the erased names without answering the river.
-- Puzzle: **PROPOSED** use the existing inventory note/photo and map to align three viewing points.
-- Scare: **PROPOSED** environmental absence—villagers silently face the river.
+- Puzzle: **PROPOSED** use the map to reach three marked viewing points, use the flashlight only for brief inspection, then hide behind the riprap and listen for three knocks before photographing the matching mark.
+- Scare: **PROPOSED** directional whispers and a knock pattern that moves around the hiding place (audio scare only).
 - Reveal: **PROPOSED** the ledger records returns, not deaths.
-- Cliffhanger: **PROPOSED** Mark's name appears faintly beneath Johann's.
+- End beat: **PROPOSED** Mark's name appears faintly beneath Johann's, but the player can leave without speaking.
 
 ### Chapter 4 — The House That Remembers
 - Location: **PROPOSED** Bebe's house and grandparents' house during overlapping mornings.
-- Goal: **PROPOSED** identify which family memory is current.
-- Puzzle: **PROPOSED** revisit existing rooms and compare object placement.
-- Scare: **PROPOSED** repeated dialogue with one changed word.
-- Reveal: **PROPOSED** Lola's “morning” is a displaced memory.
-- Cliffhanger: **PROPOSED** the teal bicycle is found at the bridge with wet tires.
+- Core gameplay beat: **PROPOSED** fair stealth/chase through familiar rooms.
+- Goal: **PROPOSED** identify which family memory is current and recover a misplaced photograph.
+- Puzzle: **PROPOSED** compare the photo, note, and three room objects with the objective list; when the pursuer begins a predictable route, use the map to choose a safe exit and hide in a room whose door can be closed.
+- Scare: **PROPOSED** a clearly telegraphed, avoidable room-to-room pursuit (chase scare only).
+- Reveal: **PROPOSED** Lola's “morning” is a displaced memory and the family has been repeating one missing moment.
+- End beat: **PROPOSED** the teal bicycle is found at the bridge with wet tires.
 
 ### Chapter 5 — The Ferryman's Ledger
-- Location: **PROPOSED** golden boat cabin and river landing.
+- Location: **PROPOSED** river landing, golden boat cabin, and the bicycle route between them.
+- Core gameplay beat: **PROPOSED** inventory-and-objective deduction.
 - Goal: **PROPOSED** return the ledger without reading Mark's erased line aloud.
-- Puzzle: **PROPOSED** order existing clues by 2:17 and the four-note phrase.
-- Scare: **PROPOSED** the stranger is visible only in reflections.
+- Puzzle: **PROPOSED** combine the note marked 2:17, the photo, and the four-note phrase in the objective order; ride the bicycle to collect the final clue, then place the ledger at the marked landing.
+- Scare: **PROPOSED** the stranger appears only in water and window reflections (reflection scare only).
 - Reveal: **PROPOSED** Lolo once made the same choice Mark now faces.
-- Cliffhanger: **PROPOSED** Atan answers from below the boat.
+- End beat: **PROPOSED** Atan answers from below the boat, confirming that a name can be retained without being dead.
 
 ### Chapter 6 — The Crossing
-- Location: **PROPOSED** bridge, spillway, and the family homes at dawn.
-- Goal: **PROPOSED** choose whether to call a name or break the ledger's chain.
-- Puzzle: **PROPOSED** combine inventory, objectives, and a timed bridge route.
-- Scare: **PROPOSED** an unseen presence moves through ordinary family activity.
-- Reveal: **PROPOSED** the river can return memories, but not without a keeper.
-- Cliffhanger: **PROPOSED** the bridge lights turn gold as Chapter 3 becomes available.
+- Location: **PROPOSED** grandparents' house, bridge, spillway, and final crossing at dawn.
+- Core gameplay beat: **PROPOSED** a timed route and an explicit final choice.
+- Goal: **PROPOSED** reach the final crossing before 2:17 ends and decide whether to speak the called name.
+- Puzzle: **PROPOSED** read the map, mount the bicycle, use the flashlight at two dark landmarks, and follow the objective markers in a timed route; the inventory must contain the photo and ledger clue, but no new combat system is needed.
+- Scare: **PROPOSED** the world briefly freezes while the river continues moving (environmental time-stop scare only).
+- Reveal: **PROPOSED** the river can return memories, but not without a keeper; Mark chooses whether to become that keeper or refuse the call.
+- Resolution: **PROPOSED** speaking the called name leads to the approved tragic ending; refusing it leads to the approved earned ending. Both resolve the Chapter 1–2 questions and return to the title flow; there is no Chapter 3-availability cliffhanger here.
 
-## 5. **PROPOSED** endings
+## 5. **APPROVED** endings
 
-- **Earned:** Mark refuses to answer, preserves the names, and tells the family what he saw. Choice: protect memory publicly.
-- **Tragic:** Mark answers to bring Atan back, and his own name is added to the ledger. Choice: trade himself for another.
-- The deciding choice is **PROPOSED** whether Mark speaks the called name at the final crossing.
+- **APPROVED — Earned:** Mark refuses to answer, preserves the names, and tells the family what he saw.
+- **APPROVED — Tragic:** Mark answers to bring Atan back, and his own name is added to the ledger.
+- **APPROVED deciding choice:** whether Mark speaks the called name at the final crossing.
 
 ## 6. Motifs and **PROPOSED** payoffs
 
@@ -136,9 +146,6 @@ These are unresolved. The recommendations are **PROPOSED**.
 These are optional and **PROPOSED**. Native-speaker review is recommended before use.
 
 - “Marhay na banggi.” — “Good evening.” **CHECK WITH NATIVE SPEAKER.**
-- “Kumusta ka?” — “How are you?” **CHECK WITH NATIVE SPEAKER; common Filipino phrasing may be preferable.**
-- “Dai ka magribo.” — “Don't answer.” **CHECK WITH NATIVE SPEAKER.**
-
 No existing dialogue is changed by this document.
 
 ## 8. Sensitivity flags
@@ -155,3 +162,39 @@ The project uses a real place reference and a missing-children theme. Names/like
 - Add SaveSystem checkpoints without changing Chapter 1 checkpoint semantics; extend schema only with migration tests.
 - Reuse existing cinematic/dialogue coroutines, river/boat assets, map, interiors, and title-state flow.
 - Add pure NUnit tests for objective transitions, completion flags, and checkpoint preservation before Unity playtesting.
+
+## 10. Pre-release checklist
+
+- Obtain permission for every real person or rename that person before release (see the names and likeness list in section 8).
+- Decide whether “Purok Spillway, Nagas, Tiwi, Albay” should be renamed or used with explicit permission.
+- Add an on-screen content warning covering missing children, river/drowning peril, grief, and frightening imagery.
+- Do not change any names in code or this bible until the permission/fictionalization decision is recorded.
+
+## 11. Chapter 3 build brief (APPROVED once I confirm)
+
+This is a concrete handoff, still pending the user's confirmation; it does not authorize implementation yet.
+
+### Objectives
+
+1. Inspect the erased posting at Boby's sari-sari store.
+2. Use the map to reach the rice-drying slabs.
+3. Hide and listen through the three-knock sequence without answering.
+4. Photograph the matching mark and compare it with the existing note.
+5. Return to the grandparents' house by bicycle and report the finding.
+6. Follow the flashlight route to the bridge underside.
+7. Reach the chapter-end marker and leave the called name unspoken.
+
+### Locations and interactions
+
+- Boby's store sign: inspect interaction and objective update.
+- Village paths and rice slabs: map navigation, flashlight inspection, hide-and-listen trigger.
+- Riprap/bridge underside: pickup/photo interaction, three-knock audio event, conversation with the available family witness.
+- Grandparents' house: door, note/photo inventory checks, objective hand-in.
+- Bicycle route: mount, ride, dismount; no new vehicle system.
+
+### Inventory, checkpoints, and tests
+
+- Inventory items: existing photograph and folded note; **PROPOSED** wet ledger fragment as a read-only clue item.
+- Checkpoints: before the posting objective, after the three-knock listening beat, before the bridge route, and at the chapter-end marker. Chapter 1 checkpoint semantics remain untouched.
+- Pure NUnit tests: objective order rejects out-of-order completion; hide-and-listen requires the correct three knocks; photo/note possession gates the bridge clue; bicycle route completion persists; reload returns to each checkpoint; inventory-only saves do not change the checkpoint; leaving the called name unspoken selects the earned branch.
+- Unity manual tests: load Chapter 3 from its entry point, perform every objective in order, quit/reload at each checkpoint, verify prompts and flashlight/map behavior, and confirm no Chapter 1 save or Chapter 2 completion flag is overwritten.
