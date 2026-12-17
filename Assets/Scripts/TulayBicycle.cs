@@ -81,40 +81,41 @@ public partial class TulayGame
         itemNoticeUntil=Time.unscaledTime+2;
     }
 
-    bool OfferBicycle()
+    readonly struct BicycleQuery { public readonly bool Available, Motor; public BicycleQuery(bool available,bool motor){Available=available;Motor=motor;} }
+    BicycleQuery QueryBicycle()
     {
         bool nearBike=(bicycleTarget.transform.position-player.transform.position).sqrMagnitude<=16 && LookingAt(bicycleTarget,2.85f);
         bool nearMotor=motorcycle && (motorcycle.position-player.transform.position).sqrMagnitude<=16 && LookingAt(motorcycleTarget,2.85f);
-        if(!nearBike && !nearMotor) return false;
+        if(!nearBike && !nearMotor) return default;
+        return new BicycleQuery(true,nearMotor);
+    }
+    void ExecuteBicycle(BicycleQuery query)
+    {
+        bool nearMotor=query.Motor;
         var target=nearMotor?motorcycleTarget:bicycleTarget;
-        offerMeal=false;
-        prompt=nearMotor?"Sumakay sa motorsiklo":"Sumakay sa bisikleta";
-        if(!Input.GetKeyDown(KeyCode.E) && !Input.GetMouseButtonDown(0)) return true;
         var foot=target.transform.position;
         if(!controller.isGrounded || !BikeGround(foot,out float height) ||
             !BikeSpaceClear(new Vector3(foot.x,height,foot.z)))
         {
             BikeNotice("Walang puwang para sumakay.");
-            return true;
+            return;
         }
         foot.y=height+.035f;
         ridingMotorcycle=nearMotor;
         bicycle=target.transform;
-        frontFork=bicycle.Find("Manibela");
-        frontWheel=bicycle.Find("Manibela/Gulong");
-        rearWheel=bicycle.Find("Gulong");
-        crank=bicycle.Find("Pedal");
-        kickstand=bicycle.Find("Tukod");
-        Place(foot,bicycle.eulerAngles.y);
-        riding=true;
-        target.enabled=false;
+        frontFork=bicycle.Find("Manibela"); frontWheel=bicycle.Find("Manibela/Gulong"); rearWheel=bicycle.Find("Gulong"); crank=bicycle.Find("Pedal"); kickstand=bicycle.Find("Tukod");
+        Place(foot,bicycle.eulerAngles.y); riding=true; target.enabled=false;
         if(kickstand) kickstand.gameObject.SetActive(false);
-        bicycleSpeed=steering=0;
-        pitch=8;
-        view.localPosition=new Vector3(0,ridingMotorcycle?1.65f:1.57f,.015f);
-        view.localRotation=Quaternion.Euler(pitch,0,0);
-        prompt="";
-        Cue();
+        bicycleSpeed=steering=0; pitch=8; view.localPosition=new Vector3(0,ridingMotorcycle?1.65f:1.57f,.015f); view.localRotation=Quaternion.Euler(pitch,0,0); prompt=""; Cue();
+    }
+    bool OfferBicycle()
+    {
+        var query=QueryBicycle();
+        if(!query.Available) return false;
+        offerMeal=false;
+        prompt=query.Motor?"Sumakay sa motorsiklo":"Sumakay sa bisikleta";
+        if(!Input.GetKeyDown(KeyCode.E) && !Input.GetMouseButtonDown(0)) return true;
+        ExecuteBicycle(query);
         return true;
     }
 

@@ -68,12 +68,23 @@ public partial class TulayGame
             pair.Value.SetActive(!Owns(pair.Key) && stage!=Stage.Title && stage!=Stage.End &&
                 (pair.Key==3 || stage==Stage.Home));
     }
-    int FindItem()
+    readonly struct PickupQuery
+    {
+        public readonly int Id;
+        public bool Available => Id >= 0;
+        public PickupQuery(int id) { Id=id; }
+    }
+
+    PickupQuery QueryPickup()
     {
         foreach(var pair in itemTargets)
-            if(pair.Value.gameObject.activeInHierarchy && LookingAt(pair.Value,InteractionValues.PickupRange)) return pair.Key;
-        return -1;
+            if(pair.Value.gameObject.activeInHierarchy && LookingAt(pair.Value,InteractionValues.PickupRange)) return new PickupQuery(pair.Key);
+        return new PickupQuery(-1);
     }
+
+    void ExecutePickup(PickupQuery query) { if(query.Available) CollectItem(query.Id); }
+
+    int FindItem() => QueryPickup().Id;
     void CollectItem(int id)
     {
         if(id<3 || id>4 || Owns(id)) return;

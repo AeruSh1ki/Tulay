@@ -68,19 +68,27 @@ public partial class TulayGame
         }
     }
 
+    readonly struct NightTrailQuery { public readonly bool Available, Blocked; public readonly string Prompt; public NightTrailQuery(bool a,bool b,string p){Available=a;Blocked=b;Prompt=p;} }
+    NightTrailQuery QueryNightTrail()
+    {
+        if(stage!=Stage.Home || NightTrailComplete) return default;
+        if(LookingAt(bedTarget,3.5f))
+            return new NightTrailQuery(true,true,"Tingnan muna ang susunod na marka sa mapa");
+        var target=nightTrail[nightTrailStep];
+        if(!LookingAt(target,3.3f)) return default;
+        return new NightTrailQuery(true,false,nightTrailStep==1?"Siyasatin ang biladan":"Basahin ang sulat");
+    }
+    void ExecuteNightTrail(NightTrailQuery query)
+    {
+        if(query.Blocked) return;
+        StartCoroutine(ReadNightTrail());
+    }
     bool HandleNightTrail()
     {
-        if(stage!=Stage.Home || NightTrailComplete) return false;
-        if(LookingAt(bedTarget,3.5f))
-        {
-            prompt="Tingnan muna ang susunod na marka sa mapa";
-            return true;
-        }
-        var target=nightTrail[nightTrailStep];
-        if(!LookingAt(target,3.3f)) return false;
-        prompt=nightTrailStep==1?"Siyasatin ang biladan":"Basahin ang sulat";
-        if(Input.GetKeyDown(KeyCode.E) || Input.GetMouseButtonDown(0))
-            StartCoroutine(ReadNightTrail());
+        var query=QueryNightTrail();
+        if(!query.Available) return false;
+        prompt=query.Prompt;
+        if(Input.GetKeyDown(KeyCode.E) || Input.GetMouseButtonDown(0)) ExecuteNightTrail(query);
         return true;
     }
 

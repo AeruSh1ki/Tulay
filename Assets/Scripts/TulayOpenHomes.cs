@@ -206,7 +206,14 @@ public partial class TulayGame
         drawers.Add(front.GetComponent<BoxCollider>(), new Drawer {front=front,contents=notes[number%4]});
     }
 
-    bool HandleFurniture()
+    enum FurnitureTarget { None, Tv, Lamp, Drawer }
+    readonly struct FurnitureQuery
+    {
+        public readonly FurnitureTarget Target; public readonly Drawer Drawer; public readonly bool On; public readonly string Prompt;
+        public bool Available => Target!=FurnitureTarget.None;
+        public FurnitureQuery(FurnitureTarget target,Drawer drawer,bool on,string prompt){Target=target;Drawer=drawer;On=on;Prompt=prompt;}
+    }
+    void AnimateDrawers()
     {
         foreach (var drawer in drawers.Values)
         {
@@ -214,38 +221,35 @@ public partial class TulayGame
             if (drawer.front.localPosition == target) continue;
             drawer.front.localPosition = Vector3.MoveTowards(drawer.front.localPosition,target,Time.deltaTime);
         }
+    }
+    FurnitureQuery QueryFurniture()
+    {
         bool tv = LookingAt(television,2.5f);
         if (tv || LookingAt(lampSwitch,2.5f))
         {
             bool on = tv ? screen.gameObject.activeSelf : bedsideLamp.enabled;
-            offerMeal = false;
-            prompt = (on ? "Patayin ang " : "Buksan ang ") + (tv ? "TV" : "lampara");
-            if (Input.GetKeyDown(KeyCode.E) || Input.GetMouseButtonDown(0))
-            {
-                Cue();
-                if (tv) screen.gameObject.SetActive(!on);
-                else
-                {
-                    bedsideLamp.enabled = !on;
-                    Shader.SetGlobalVector("_BedroomLight",on ? Vector3.down*1000 : bedsideLamp.transform.position);
-                }
-            }
-            return true;
+            return new FurnitureQuery(tv?FurnitureTarget.Tv:FurnitureTarget.Lamp,null,on,(on ? "Patayin ang " : "Buksan ang ") + (tv ? "TV" : "lampara"));
         }
         if (!Physics.Raycast(view.position,view.forward,out var hit,2.35f,Physics.DefaultRaycastLayers,
-            QueryTriggerInteraction.Ignore) || !drawers.TryGetValue(hit.collider,out var selected)) return false;
+            QueryTriggerInteraction.Ignore) || !drawers.TryGetValue(hit.collider,out var selected)) return default;
+        return new FurnitureQuery(FurnitureTarget.Drawer,selected,selected.open,selected.open ? "Isara ang kahon" : "Buksan ang kahon");
+    }
+    void ExecuteFurniture(FurnitureQuery query)
+    {
+        if(query.Target==FurnitureTarget.Tv){Cue();screen.gameObject.SetActive(!query.On);return;}
+        if(query.Target==FurnitureTarget.Lamp){Cue();bedsideLamp.enabled=!query.On;Shader.SetGlobalVector("_BedroomLight",query.On?Vector3.down*1000:bedsideLamp.transform.position);return;}
+        query.Drawer.open=!query.Drawer.open; Cue();
+        if(query.Drawer.open){itemNotice=query.Drawer.contents;itemNoticeUntil=Time.unscaledTime+4;}
+    }
+    bool HandleFurniture()
+    {
+        AnimateDrawers();
+        var query=QueryFurniture();
+        if(!query.Available) return false;
         offerMeal = false;
-        prompt = selected.open ? "Isara ang kahon" : "Buksan ang kahon";
+        prompt = query.Prompt;
         if (Input.GetKeyDown(KeyCode.E) || Input.GetMouseButtonDown(0))
-        {
-            selected.open = !selected.open;
-            Cue();
-            if (selected.open)
-            {
-                itemNotice = selected.contents;
-                itemNoticeUntil = Time.unscaledTime + 4;
-            }
-        }
+            ExecuteFurniture(query);
         return true;
     }
 }
