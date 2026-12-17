@@ -8,12 +8,14 @@ public partial class TulayGame
     static readonly Vector3 InvitationOffset=new Vector3(0,.2f,-4);
     SaveSystem saves;
     Progress savedProgress;
+    SaveState savedState;
     bool HasCheckpoint => savedProgress.Checkpoint!=CheckpointId.Cleared;
 
     void InitializeSaves()
     {
         saves=new SaveSystem(Application.persistentDataPath,nightTrail.Length,Debug.LogWarning);
-        savedProgress=saves.Load(ReadLegacyProgress);
+        savedState=saves.LoadState(ReadLegacyProgress, PlayerPrefs.GetInt("Tulay.Chapter1.Items", InventorySystem.InitialItems), PlayerPrefs.GetInt("Tulay.Chapter2.Unlocked",0)==1);
+        savedProgress=savedState.Progress;
     }
 
     Progress ReadLegacyProgress()
@@ -39,7 +41,8 @@ public partial class TulayGame
     void SaveCheckpoint(CheckpointId value)
     {
         var progress=new Progress(value,nightTrailStep);
-        if(!saves.TrySave(progress))
+        var state=new SaveState(progress,itemMask,chapterTwoUnlocked);
+        if(!saves.TrySave(state))
         {
             checkpointNoticeUntil=0;
             itemNotice="Hindi na-save ang laro";
@@ -47,6 +50,7 @@ public partial class TulayGame
             return;
         }
         savedProgress=progress;
+        savedState=state;
         if(HasCheckpoint) checkpointNoticeUntil=Time.unscaledTime+3;
     }
 

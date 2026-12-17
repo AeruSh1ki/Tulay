@@ -4,7 +4,8 @@ using System.Collections.Generic;
 public partial class TulayGame
 {
     const string InventoryKey="Tulay.Chapter1.Items";
-    const int InitialItems=7;
+    const int InitialItems=InventorySystem.InitialItems;
+    InventorySystem inventory;
     int itemMask=InitialItems, selectedItem;
     bool inventoryOpen;
     readonly string[] itemNames={"Flashlight","Telepono","Pitaka","Lumang larawan","Nakatuping sulat"};
@@ -18,19 +19,19 @@ public partial class TulayGame
     readonly Dictionary<int,GameObject> itemObjects=new Dictionary<int,GameObject>();
     readonly Dictionary<int,BoxCollider> itemTargets=new Dictionary<int,BoxCollider>();
     Texture2D[] itemIcons;
-    bool Owns(int id) => (itemMask & (1<<id))!=0;
+    bool Owns(int id) => inventory!=null ? inventory.Owns(id) : (itemMask & (1<<id))!=0;
 
     void LoadInventory(bool resume)
     {
-        itemMask=resume?PlayerPrefs.GetInt(InventoryKey,InitialItems)|InitialItems:InitialItems;
-        itemMask &= 31;
+        itemMask=resume?savedState.InventoryMask|InitialItems:InitialItems;
+        inventory=new InventorySystem(itemMask); itemMask=inventory.ItemMask;
         selectedItem=0;
         SaveInventory();
         RefreshItems();
     }
     void SaveInventory()
     {
-        PlayerPrefs.SetInt(InventoryKey,itemMask);PlayerPrefs.Save();
+        if(inventory!=null) itemMask=inventory.ItemMask;
     }
     void SetupItems()
     {
@@ -76,7 +77,8 @@ public partial class TulayGame
     void CollectItem(int id)
     {
         if(id<3 || id>4 || Owns(id)) return;
-        itemMask|=1<<id;selectedItem=id;SaveInventory();RefreshItems();Cue();
+        if(inventory==null || !inventory.Collect(id)) return;
+        itemMask=inventory.ItemMask;selectedItem=id;SaveCheckpoint(chapterTwo?CheckpointId.Home:CheckpointId.Arrival);RefreshItems();Cue();
         itemNoticeUntil=Time.unscaledTime+3;
         itemNotice="Nakuha: "+itemNames[id];
     }
