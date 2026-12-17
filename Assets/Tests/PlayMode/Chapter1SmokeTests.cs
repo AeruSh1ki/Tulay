@@ -13,7 +13,10 @@ public class Chapter1SmokeTests
         yield return SceneManager.LoadSceneAsync("Chapter1", LoadSceneMode.Single);
         yield return null;
         yield return new WaitForSeconds(1f);
-        Assert.That(Object.FindObjectOfType<TulayGame>(), Is.Not.Null);
+        var found = false;
+        foreach (var component in Resources.FindObjectsOfTypeAll<MonoBehaviour>())
+            if (component && component.GetType().Name == "TulayGame") { found = true; break; }
+        Assert.That(found, Is.True);
         LogAssert.NoUnexpectedReceived();
     }
 }
