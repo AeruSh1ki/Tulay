@@ -223,7 +223,7 @@ public partial class TulayGame
     {
         chapterTwo=true;
         chapterTwoUnlocked=true;
-        SaveCheckpoint(CheckpointId.Home);
+        PersistState();
         cinematic=true;
         Lock(true);
         yield return Fade(1,.45f);

@@ -78,7 +78,7 @@ public partial class TulayGame
     {
         if(id<3 || id>4 || Owns(id)) return;
         if(inventory==null || !inventory.Collect(id)) return;
-        itemMask=inventory.ItemMask;selectedItem=id;SaveCheckpoint(chapterTwo?CheckpointId.Home:CheckpointId.Arrival);RefreshItems();Cue();
+        itemMask=inventory.ItemMask;selectedItem=id;PersistState();RefreshItems();Cue();
         itemNoticeUntil=Time.unscaledTime+3;
         itemNotice="Nakuha: "+itemNames[id];
     }
